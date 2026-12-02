@@ -9,6 +9,9 @@ renders framed, captioned images in every required size, in English and German.
     assets/store/raw/ipad/<screen>.png      ->  assets/store/app-store/ipad-13/<lang>/...          (2064x2752)
     + google-play/feature-graphic.png (1024x500) and google-play/icon-512.png
 
+German UI captures go into raw/<dir>-de (Android: `adb shell cmd locale set-app-locales
+dev.johnnydevelops.stundo --locales de-DE`); otherwise the default capture is reused.
+
 Raw screenshots: `STUNDO_SCREEN=<screen> STUNDO_NOW=10:20` (desktop / iOS Simulator via
 SIMCTL_CHILD_*) or `adb shell setprop debug.stundo.screen <screen>` on Android, in a build with
 the `demo` feature. Needs Pillow and the Inter font; Inkscape for the SVG renders.
@@ -102,7 +105,7 @@ def compose(raw_path, out_path, size, title, subtitle):
 
     # Headline area
     margin = int(w * 0.08)
-    title_f = font(int(w * 0.078), 800)
+    title_f = font(int(w * 0.07), 800)
     sub_f = font(int(w * 0.036), 450)
     y = int(h * 0.055)
     for line in wrap(draw, title, title_f, w - 2 * margin):
@@ -158,7 +161,10 @@ def main():
         for lang in ("en", "de"):
             n = 0
             for screen, en_t, en_s, de_t, de_s in SCREENS:
-                raw = os.path.join(src, f"{screen}.png")
+                # A per-language capture (raw/<dir>-de) wins over the default one.
+                raw = os.path.join(f"{src}-{lang}", f"{screen}.png")
+                if not os.path.exists(raw):
+                    raw = os.path.join(src, f"{screen}.png")
                 if not os.path.exists(raw):
                     continue
                 n += 1

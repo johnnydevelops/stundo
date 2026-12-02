@@ -6,6 +6,9 @@ export global App {
     // Animated back navigation: the top page slides out first, then `screen` changes
     // (see the close timer in AppWindow).
     in-out property <bool> closing;
+    // Safe-area inset at the top (status bar / notch). Pages draw their background
+    // behind it and pad their content, like native iOS apps.
+    in-out property <length> inset-top;
     in-out property <Screen> close-target;
     public function close-to(target: Screen) {
         if App.closing {
@@ -117,6 +120,12 @@ export global App {
 
     // --- Batch 2 ---------------------------------------------------------------
     in property <bool> can-scan;
+    // Homework of the open lesson: 0 = this lesson, 1 = pending for the subject.
+    in-out property <int> lesson-hw-tab;
+    in property <[Row]> lesson-hw-rows;
+    in property <ListState> lesson-hw-state;
+    callback open-lesson-homework();
+    callback select-lesson-hw-tab(int);
     // Absences per weekday (My absences).
     in property <[ChartBar]> absence-chart;
     in property <string> absence-chart-title;

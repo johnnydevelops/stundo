@@ -155,6 +155,9 @@ tr_strings!(
     one_week_before,
     two_weeks_before,
     hw_due_in_days,
+    homework,
+    due_this_lesson,
+    given_this_lesson
 );
 
 impl Tr {
@@ -712,6 +715,8 @@ fn item(kind: DetailKind, label: &str, value: impl Into<String>, tone: Tone) -> 
         label: ss(label),
         value: ss(value.into()),
         tone,
+        badge: SharedString::new(),
+        nav: false,
     }
 }
 
@@ -807,40 +812,12 @@ pub fn detail_vm(e: &TimetableEntry, detail: Option<&CalendarDetail>, tr: &Tr) -
                 Tone::Neutral,
             ));
         }
-        let hw: Vec<String> = c
-            .homeworks
-            .iter()
-            .map(|h| h.text.trim().to_string())
-            .filter(|t| !t.is_empty())
-            .collect();
-        let given: Vec<String> = c
-            .homeworks_given
-            .iter()
-            .map(|h| h.text.trim().to_string())
-            .filter(|t| !t.is_empty())
-            .collect();
-        if !given.is_empty() {
-            items.push(item(
-                DetailKind::Homework,
-                &tr.homework_given,
-                given.join("\n\n"),
-                Tone::Info,
-            ));
-        }
-        items.push(item(
-            DetailKind::Homework,
-            &tr.homework_due,
-            if hw.is_empty() {
-                tr.no_homework.clone()
-            } else {
-                hw.join("\n\n")
-            },
-            if hw.is_empty() {
-                Tone::Neutral
-            } else {
-                Tone::Info
-            },
-        ));
+        // Like the official app: one "Homework" row with a count, opening a sub-page.
+        let count = c.homeworks.len() + c.homeworks_given.len();
+        let mut hw = item(DetailKind::Homework, &tr.homework, "", Tone::Neutral);
+        hw.badge = ss(count.to_string());
+        hw.nav = true;
+        items.push(hw);
         if let Some(notes) = c
             .notes_all
             .as_deref()
@@ -994,6 +971,67 @@ pub fn home_vm(
 
 /// Homework list with a checklist. `done` holds ids ticked off on this device; the row
 /// action is the homework id (toggle) and opens its first attachment on tap.
+/// Homework of one lesson: due in it, then given in it.
+pub fn lesson_homework_rows(
+    detail: Option<&CalendarDetail>,
+    done: &std::collections::BTreeSet<i64>,
+    tr: &Tr,
+) -> Vec<Row> {
+    let Some(c) = detail.and_then(|d| d.calendar_entries.first()) else {
+        return Vec::new();
+    };
+    let mut rows = Vec::new();
+    for (section, list) in [
+        (&tr.due_this_lesson, &c.homeworks),
+        (&tr.given_this_lesson, &c.homeworks_given),
+    ] {
+        for (i, h) in list.iter().enumerate() {
+            let mut r = row();
+            if i == 0 {
+                r.section = ss(section);
+            }
+            r.title = ss(h.text.trim());
+            r.body = ss(h.remark.as_deref().unwrap_or("").trim());
+            r.meta = ss(join_nonempty(
+                &[
+                    &h.date_time
+                        .map(|d| Tr::x(&tr.given_on, &tr.date_short(d.date())))
+                        .unwrap_or_default(),
+                    &h.due_date_time
+                        .map(|d| Tr::x(&tr.due_on, &tr.date_short(d.date())))
+                        .unwrap_or_default(),
+                ],
+                " · ",
+            ));
+            r.checkable = true;
+            r.checked = h.completed || done.contains(&h.id);
+            r.action = h.id as i32;
+            rows.push(r);
+        }
+    }
+    rows
+}
+
+/// Open homework of one subject, from the homework list.
+pub fn pending_homework_rows(
+    hw: &HomeworkData,
+    subject: &str,
+    done: &std::collections::BTreeSet<i64>,
+    today: NaiveDate,
+    tr: &Tr,
+) -> Vec<Row> {
+    let mut only = hw.clone();
+    only.homeworks.retain(|h| {
+        h.due_date >= today
+            && !h.completed
+            && !done.contains(&h.id)
+            && hw
+                .subject_of(h)
+                .is_some_and(|s| s.eq_ignore_ascii_case(subject))
+    });
+    homework_rows(&only, done, today, tr)
+}
+
 pub fn homework_rows(
     hw: &HomeworkData,
     done: &std::collections::BTreeSet<i64>,

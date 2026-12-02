@@ -1,6 +1,6 @@
 import { Tone } from "theme.slint";
 
-export enum Screen { search, login, qr, main, detail, list, doc, calc, settings, picker }
+export enum Screen { search, login, qr, main, detail, lessonhw, list, doc, calc, settings, picker }
 export enum ListKind { today, homework, classreg, exams, grades, absences, services, messages, news, account, topics, officehours, schoolcal, freerooms, picker, doc }
 
 export struct School {
@@ -109,6 +109,9 @@ export struct DetailItem {
     label: string,
     value: string,
     tone: Tone,
+    // Navigation rows (Homework): count badge and chevron, opens a sub-page.
+    badge: string,
+    nav: bool,
 }
 
 export struct LessonDetail {

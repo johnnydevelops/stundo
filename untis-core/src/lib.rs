@@ -49,6 +49,8 @@ pub enum Error {
     },
     #[error("not logged in")]
     NotLoggedIn,
+    #[error("session expired")]
+    SessionExpired,
     #[error("unexpected response: {0}")]
     Unexpected(String),
 }
@@ -73,6 +75,8 @@ pub fn http_client(jar: Arc<Jar>) -> Result<HttpClient> {
         .cookie_provider(jar)
         .user_agent(USER_AGENT)
         .gzip(true)
+        // Expired sessions answer with a redirect to the login page; surface it.
+        .redirect(reqwest::redirect::Policy::none())
         .build()?)
 }
 
@@ -102,6 +106,9 @@ pub async fn search_schools(query: &str) -> Result<Vec<SchoolInfo>> {
 }
 
 pub(crate) fn rpc_error(err: &Value) -> Error {
+    if err.get("code").and_then(Value::as_i64) == Some(RPC_NOT_AUTHENTICATED) {
+        return Error::SessionExpired;
+    }
     Error::Rpc {
         code: err.get("code").and_then(Value::as_i64).unwrap_or(0),
         message: err
@@ -112,7 +119,18 @@ pub(crate) fn rpc_error(err: &Value) -> Error {
     }
 }
 
-/// A logged-in WebUntis session.
+/// How to log in again when the server drops the session.
+#[derive(Clone)]
+enum Credentials {
+    Password { user: String, password: String },
+    Secret { user: String, secret: String },
+}
+
+/// JSON-RPC error code for "not authenticated".
+const RPC_NOT_AUTHENTICATED: i64 = -8520;
+
+/// A logged-in WebUntis session. Sessions expire after ~30 minutes of inactivity;
+/// requests transparently log in again with the stored credentials and retry once.
 pub struct Untis {
     http: HttpClient,
     jar: Arc<Jar>,
@@ -120,6 +138,7 @@ pub struct Untis {
     school: String,
     session: Option<Session>,
     jwt: Option<String>,
+    credentials: Option<Credentials>,
 }
 
 impl Untis {
@@ -146,6 +165,7 @@ impl Untis {
             school: school.to_string(),
             session: None,
             jwt: None,
+            credentials: None,
         })
     }
 
@@ -165,7 +185,7 @@ impl Untis {
     pub async fn login(&mut self, user: &str, password: &str) -> Result<&Session> {
         self.jwt = None;
         let result: Value = self
-            .rpc(
+            .rpc_once(
                 "authenticate",
                 json!({ "user": user, "password": password, "client": "UntisX" }),
             )
@@ -176,20 +196,59 @@ impl Untis {
         let cookie = format!("JSESSIONID={}; Path=/WebUntis", session.session_id);
         self.jar.add_cookie_str(&cookie, &self.base);
         self.session = Some(session);
+        self.credentials = Some(Credentials::Password {
+            user: user.into(),
+            password: password.into(),
+        });
         Ok(self.session.as_ref().unwrap())
+    }
+
+    pub(crate) fn remember_secret(&mut self, user: &str, secret: &str) {
+        self.credentials = Some(Credentials::Secret {
+            user: user.into(),
+            secret: secret.into(),
+        });
     }
 
     pub async fn logout(&mut self) -> Result<()> {
         if self.session.is_some() {
-            let _: Value = self.rpc("logout", json!({})).await.unwrap_or(Value::Null);
+            let _: Value = self
+                .rpc_once("logout", json!({}))
+                .await
+                .unwrap_or(Value::Null);
         }
         self.session = None;
         self.jwt = None;
+        self.credentials = None;
+        Ok(())
+    }
+
+    async fn relogin(&mut self) -> Result<()> {
+        log::info!("session expired, logging in again");
+        match self.credentials.clone() {
+            Some(Credentials::Password { user, password }) => {
+                self.login(&user, &password).await?;
+            }
+            Some(Credentials::Secret { user, secret }) => {
+                self.login_secret(&user, &secret).await?;
+            }
+            None => return Err(Error::SessionExpired),
+        }
         Ok(())
     }
 
     /// Raw JSON-RPC call against `/WebUntis/jsonrpc.do`.
-    pub async fn rpc<T: DeserializeOwned>(&self, method: &str, params: Value) -> Result<T> {
+    pub async fn rpc<T: DeserializeOwned>(&mut self, method: &str, params: Value) -> Result<T> {
+        match self.rpc_once(method, params.clone()).await {
+            Err(Error::SessionExpired) if self.credentials.is_some() => {
+                self.relogin().await?;
+                self.rpc_once(method, params).await
+            }
+            r => r,
+        }
+    }
+
+    async fn rpc_once<T: DeserializeOwned>(&self, method: &str, params: Value) -> Result<T> {
         let url = self.url("/WebUntis/jsonrpc.do")?;
         let res: Value = self
             .http
@@ -212,23 +271,42 @@ impl Untis {
 
     /// GET a REST endpoint authorized by the session cookie only.
     pub async fn get<T: DeserializeOwned, Q: Serialize + ?Sized>(
-        &self,
+        &mut self,
         path: &str,
         query: &Q,
     ) -> Result<T> {
         self.ensure_session()?;
-        let res = self.http.get(self.url(path)?).query(query).send().await?;
-        Self::decode(path, res).await
+        match self.get_unchecked(path, query).await {
+            Err(Error::SessionExpired) if self.credentials.is_some() => {
+                self.relogin().await?;
+                self.get_unchecked(path, query).await
+            }
+            r => r,
+        }
     }
 
     /// GET a REST endpoint that requires the JWT bearer token. Fetches/refreshes the
-    /// token as needed.
+    /// token as needed, and logs in again if the session itself expired.
     pub async fn get_bearer<T: DeserializeOwned, Q: Serialize + ?Sized>(
         &mut self,
         path: &str,
         query: &Q,
     ) -> Result<T> {
         self.ensure_session()?;
+        match self.bearer_once(path, query).await {
+            Err(Error::SessionExpired) if self.credentials.is_some() => {
+                self.relogin().await?;
+                self.bearer_once(path, query).await
+            }
+            r => r,
+        }
+    }
+
+    async fn bearer_once<T: DeserializeOwned, Q: Serialize + ?Sized>(
+        &mut self,
+        path: &str,
+        query: &Q,
+    ) -> Result<T> {
         for attempt in 0..2 {
             let token = self.token(attempt > 0).await?;
             let res = self
@@ -248,18 +326,18 @@ impl Untis {
 
     async fn token(&mut self, refresh: bool) -> Result<String> {
         if refresh || self.jwt.is_none() {
-            let res = self
-                .http
-                .get(self.url("/WebUntis/api/token/new")?)
-                .send()
-                .await?;
+            let path = "/WebUntis/api/token/new";
+            let res = self.http.get(self.url(path)?).send().await?;
             let status = res.status();
+            if status.is_redirection() {
+                return Err(Error::SessionExpired);
+            }
             let body = res.text().await?;
             if !status.is_success() {
                 return Err(Error::Status {
                     status,
-                    path: "/WebUntis/api/token/new".into(),
-                    body,
+                    path: path.into(),
+                    body: truncate(body),
                 });
             }
             self.jwt = Some(body.trim().to_string());
@@ -269,6 +347,10 @@ impl Untis {
 
     async fn decode<T: DeserializeOwned>(path: &str, res: reqwest::Response) -> Result<T> {
         let status = res.status();
+        // An expired session redirects to the login page instead of answering 401.
+        if status.is_redirection() {
+            return Err(Error::SessionExpired);
+        }
         let body = res.text().await?;
         if !status.is_success() {
             return Err(Error::Status {
@@ -286,7 +368,7 @@ impl Untis {
         })
     }
 
-    /// GET without requiring a session (used during login).
+    /// GET without requiring a session (used during login) and without retry.
     pub(crate) async fn get_unchecked<T: DeserializeOwned, Q: Serialize + ?Sized>(
         &self,
         path: &str,

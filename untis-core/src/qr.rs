@@ -114,6 +114,7 @@ impl Untis {
             .and_then(|v| v.pointer("/data/klasseId").and_then(Value::as_i64))
             .unwrap_or(0);
         let session_id = self.cookie("JSESSIONID").unwrap_or_default();
+        self.remember_secret(user, secret);
         self.set_session(Session {
             session_id,
             person_type,

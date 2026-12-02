@@ -65,6 +65,34 @@ async fn main() -> Result<()> {
                 .get_bearer(&args[1], &query_pairs(&args[2..]))
                 .await?
         }
+        "relogin-test" => {
+            // Kill the server-side session but keep credentials; the next calls must recover.
+            let mut u = client().await?;
+            let _: Value = u.rpc("logout", serde_json::json!({})).await?;
+            let hw =
+                Backend::homework(&mut u, Local::now().date_naive(), Local::now().date_naive())
+                    .await;
+            println!(
+                "cookie endpoint after server logout: {}",
+                if hw.is_ok() { "recovered" } else { "FAILED" }
+            );
+            let _: Value = u.rpc("logout", serde_json::json!({})).await?;
+            let tg = Backend::timegrid(&mut u).await;
+            println!(
+                "rpc endpoint after server logout:    {}",
+                if tg.is_ok() { "recovered" } else { "FAILED" }
+            );
+            let _: Value = u.rpc("logout", serde_json::json!({})).await?;
+            let ad = Backend::app_data(&mut u).await;
+            println!(
+                "bearer endpoint after server logout: {}",
+                match ad {
+                    Ok(_) => "recovered".to_string(),
+                    Err(e) => format!("FAILED {e}"),
+                }
+            );
+            return Ok(());
+        }
         "check" => {
             let mut c = if args.get(1).is_some_and(|a| a == "demo") {
                 Client::Demo(Demo::default())

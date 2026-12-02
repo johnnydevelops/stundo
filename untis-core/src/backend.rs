@@ -4,8 +4,9 @@
 use chrono::{NaiveDate, NaiveDateTime};
 
 use crate::{
-    AbsenceData, AppData, CalendarDetail, ClassRegEvent, ClassRole, ElementType, Exam, GradeEntry,
-    HomeworkData, Inbox, NewsData, Result, Session, TimegridDay, Timetable, Untis, demo::Demo,
+    AbsenceData, AppData, Attachment, CalendarDetail, ClassRegEvent, ClassRole, ElementType, Error,
+    Exam, GradeEntry, HomeworkData, Inbox, LessonTopic, MessageDetail, NewsData, OfficeHour,
+    Result, Session, StudentRef, TimegridDay, Timetable, TimetableElement, Untis, demo::Demo,
 };
 
 /// Every view's data source. Date ranges are inclusive.
@@ -44,6 +45,48 @@ pub trait Backend {
     async fn grades(&mut self, start: NaiveDate, end: NaiveDate) -> Result<Vec<GradeEntry>>;
     async fn news(&mut self, date: NaiveDate) -> Result<NewsData>;
     async fn inbox(&mut self) -> Result<Inbox>;
+
+    // --- Batch 2. Defaults return `Error::Unsupported` until implemented. ---
+
+    /// Classes, teachers, rooms (and for parents: children) whose timetable the user
+    /// may open, own class first.
+    async fn timetable_elements(&mut self) -> Result<Vec<TimetableElement>> {
+        Err(Error::Unsupported)
+    }
+    /// Office hours (Sprechstunden) around a date.
+    async fn office_hours(&mut self, _date: NaiveDate) -> Result<Vec<OfficeHour>> {
+        Err(Error::Unsupported)
+    }
+    /// One full inbox message including attachments.
+    async fn message(&mut self, _id: i64) -> Result<MessageDetail> {
+        Err(Error::Unsupported)
+    }
+    /// Lehrstoff of the user's own lessons in a range, for the per-subject history.
+    async fn lesson_topics(
+        &mut self,
+        _start: NaiveDate,
+        _end: NaiveDate,
+    ) -> Result<Vec<LessonTopic>> {
+        Err(Error::Unsupported)
+    }
+    /// Downloads an attachment (homework or message).
+    async fn download(&mut self, _attachment: &Attachment) -> Result<Vec<u8>> {
+        Err(Error::Unsupported)
+    }
+    /// Rooms that are free for the whole given interval (if room timetables are visible).
+    async fn free_rooms(
+        &mut self,
+        _start: NaiveDateTime,
+        _end: NaiveDateTime,
+    ) -> Result<Vec<TimetableElement>> {
+        Err(Error::Unsupported)
+    }
+    /// Parent accounts: the children that can be shown (empty for other roles).
+    fn students(&self) -> Vec<StudentRef> {
+        Vec::new()
+    }
+    /// Parent accounts: switches whose data the student-specific calls return.
+    fn set_active_student(&mut self, _id: i64) {}
 }
 
 /// Live or demo, chosen at login.
@@ -122,5 +165,37 @@ impl Backend for Client {
     }
     async fn inbox(&mut self) -> Result<Inbox> {
         dispatch!(self, c => c.inbox().await)
+    }
+    async fn timetable_elements(&mut self) -> Result<Vec<TimetableElement>> {
+        dispatch!(self, c => c.timetable_elements().await)
+    }
+    async fn office_hours(&mut self, date: NaiveDate) -> Result<Vec<OfficeHour>> {
+        dispatch!(self, c => c.office_hours(date).await)
+    }
+    async fn message(&mut self, id: i64) -> Result<MessageDetail> {
+        dispatch!(self, c => c.message(id).await)
+    }
+    async fn lesson_topics(
+        &mut self,
+        start: NaiveDate,
+        end: NaiveDate,
+    ) -> Result<Vec<LessonTopic>> {
+        dispatch!(self, c => c.lesson_topics(start, end).await)
+    }
+    async fn download(&mut self, attachment: &Attachment) -> Result<Vec<u8>> {
+        dispatch!(self, c => c.download(attachment).await)
+    }
+    async fn free_rooms(
+        &mut self,
+        start: NaiveDateTime,
+        end: NaiveDateTime,
+    ) -> Result<Vec<TimetableElement>> {
+        dispatch!(self, c => c.free_rooms(start, end).await)
+    }
+    fn students(&self) -> Vec<StudentRef> {
+        dispatch!(self, c => c.students())
+    }
+    fn set_active_student(&mut self, id: i64) {
+        dispatch!(self, c => c.set_active_student(id))
     }
 }

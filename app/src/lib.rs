@@ -6,8 +6,13 @@
 
 slint::include_modules!();
 
+pub mod background;
+pub mod platform;
 mod store;
 mod views;
+
+#[cfg(target_os = "android")]
+pub mod android;
 
 use std::{
     cell::RefCell,
@@ -1236,6 +1241,7 @@ fn android_main(app: slint::android::AndroidApp) {
         .unwrap_or_else(|| PathBuf::from("/data/local/tmp/stundo"));
     let lang = app.config().language().unwrap_or_default();
     request_high_refresh_rate(app.clone());
+    android::install(&app);
     slint::android::init(app).expect("init slint android backend");
     run(data_dir, &lang);
 }

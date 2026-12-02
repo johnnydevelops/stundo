@@ -51,6 +51,9 @@ pub enum Error {
     NotLoggedIn,
     #[error("session expired")]
     SessionExpired,
+    /// The school or role does not offer this feature (or it is not implemented yet).
+    #[error("not available")]
+    Unsupported,
     #[error("unexpected response: {0}")]
     Unexpected(String),
 }

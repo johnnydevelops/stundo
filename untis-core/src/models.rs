@@ -44,7 +44,7 @@ pub struct Session {
 }
 
 /// WebUntis element types, as used in timetable requests.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum ElementType {
     Class = 1,
     Teacher = 2,
@@ -402,6 +402,9 @@ pub struct CalendarEntry {
     pub subst_text: Option<String>,
     #[serde(default, deserialize_with = "de::null_default")]
     pub homeworks: Vec<DetailHomework>,
+    /// Homework given in this lesson (as opposed to `homeworks`, which are due).
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub homeworks_given: Vec<DetailHomework>,
     pub exam: Option<serde_json::Value>,
     /// For double periods: the individual periods with their own teaching content.
     #[serde(default, deserialize_with = "de::null_default")]
@@ -857,4 +860,87 @@ pub struct MessageSender {
     #[serde(default, deserialize_with = "de::null_default")]
     pub display_name: String,
     pub class_name: Option<String>,
+}
+
+// ---------------------------------------------------------------------------
+// Batch 2 additions: other timetables, office hours, messages, lesson topics.
+// ---------------------------------------------------------------------------
+
+/// A class, teacher, room or student whose timetable can be opened.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct TimetableElement {
+    pub kind: ElementType,
+    pub id: i64,
+    pub short_name: String,
+    pub long_name: String,
+    /// Optional detail shown under the name (e.g. room building, class teacher).
+    #[serde(default)]
+    pub extra: String,
+}
+
+/// A teacher's office hour (Sprechstunde).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct OfficeHour {
+    pub teacher: String,
+    #[serde(default)]
+    pub teacher_short: String,
+    /// The concrete date, if the server gives one.
+    #[serde(default, with = "de::opt_untis_date")]
+    pub date: Option<NaiveDate>,
+    /// 1 = Monday .. 7 = Sunday, for weekly office hours.
+    #[serde(default)]
+    pub weekday: u8,
+    #[serde(with = "de::untis_time")]
+    pub start: NaiveTime,
+    #[serde(with = "de::untis_time")]
+    pub end: NaiveTime,
+    #[serde(default)]
+    pub room: String,
+    #[serde(default)]
+    pub email: String,
+    #[serde(default)]
+    pub phone: String,
+    #[serde(default)]
+    pub text: String,
+    #[serde(default)]
+    pub registration_possible: bool,
+}
+
+/// A full inbox message.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct MessageDetail {
+    pub id: i64,
+    pub subject: String,
+    /// HTML or plain text.
+    pub body: String,
+    pub sender: Option<MessageSender>,
+    #[serde(default, with = "de::opt_flex_datetime")]
+    pub sent: Option<NaiveDateTime>,
+    #[serde(default)]
+    pub attachments: Vec<Attachment>,
+}
+
+/// Lehrstoff of one lesson (for the per-subject history).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct LessonTopic {
+    #[serde(with = "de::flex_date")]
+    pub date: NaiveDate,
+    #[serde(with = "de::untis_time")]
+    pub start: NaiveTime,
+    #[serde(with = "de::untis_time")]
+    pub end: NaiveTime,
+    /// Subject short name, e.g. "M".
+    pub subject: String,
+    #[serde(default)]
+    pub subject_long: String,
+    #[serde(default)]
+    pub teacher: String,
+    pub topic: String,
+}
+
+/// For parent accounts: a child whose data can be shown.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct StudentRef {
+    pub id: i64,
+    pub name: String,
 }

@@ -79,6 +79,8 @@ component LessonCell inherits Rectangle {
     in property <bool> past;
     in property <bool> wide;   // day view: show long names and notes
     in property <bool> pressed;
+    accessible-role: button;
+    accessible-label: root.lesson.time-text + " " + root.lesson.title + " " + root.lesson.teacher + " " + root.lesson.room + " " + root.lesson.note;
     property <bool> cancelled: lesson.state == LessonState.cancelled;
     property <bool> changed: lesson.state == LessonState.changed;
     property <bool> exam: lesson.state == LessonState.exam;
@@ -322,6 +324,15 @@ component HeaderStrip inherits Rectangle {
                 horizontal-alignment: center;
             }
         }
+        // School event / trip that day
+        if d.event != "": Rectangle {
+            x: (parent.width - 6px) / 2;
+            y: parent.height - 7px;
+            width: 6px;
+            height: 6px;
+            border-radius: 3px;
+            background: Theme.warn;
+        }
         dta := TouchArea {
             clicked => { root.select-day(i); }
         }
@@ -361,6 +372,10 @@ export component WeekView inherits Rectangle {
     callback select-day(int);
     callback toggle-mode();
     callback open-lesson(int);
+    // Title tap opens the class/teacher/room picker; `reset` returns to the own timetable.
+    in property <bool> foreign;
+    callback pick();
+    callback reset();
     // Lesson under a point of the current panel (-1 = none).
     pure callback hit-lesson(int /* day */, int /* minute */, float /* x fraction */) -> int;
 
@@ -425,35 +440,63 @@ export component WeekView inherits Rectangle {
             height: 52px;
             padding-left: 14px;
             padding-right: 4px;
-            Text {
-                text: root.title;
-                color: Theme.text-2;
-                font-size: Theme.font-large;
-                font-weight: 600;
-                vertical-alignment: center;
-                overflow: elide;
+            Rectangle {
+                horizontal-stretch: 1;
+                HorizontalLayout {
+                    spacing: 4px;
+                    alignment: start;
+                    Text {
+                        text: root.title;
+                        color: root.foreign ? Theme.accent : Theme.text-2;
+                        font-size: Theme.font-large;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                    Icon {
+                        y: (parent.height - self.height) / 2;
+                        source: @image-url("icons/chevron.svg");
+                        tint: Theme.text-3;
+                        width: 18px;
+                        height: 18px;
+                        transform-rotation: 90deg;
+                    }
+                }
+                TouchArea {
+                    clicked => { root.pick(); }
+                }
+            }
+            if root.foreign: IconButton {
+                y: (parent.height - self.height) / 2;
+                icon: @image-url("icons/profile.svg");
+                tint: Theme.accent;
+                clicked => { root.reset(); }
             }
             IconButton {
                 y: (parent.height - self.height) / 2;
                 icon: root.day-mode ? @image-url("icons/view-week.svg") : @image-url("icons/view-day.svg");
+                label: root.day-mode ? @tr("Week view") : @tr("Day view");
                 tint: Theme.text-2;
                 clicked => { root.toggle-mode(); }
             }
             IconButton {
                 y: (parent.height - self.height) / 2;
                 icon: @image-url("icons/today-dot.svg");
+                label: @tr("Today");
                 tint: Theme.accent;
                 clicked => { root.go-today(); }
             }
             IconButton {
                 y: (parent.height - self.height) / 2;
                 icon: @image-url("icons/back.svg");
+                label: @tr("Previous");
                 tint: Theme.text-2;
                 clicked => { root.go(-1, 0px); }
             }
             IconButton {
                 y: (parent.height - self.height) / 2;
                 icon: @image-url("icons/forward.svg");
+                label: @tr("Next");
                 tint: Theme.text-2;
                 clicked => { root.go(1, 0px); }
             }
@@ -504,11 +547,21 @@ export component WeekView inherits Rectangle {
                     font-size: 19px;
                     font-weight: 700;
                     horizontal-alignment: center;
-                    vertical-alignment: center;
+                    vertical-alignment: root.days[root.sel-day].event != "" ? TextVerticalAlignment.top : TextVerticalAlignment.center;
                     // Tapping the date goes back to the week.
                     TouchArea {
                         clicked => { root.toggle-mode(); }
                     }
+                }
+                if root.day-mode && root.days[root.sel-day].event != "": Text {
+                    x: root.shift;
+                    y: parent.height - 20px;
+                    width: root.area-w;
+                    text: root.days[root.sel-day].event;
+                    color: Theme.warn;
+                    font-size: 13px;
+                    horizontal-alignment: center;
+                    overflow: elide;
                 }
                 if root.day-mode: Text {
                     x: root.shift + root.area-w;

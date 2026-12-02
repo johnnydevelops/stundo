@@ -12,6 +12,10 @@ export component Icon inherits Image {
 
 export component IconButton inherits Rectangle {
     in property <image> icon;
+    in property <string> label;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => { root.clicked(); }
     in property <color> tint: Theme.text;
     in property <bool> enabled: true;
     callback clicked();
@@ -133,6 +137,7 @@ export component TopBar inherits Rectangle {
         if root.show-back: IconButton {
             y: (parent.height - self.height) / 2;
             icon: @image-url("icons/back.svg");
+            label: @tr("Back");
             clicked => { root.back(); }
         }
         VerticalLayout {
@@ -162,6 +167,7 @@ export component TopBar inherits Rectangle {
         if root.show-refresh && !root.refreshing: IconButton {
             y: (parent.height - self.height) / 2;
             icon: @image-url("icons/refresh.svg");
+            label: @tr("Refresh");
             tint: Theme.text-2;
             clicked => { root.refresh(); }
         }
@@ -171,6 +177,9 @@ export component TopBar inherits Rectangle {
 component NavItem inherits Rectangle {
     in property <image> icon;
     in property <string> label;
+    accessible-role: tab;
+    accessible-label: root.label;
+    accessible-action-default => { root.clicked(); }
     in property <string> overlay; // e.g. the day of month inside the calendar icon
     in property <bool> active;
     callback clicked();
@@ -247,7 +256,10 @@ export component BottomNav inherits Rectangle {
 // One row of a generic list, including its optional section header.
 export component RowItem inherits VerticalLayout {
     in property <Row> item;
+    accessible-role: list-item;
+    accessible-label: root.item.meta + " " + root.item.title + " " + root.item.subtitle + " " + root.item.badge + " " + root.item.body;
     callback clicked(int);
+    callback toggled(int, bool);
     padding-left: Theme.pad;
     padding-right: Theme.pad;
     padding-bottom: 8px;
@@ -273,6 +285,31 @@ export component RowItem inherits VerticalLayout {
             if root.item.accent.alpha > 0: Rectangle {
                 width: 4px;
                 background: root.item.accent;
+            }
+            if root.item.checkable: Rectangle {
+                width: 48px;
+                Rectangle {
+                    x: 14px;
+                    y: 14px;
+                    width: 24px;
+                    height: 24px;
+                    border-radius: 7px;
+                    border-width: root.item.checked ? 0px : 2px;
+                    border-color: Theme.text-3;
+                    background: root.item.checked ? Theme.good : Theme.good.with-alpha(0);
+                    animate background { duration: 150ms; }
+                    if root.item.checked: Icon {
+                        x: 3px;
+                        y: 3px;
+                        width: 18px;
+                        height: 18px;
+                        source: @image-url("icons/check.svg");
+                        tint: Theme.on-accent;
+                    }
+                }
+                TouchArea {
+                    clicked => { root.toggled(root.item.action, !root.item.checked); }
+                }
             }
             VerticalLayout {
                 padding: 12px;
@@ -371,6 +408,7 @@ export component ListPage inherits VerticalLayout {
     in property <ListState> state;
     in property <image> empty-icon: @image-url("icons/info.svg");
     callback row-clicked(int);
+    callback row-toggled(int, bool);
     if root.state.note != "": Banner {
         text: root.state.note;
         tone: Tone.info;
@@ -404,6 +442,28 @@ export component ListPage inherits VerticalLayout {
         for r in root.rows: RowItem {
             item: r;
             clicked(a) => { root.row-clicked(a); }
+            toggled(a, v) => { root.row-toggled(a, v); }
         }
     }
 }
+
+// Pages pushed on top of the main screen slide in from the right and fade in.
+export component PushedPage inherits Rectangle {
+    property <length> enter: 56px;
+    property <float> fade: 0;
+    animate enter { duration: 240ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
+    animate fade { duration: 200ms; }
+    init => {
+        self.enter = 0px;
+        self.fade = 1;
+    }
+    opacity: fade;
+    Rectangle {
+        x: root.enter;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        @children
+    }
+}
+

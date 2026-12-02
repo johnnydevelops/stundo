@@ -11,6 +11,7 @@ export component SchoolSearchPage inherits VerticalLayout {
     callback choose(int);
     callback qr-login();
     callback demo();
+    callback demo-parent();
 
     padding: Theme.pad;
     spacing: 14px;
@@ -98,6 +99,15 @@ export component SchoolSearchPage inherits VerticalLayout {
             clicked => { root.demo(); }
         }
     }
+    Text {
+        text: @tr("Parent demo");
+        color: Theme.text-3;
+        font-size: 13px;
+        horizontal-alignment: center;
+        TouchArea {
+            clicked => { root.demo-parent(); }
+        }
+    }
 }
 
 export component LoginPage inherits VerticalLayout {
@@ -170,8 +180,10 @@ export component QrLoginPage inherits VerticalLayout {
     in property <string> error;
     in property <bool> busy;
     in-out property <string> link;
+    in property <bool> can-scan;
     callback login();
     callback back();
+    callback scan();
 
     padding: Theme.pad;
     padding-top: 4px;
@@ -205,6 +217,10 @@ export component QrLoginPage inherits VerticalLayout {
         color: Theme.text-2;
         font-size: 14px;
         wrap: word-wrap;
+    }
+    if root.can-scan: PrimaryButton {
+        text: @tr("Scan QR code");
+        clicked => { root.scan(); }
     }
     TextField {
         placeholder: "untis://setschool?…";

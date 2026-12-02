@@ -1,0 +1,986 @@
+//! Batch-2 features: other timetables, Lehrstoff history, office hours, school
+//! calendar, free rooms, message reader, homework checklist + reminders, exam
+//! reminders, grade calculator, settings, calendar export, accounts and children.
+
+use std::sync::atomic::Ordering;
+
+use chrono::{Datelike, Days, Local, NaiveDate, NaiveTime, TimeZone, Timelike};
+use slint::{ComponentHandle, Model as _};
+use untis_core::{Attachment, Backend, Client, Demo, Error, Exam, HomeworkData};
+
+use super::*;
+use crate::store::Settings;
+use crate::views::{Tr, model, ss};
+
+/// Demo parent account (two children).
+pub fn demo_parent() -> Demo {
+    // TODO(merge): Demo::parent() from the untis-core branch.
+    Demo::default()
+}
+
+// ---------------------------------------------------------------------------
+// Wiring
+// ---------------------------------------------------------------------------
+
+pub fn wire(ui: &AppWindow) {
+    let app = ui.global::<App>();
+    let p = platform::get();
+    app.set_can_scan(p.can_scan_qr());
+    load_settings_into_ui(ui);
+
+    app.on_scan_qr(|| {
+        platform::get().scan_qr(Box::new(|text| {
+            if let Some(text) = text {
+                on_ui(move |ui| {
+                    let app = ui.global::<App>();
+                    app.set_qr_link(ss(&text));
+                    app.invoke_login_qr();
+                });
+            }
+        }));
+    });
+
+    // --- accounts / children ---
+    app.on_select_account(|i| {
+        with_ui_now(|ui| {
+            if let Some(account) = store().set_active(i as usize) {
+                reset_client();
+                enter_main(ui, account);
+            }
+        });
+    });
+    app.on_add_account(|| {
+        with_ui_now(|ui| {
+            let app = ui.global::<App>();
+            app.set_schools(model(vec![]));
+            app.set_search_hint(ss(""));
+            app.set_screen(Screen::Search);
+        });
+    });
+    app.on_start_demo_parent(|| sign_in(Account::DemoParent));
+    app.on_select_child(|i| {
+        with_ui_now(|ui| {
+            let Some(child) = st(|s| s.children.get(i as usize).cloned()) else {
+                return;
+            };
+            ACTIVE_CHILD.store(child.id, Ordering::Relaxed);
+            if let Some(a) = store().load_account() {
+                store().set_scope(&format!("{}-{}", a.key(), child.id));
+            }
+            let handle = client();
+            runtime().spawn(async move {
+                if let Some(c) = handle.lock().await.as_mut() {
+                    c.set_active_student(child.id);
+                }
+            });
+            st(|s| {
+                s.loaded.clear();
+                s.weeks.clear();
+            });
+            refresh_profile(ui);
+            let app = ui.global::<App>();
+            app.set_tab(0);
+            show_view("today", true);
+            show_view("account", true);
+        });
+    });
+
+    // --- other timetables ---
+    app.on_open_picker(|| {
+        with_ui_now(|ui| {
+            let app = ui.global::<App>();
+            app.set_picker_query(ss(""));
+            app.set_screen(Screen::Picker);
+            show_view("picker", false);
+            refresh_picker(ui);
+        });
+    });
+    app.on_picker_search(|_| {
+        with_ui_now(refresh_picker);
+    });
+    app.on_reset_element(|| {
+        with_ui_now(|ui| {
+            if let Ok(mut t) = TARGET.lock() {
+                *t = None;
+            }
+            st(|s| s.viewing = None);
+            ui.global::<App>().set_tt_element_name(ss(""));
+            load_week(st(|s| s.monday).unwrap_or_else(|| monday_of(today())));
+        });
+    });
+
+    // --- lists ---
+    app.on_row_toggled(|kind, action, value| {
+        if kind == ListKind::Homework {
+            store().set_homework_done(action as i64, value);
+            with_ui_now(|ui| {
+                refresh_homework(ui);
+                if let Some(hw) = st(|s| s.homework.clone()) {
+                    schedule_reminders(&hw);
+                }
+            });
+        }
+    });
+    app.on_select_topic_subject(|i| {
+        with_ui_now(|ui| {
+            ui.global::<App>().set_topic_subject(i);
+            refresh_topics(ui);
+        });
+    });
+    app.on_select_freeroom_slot(|i| {
+        with_ui_now(|ui| {
+            ui.global::<App>().set_freeroom_slot(i);
+            fetch_free_rooms(i as usize);
+        });
+    });
+
+    // --- grade calculator ---
+    app.on_open_calc(|| {
+        with_ui_now(|ui| {
+            let app = ui.global::<App>();
+            let subjects: Vec<slint::SharedString> =
+                st(|s| views::marks_by_subject(&s.grades).keys().map(ss).collect());
+            app.set_calc_subjects(model(subjects));
+            app.set_calc_subject(0);
+            st(|s| s.calc_hypo.clear());
+            app.set_screen(Screen::Calc);
+            refresh_calc(ui);
+        });
+    });
+    app.on_select_calc_subject(|i| {
+        with_ui_now(|ui| {
+            ui.global::<App>().set_calc_subject(i);
+            st(|s| s.calc_hypo.clear());
+            refresh_calc(ui);
+        });
+    });
+    app.on_calc_add(|m| {
+        st(|s| s.calc_hypo.push(m as f64));
+        with_ui_now(refresh_calc);
+    });
+    app.on_calc_remove(|i| {
+        st(|s| {
+            if (i as usize) < s.calc_hypo.len() {
+                s.calc_hypo.remove(i as usize);
+            }
+        });
+        with_ui_now(refresh_calc);
+    });
+    app.on_calc_target_changed(|_| {
+        with_ui_now(refresh_calc);
+    });
+
+    // --- settings / export ---
+    app.on_settings_changed(|| {
+        with_ui_now(|ui| {
+            let app = ui.global::<App>();
+            let s = Settings {
+                change_notifications: app.get_set_notifications(),
+                sync_minutes: app.get_set_sync_minutes().max(15) as u32,
+                homework_reminders: app.get_set_reminders(),
+                exam_reminders: app.get_set_exam_reminders(),
+                reminder_time: app.get_set_reminder_time().to_string(),
+                ..store().settings()
+            };
+            store().save_settings(&s);
+            apply_settings(&s, true);
+            if let Some(hw) = st(|s| s.homework.clone()) {
+                schedule_reminders(&hw);
+            }
+            show_view("exams", true);
+        });
+    });
+    app.on_export_calendar(export_calendar);
+    app.on_toggle_exam_day(|i| toggle_lead(i, true));
+    app.on_toggle_hw_day(|i| toggle_lead(i, false));
+
+    // Background sync follows the saved setting from the start.
+    apply_settings(&store().settings(), false);
+}
+
+/// Logs out the shared client so the next request logs in with the active account.
+fn reset_client() {
+    let handle = client();
+    runtime().spawn(async move {
+        *handle.lock().await = None;
+    });
+}
+
+/// Handles taps on list rows beyond the Today list. Returns true if handled.
+pub fn row_clicked(ui: &AppWindow, kind: ListKind, action: i32) -> bool {
+    match kind {
+        ListKind::Picker => {
+            let Some(e) = st(|s| s.elements.get(action as usize).cloned()) else {
+                return true;
+            };
+            if let Ok(mut t) = TARGET.lock() {
+                *t = Some((e.kind, e.id));
+            }
+            let name = if e.long_name.is_empty() || e.long_name == e.short_name {
+                e.short_name.clone()
+            } else {
+                format!("{} · {}", e.short_name, e.long_name)
+            };
+            st(|s| s.viewing = Some((e, name.clone())));
+            let app = ui.global::<App>();
+            app.set_tt_element_name(ss(&name));
+            app.set_screen(Screen::Main);
+            app.set_tab(1);
+            load_week(st(|s| s.monday).unwrap_or_else(|| monday_of(today())));
+            true
+        }
+        ListKind::Messages => {
+            if let Some(id) = st(|s| s.inbox_ids.get(action as usize).copied()) {
+                open_message(ui, id);
+            }
+            true
+        }
+        ListKind::Doc => {
+            if let Some(a) = st(|s| s.doc_attachments.get(action as usize).cloned()) {
+                open_attachment(ui, a);
+            }
+            true
+        }
+        ListKind::Homework => {
+            let att = st(|s| {
+                s.homework.as_ref().and_then(|h| {
+                    h.homeworks
+                        .iter()
+                        .find(|x| x.id == action as i64)
+                        .and_then(|x| x.attachments.first().cloned())
+                })
+            });
+            if let Some(a) = att {
+                open_attachment(ui, a);
+            }
+            true
+        }
+        ListKind::Officehours => {
+            if let Some(h) = st(|s| s.office_hours.get(action as usize).cloned())
+                && !h.email.is_empty()
+            {
+                platform::get().open_url(&format!("mailto:{}", h.email));
+            }
+            true
+        }
+        _ => false,
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Profile, accounts, settings
+// ---------------------------------------------------------------------------
+
+pub fn refresh_profile(ui: &AppWindow) {
+    let tr = tr(ui);
+    let app = ui.global::<App>();
+    let (accounts, active) = store().accounts();
+    let rows: Vec<Row> = accounts
+        .iter()
+        .enumerate()
+        .map(|(i, a)| {
+            let mut r = blank_row();
+            r.title = ss(a.school_name());
+            r.subtitle = ss(if a.is_demo() {
+                tr.demo_mode.clone()
+            } else {
+                a.user().to_string()
+            });
+            if i == active {
+                r.badge = ss(&tr.active);
+                r.tone = Tone::Good;
+            }
+            r.action = i as i32;
+            r
+        })
+        .collect();
+    app.set_account_rows(model(rows));
+
+    // Children of parent accounts.
+    let handle = client();
+    let children = handle
+        .try_lock()
+        .ok()
+        .and_then(|c| c.as_ref().map(|c| c.students()))
+        .unwrap_or_default();
+    let current = ACTIVE_CHILD.load(Ordering::Relaxed);
+    let child_rows: Vec<Row> = children
+        .iter()
+        .enumerate()
+        .map(|(i, c)| {
+            let mut r = blank_row();
+            r.title = ss(&c.name);
+            if c.id == current || (current == 0 && i == 0) {
+                r.badge = ss(&tr.active);
+                r.tone = Tone::Good;
+            }
+            r.action = i as i32;
+            r
+        })
+        .collect();
+    st(|s| s.children = children);
+    app.set_child_rows(model(child_rows));
+}
+
+fn blank_row() -> Row {
+    Row {
+        section: Default::default(),
+        meta: Default::default(),
+        title: Default::default(),
+        subtitle: Default::default(),
+        body: Default::default(),
+        badge: Default::default(),
+        tone: Tone::Neutral,
+        accent: slint::Color::from_argb_u8(0, 0, 0, 0),
+        muted: false,
+        action: -1,
+        checkable: false,
+        checked: false,
+    }
+}
+
+const EXAM_DAYS: [u32; 5] = [14, 7, 3, 2, 1];
+const HW_DAYS: [u32; 2] = [2, 1];
+
+fn lead_label(d: u32, tr: &Tr) -> String {
+    match d {
+        1 => tr.one_day_before.clone(),
+        7 => tr.one_week_before.clone(),
+        14 => tr.two_weeks_before.clone(),
+        n => Tr::x(&tr.days_before, &n.to_string()),
+    }
+}
+
+fn load_settings_into_ui(ui: &AppWindow) {
+    let s = store().settings();
+    let tr = tr(ui);
+    let app = ui.global::<App>();
+    app.set_exam_day_options(model(
+        EXAM_DAYS.iter().map(|d| ss(lead_label(*d, &tr))).collect(),
+    ));
+    app.set_exam_day_selected(model(
+        EXAM_DAYS
+            .iter()
+            .map(|d| s.exam_reminder_days.contains(d))
+            .collect(),
+    ));
+    app.set_hw_day_options(model(
+        HW_DAYS.iter().map(|d| ss(lead_label(*d, &tr))).collect(),
+    ));
+    app.set_hw_day_selected(model(
+        HW_DAYS
+            .iter()
+            .map(|d| s.homework_reminder_days.contains(d))
+            .collect(),
+    ));
+    app.set_set_notifications(s.change_notifications);
+    app.set_set_sync_minutes(s.sync_minutes as i32);
+    app.set_set_reminders(s.homework_reminders);
+    app.set_set_exam_reminders(s.exam_reminders);
+    app.set_set_reminder_time(ss(&s.reminder_time));
+}
+
+/// Toggles one reminder lead time and reschedules.
+fn toggle_lead(i: i32, exam: bool) {
+    let mut s = store().settings();
+    let (opts, list): (&[u32], &mut Vec<u32>) = if exam {
+        (&EXAM_DAYS, &mut s.exam_reminder_days)
+    } else {
+        (&HW_DAYS, &mut s.homework_reminder_days)
+    };
+    let Some(d) = opts.get(i as usize).copied() else {
+        return;
+    };
+    if let Some(pos) = list.iter().position(|x| *x == d) {
+        list.remove(pos);
+    } else {
+        list.push(d);
+    }
+    store().save_settings(&s);
+    with_ui_now(|ui| {
+        load_settings_into_ui(ui);
+        if let Some(hw) = st(|s| s.homework.clone()) {
+            schedule_reminders(&hw);
+        }
+    });
+    show_view("exams", true);
+}
+
+fn apply_settings(s: &Settings, ask_permission: bool) {
+    let p = platform::get();
+    if ask_permission && (s.change_notifications || s.homework_reminders || s.exam_reminders) {
+        p.request_notification_permission();
+    }
+    p.set_background_sync(s.change_notifications, s.sync_minutes);
+}
+
+fn reminder_at(day: NaiveDate, time: &str) -> Option<i64> {
+    let t = NaiveTime::parse_from_str(time, "%H:%M").unwrap_or(NaiveTime::from_hms_opt(18, 0, 0)?);
+    Local
+        .from_local_datetime(&day.and_time(t))
+        .single()
+        .map(|d| d.timestamp())
+}
+
+/// Notification ids: homework 1xxxxxxx, exams 2xxxxxxx (fits Android's int ids).
+fn notif_id(kind: i64, id: i64, slot: i64) -> i64 {
+    kind * 100_000_000 + (id.rem_euclid(10_000_000)) * 10 + slot
+}
+
+/// Homework reminders N days before the due date (at the reminder time), for open
+/// homework. Slots: one per possible lead time, so toggling a lead time cancels it.
+pub fn schedule_reminders(hw: &HomeworkData) {
+    let s = store().settings();
+    let done = store().homework_done();
+    let p = platform::get();
+    let now = Local::now().timestamp();
+    let tr = with_ui_now(tr);
+    for h in &hw.homeworks {
+        let open = !h.completed && !done.contains(&h.id);
+        for (slot, days) in HW_DAYS.iter().enumerate() {
+            let id = notif_id(1, h.id, slot as i64);
+            let at = h
+                .due_date
+                .checked_sub_days(Days::new(*days as u64))
+                .and_then(|d| reminder_at(d, &s.reminder_time));
+            let wanted = s.homework_reminders && open && s.homework_reminder_days.contains(days);
+            match (wanted, at, &tr) {
+                (true, Some(at), Some(tr)) if at > now => {
+                    let subject = hw.subject_of(h).unwrap_or_default();
+                    let title = if *days == 1 {
+                        Tr::x(&tr.hw_reminder_title, subject)
+                    } else {
+                        Tr::x(&tr.hw_due_in_days, subject).replace("%n", &days.to_string())
+                    };
+                    p.schedule_notification(id, at, &title, h.text.trim());
+                }
+                _ => p.cancel_notification(id),
+            }
+        }
+    }
+}
+
+/// Exam reminders at the configured lead times (default: 1 week, 3 days, 1 day).
+pub fn schedule_exam_reminders(exams: &[Exam]) {
+    let s = store().settings();
+    let p = platform::get();
+    let now = Local::now().timestamp();
+    let tr = with_ui_now(tr);
+    for e in exams {
+        let key = if e.id != 0 {
+            e.id
+        } else {
+            e.exam_date.num_days_from_ce() as i64 * 100
+                + e.start_time.num_seconds_from_midnight() as i64 / 600
+        };
+        for (slot, days) in EXAM_DAYS.iter().enumerate() {
+            let id = notif_id(2, key, slot as i64);
+            let at = e
+                .exam_date
+                .checked_sub_days(Days::new(*days as u64))
+                .and_then(|d| reminder_at(d, &s.reminder_time));
+            let wanted = s.exam_reminders && s.exam_reminder_days.contains(days);
+            match (wanted, at, &tr) {
+                (true, Some(at), Some(tr)) if at > now => {
+                    let what = exam_title(e);
+                    let title = if *days == 1 {
+                        Tr::x(&tr.exam_tomorrow, &what)
+                    } else {
+                        Tr::x(&tr.exam_in_days, &what).replace("%n", &days.to_string())
+                    };
+                    let body = format!(
+                        "{} {} · {}",
+                        tr.date(e.exam_date),
+                        views::hm(e.start_time),
+                        e.rooms.join(", ")
+                    );
+                    let body = if e.text.trim().is_empty() {
+                        body
+                    } else {
+                        format!("{body}\n{}", e.text.trim())
+                    };
+                    p.schedule_notification(id, at, &title, body.trim_end_matches([' ', '·']));
+                }
+                _ => p.cancel_notification(id),
+            }
+        }
+    }
+}
+
+/// "G Klassenarbeit" rather than "G G Klassenarbeit" when the name repeats the subject.
+pub fn exam_title(e: &Exam) -> String {
+    let name = e.name.trim();
+    if name.is_empty() {
+        e.subject.clone()
+    } else if name.starts_with(e.subject.as_str()) {
+        name.to_string()
+    } else {
+        format!("{} {}", e.subject, name)
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Homework checklist
+// ---------------------------------------------------------------------------
+
+pub fn refresh_homework(ui: &AppWindow) {
+    let Some(hw) = st(|s| s.homework.clone()) else {
+        return;
+    };
+    let done = store().homework_done();
+    let rows = views::homework_rows(&hw, &done, today(), &tr(ui));
+    ui.global::<App>().set_homework_rows(model(rows));
+}
+
+// ---------------------------------------------------------------------------
+// Lehrstoff history
+// ---------------------------------------------------------------------------
+
+pub fn load_topics() {
+    let (start, _) = school_year();
+    let t = today();
+    load!(
+        Vec<untis_core::LessonTopic>,
+        "topics".into(),
+        set_topics_state,
+        |c| c.lesson_topics(start, t),
+        |ui: &AppWindow, d: &Vec<untis_core::LessonTopic>| {
+            st(|s| s.topics = d.clone());
+            let tr = tr(ui);
+            let mut subjects = vec![ss(&tr.all_subjects)];
+            subjects.extend(views::topic_subjects(d).iter().map(ss));
+            let app = ui.global::<App>();
+            if app.get_topic_subject() as usize >= subjects.len() {
+                app.set_topic_subject(0);
+            }
+            app.set_topic_subjects(model(subjects));
+            refresh_topics(ui);
+        }
+    );
+}
+
+fn refresh_topics(ui: &AppWindow) {
+    let app = ui.global::<App>();
+    let i = app.get_topic_subject();
+    let filter = if i > 0 {
+        app.get_topic_subjects()
+            .row_data(i as usize)
+            .map(|s| s.to_string())
+    } else {
+        None
+    };
+    let rows = st(|s| views::topics_rows(&s.topics, filter.as_deref(), &tr(ui)));
+    app.set_topics_rows(model(rows));
+}
+
+// ---------------------------------------------------------------------------
+// Office hours, school calendar
+// ---------------------------------------------------------------------------
+
+pub fn load_office_hours() {
+    let t = today();
+    load!(
+        Vec<untis_core::OfficeHour>,
+        "officehours".into(),
+        set_officehours_state,
+        |c| c.office_hours(t),
+        |ui: &AppWindow, d: &Vec<untis_core::OfficeHour>| {
+            // Rows are sorted by teacher; keep the same order for tap lookups.
+            let mut sorted = d.clone();
+            sorted.sort_by(|a, b| {
+                a.teacher
+                    .cmp(&b.teacher)
+                    .then(a.weekday.cmp(&b.weekday))
+                    .then(a.start.cmp(&b.start))
+            });
+            st(|s| s.office_hours = sorted.clone());
+            let rows = views::officehours_rows(&sorted, &tr(ui));
+            ui.global::<App>().set_officehours_rows(model(rows));
+        }
+    );
+}
+
+pub fn load_schoolcal() {
+    with_ui_now(|ui| {
+        let app = ui.global::<App>();
+        match st(|s| s.app_data.clone()) {
+            Some(a) => {
+                app.set_schoolcal_rows(model(views::schoolcal_rows(&a, today(), &tr(ui))));
+                app.set_schoolcal_state(list_state(false, "", ""));
+            }
+            None => {
+                app.set_schoolcal_state(list_state(true, "", ""));
+                show_view("account", true);
+            }
+        }
+    });
+}
+
+// ---------------------------------------------------------------------------
+// Free rooms
+// ---------------------------------------------------------------------------
+
+pub fn load_free_rooms() {
+    with_ui_now(|ui| {
+        let tr = tr(ui);
+        let now = Local::now().naive_local();
+        let t = now.date();
+        let wd = t.weekday().num_days_from_sunday() as i64 + 1;
+        let units = st(|s| {
+            s.timegrid
+                .iter()
+                .find(|g| g.day == wd)
+                .or(s.timegrid.iter().find(|g| g.day == 2))
+                .map(|g| g.time_units.clone())
+                .unwrap_or_default()
+        });
+        let mut slots = Vec::new();
+        let mut labels = Vec::new();
+        // "Now": the current period, or the rest of the hour.
+        let cur = units
+            .iter()
+            .find(|u| u.start_time <= now.time() && now.time() < u.end_time);
+        let (s0, e0) = match cur {
+            Some(u) => (now, t.and_time(u.end_time)),
+            None => (now, now + chrono::Duration::minutes(45)),
+        };
+        slots.push((s0, e0));
+        labels.push(ss(&tr.now_slot));
+        for u in &units {
+            if t.and_time(u.end_time) <= now {
+                continue;
+            }
+            slots.push((t.and_time(u.start_time), t.and_time(u.end_time)));
+            labels.push(ss(format!(
+                "{} · {}",
+                Tr::x(&tr.period_n, &u.name),
+                views::hm(u.start_time)
+            )));
+        }
+        st(|s| s.freeroom_slots = slots);
+        let app = ui.global::<App>();
+        app.set_freeroom_slots(model(labels));
+        app.set_freeroom_slot(0);
+    });
+    fetch_free_rooms(0);
+}
+
+fn fetch_free_rooms(slot: usize) {
+    let Some((start, end)) = st(|s| s.freeroom_slots.get(slot).copied()) else {
+        return;
+    };
+    with_ui_now(|ui| {
+        ui.global::<App>()
+            .set_freerooms_state(list_state(true, "", ""))
+    });
+    runtime().spawn(async move {
+        let handle = client();
+        let mut guard = handle.lock().await;
+        let result = match ensure(&mut guard).await {
+            Ok(c) => c.free_rooms(start, end).await,
+            Err(e) => Err(e),
+        };
+        drop(guard);
+        on_ui(move |ui| {
+            let tr = tr(ui);
+            let app = ui.global::<App>();
+            if app.get_freeroom_slot() as usize != slot {
+                return;
+            }
+            match result {
+                Ok(rooms) => {
+                    app.set_freerooms_rows(model(views::freeroom_rows(&rooms, &tr)));
+                    app.set_freerooms_state(list_state(false, "", ""));
+                }
+                Err(e) => {
+                    app.set_freerooms_rows(model(vec![]));
+                    app.set_freerooms_state(list_state(false, &unsupported_text(&e, &tr), ""));
+                }
+            }
+        });
+    });
+}
+
+fn unsupported_text(e: &Error, tr: &Tr) -> String {
+    match e {
+        Error::Unsupported => tr.not_available.clone(),
+        other => error_text(other, tr),
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Timetable picker
+// ---------------------------------------------------------------------------
+
+pub fn load_picker() {
+    load!(
+        Vec<untis_core::TimetableElement>,
+        "elements".into(),
+        set_picker_state,
+        |c| c.timetable_elements(),
+        |ui: &AppWindow, d: &Vec<untis_core::TimetableElement>| {
+            st(|s| s.elements = d.clone());
+            refresh_picker(ui);
+        }
+    );
+}
+
+fn refresh_picker(ui: &AppWindow) {
+    let app = ui.global::<App>();
+    let q = app.get_picker_query().to_string();
+    let rows = st(|s| views::picker_rows(&s.elements, &q, &tr(ui)));
+    app.set_picker_rows(model(rows));
+}
+
+// ---------------------------------------------------------------------------
+// Messages and attachments
+// ---------------------------------------------------------------------------
+
+fn open_message(ui: &AppWindow, id: i64) {
+    let app = ui.global::<App>();
+    app.set_doc_title(ss(""));
+    app.set_doc_meta(ss(""));
+    app.set_doc_body(ss(""));
+    app.set_doc_rows(model(vec![]));
+    app.set_doc_error(ss(""));
+    app.set_doc_loading(true);
+    app.set_screen(Screen::Doc);
+    runtime().spawn(async move {
+        let handle = client();
+        let mut guard = handle.lock().await;
+        let result = match ensure(&mut guard).await {
+            Ok(c) => c.message(id).await,
+            Err(e) => Err(e),
+        };
+        drop(guard);
+        on_ui(move |ui| {
+            let tr = tr(ui);
+            let app = ui.global::<App>();
+            app.set_doc_loading(false);
+            match result {
+                Ok(m) => {
+                    app.set_doc_title(ss(&m.subject));
+                    let meta = [
+                        m.sender
+                            .as_ref()
+                            .map(|s| Tr::x(&tr.from, &s.display_name))
+                            .unwrap_or_default(),
+                        m.sent
+                            .map(|d| format!("{} · {}", tr.date(d.date()), views::hm(d.time())))
+                            .unwrap_or_default(),
+                    ]
+                    .into_iter()
+                    .filter(|s| !s.is_empty())
+                    .collect::<Vec<_>>()
+                    .join(" · ");
+                    app.set_doc_meta(ss(meta));
+                    app.set_doc_body(ss(views::strip_html(&m.body)));
+                    let rows: Vec<Row> = m
+                        .attachments
+                        .iter()
+                        .enumerate()
+                        .map(|(i, a)| {
+                            let mut r = blank_row();
+                            r.title = ss(&a.name);
+                            r.meta = ss(&tr.attachment);
+                            r.action = i as i32;
+                            r
+                        })
+                        .collect();
+                    st(|s| s.doc_attachments = m.attachments.clone());
+                    app.set_doc_rows(model(rows));
+                }
+                Err(e) => app.set_doc_error(ss(unsupported_text(&e, &tr))),
+            }
+        });
+    });
+}
+
+fn mime_for(name: &str) -> &'static str {
+    let ext = name.rsplit('.').next().unwrap_or("").to_ascii_lowercase();
+    match ext.as_str() {
+        "pdf" => "application/pdf",
+        "png" => "image/png",
+        "jpg" | "jpeg" => "image/jpeg",
+        "gif" => "image/gif",
+        "txt" => "text/plain",
+        "doc" => "application/msword",
+        "docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "pptx" => "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        "zip" => "application/zip",
+        _ => "application/octet-stream",
+    }
+}
+
+fn open_attachment(ui: &AppWindow, a: Attachment) {
+    let tr = tr(ui);
+    ui.global::<App>().set_doc_error(ss(&tr.downloading));
+    runtime().spawn(async move {
+        let handle = client();
+        let mut guard = handle.lock().await;
+        let result = match ensure(&mut guard).await {
+            Ok(c) => c.download(&a).await,
+            Err(e) => Err(e),
+        };
+        drop(guard);
+        let saved = result.map(|bytes| {
+            let safe: String = a
+                .name
+                .chars()
+                .map(|c| {
+                    if c.is_alphanumeric() || ".-_ ".contains(c) {
+                        c
+                    } else {
+                        '_'
+                    }
+                })
+                .collect();
+            let dir = platform::get().export_dir();
+            let _ = std::fs::create_dir_all(&dir);
+            let path = dir.join(if safe.is_empty() {
+                "attachment".to_string()
+            } else {
+                safe
+            });
+            std::fs::write(&path, bytes).map(|_| path)
+        });
+        on_ui(move |ui| {
+            let tr = super::tr(ui);
+            let app = ui.global::<App>();
+            match saved {
+                Ok(Ok(path)) => {
+                    app.set_doc_error(ss(""));
+                    platform::get().open_file(&path, mime_for(&a.name));
+                }
+                Ok(Err(e)) => app.set_doc_error(ss(e.to_string())),
+                Err(e) => app.set_doc_error(ss(unsupported_text(&e, &tr))),
+            }
+        });
+    });
+}
+
+// ---------------------------------------------------------------------------
+// Grade calculator
+// ---------------------------------------------------------------------------
+
+fn refresh_calc(ui: &AppWindow) {
+    let tr = tr(ui);
+    let app = ui.global::<App>();
+    let idx = app.get_calc_subject().max(0) as usize;
+    let (marks, hypo) = st(|s| {
+        let by = views::marks_by_subject(&s.grades);
+        let marks = by.values().nth(idx).cloned().unwrap_or_default();
+        (marks, s.calc_hypo.clone())
+    });
+    let target = app
+        .get_calc_target()
+        .trim()
+        .replace(',', ".")
+        .parse::<f64>()
+        .ok();
+    let pairs: Vec<(f64, f64)> = marks.iter().map(|(m, w, _, _)| (*m, *w)).collect();
+    let r = views::calc(&pairs, &hypo, target);
+    app.set_calc_average(ss(r
+        .average
+        .map(|a| tr.number(a))
+        .unwrap_or_else(|| "–".into())));
+    app.set_calc_needed(ss(match (target, r.needed) {
+        (Some(_), Some(n)) if n < 1.0 => tr.target_reached.clone(),
+        (Some(_), Some(n)) if n > 6.0 => tr.target_unreachable.clone(),
+        (Some(_), Some(n)) => Tr::x(&tr.needed_mark, &tr.number(n)),
+        _ => String::new(),
+    }));
+    app.set_calc_hypo(model(
+        hypo.iter()
+            .map(|h| ss(format!("{h} ({})", tr.possible)))
+            .collect(),
+    ));
+    let rows: Vec<Row> = if marks.is_empty() {
+        let mut r = blank_row();
+        r.title = ss(&tr.no_marks);
+        r.muted = true;
+        vec![r]
+    } else {
+        marks
+            .iter()
+            .map(|(v, _, label, date)| {
+                let (mark, name) = label.split_once('|').unwrap_or((label, ""));
+                let mut r = blank_row();
+                r.title = ss(if name.is_empty() { mark } else { name });
+                r.meta = ss(tr.date(*date));
+                r.badge = ss(if mark.is_empty() {
+                    tr.number(*v)
+                } else {
+                    mark.to_string()
+                });
+                r.tone = if *v <= 2.5 {
+                    Tone::Good
+                } else if *v <= 3.5 {
+                    Tone::Info
+                } else if *v <= 4.5 {
+                    Tone::Warn
+                } else {
+                    Tone::Bad
+                };
+                r
+            })
+            .collect()
+    };
+    app.set_calc_rows(model(rows));
+}
+
+// ---------------------------------------------------------------------------
+// Calendar export
+// ---------------------------------------------------------------------------
+
+fn export_calendar() {
+    let school = st(|s| {
+        s.account
+            .as_ref()
+            .map(|a| a.school_name().to_string())
+            .unwrap_or_default()
+    });
+    with_ui_now(|ui| ui.global::<App>().set_export_status(ss("…")));
+    let start = monday_of(today());
+    runtime().spawn(async move {
+        let handle = client();
+        let mut guard = handle.lock().await;
+        let result = async {
+            let c: &mut Client = ensure(&mut guard).await?;
+            let (kind, id) = own_element(c);
+            let mut entries = Vec::new();
+            for w in 0..8u64 {
+                let m = start + Days::new(7 * w);
+                let tt = c.timetable(kind, id, m, m + Days::new(6)).await?;
+                entries.extend(tt.days.into_iter().flat_map(|d| d.grid_entries));
+            }
+            let exams = c
+                .exams(start, start + Days::new(120))
+                .await
+                .unwrap_or_default();
+            Ok::<_, Error>((entries, exams))
+        }
+        .await;
+        drop(guard);
+        let file = result.map(|(entries, exams)| {
+            let text = views::ics(&entries, &exams, &school);
+            let dir = platform::get().export_dir();
+            let _ = std::fs::create_dir_all(&dir);
+            let path = dir.join("stundo.ics");
+            let n = entries.len() + exams.len();
+            std::fs::write(&path, text).map(|_| (path, n))
+        });
+        on_ui(move |ui| {
+            let tr = tr(ui);
+            let app = ui.global::<App>();
+            match file {
+                Ok(Ok((path, n))) => {
+                    app.set_export_status(ss(Tr::x(&tr.export_done, &n.to_string())));
+                    platform::get().share_file(&path, "text/calendar", "Stundo");
+                }
+                _ => app.set_export_status(ss(&tr.export_failed)),
+            }
+        });
+    });
+}

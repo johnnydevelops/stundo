@@ -78,7 +78,28 @@ struct UiState {
     timegrid: Vec<TimegridDay>,
     /// Views loaded at least once this session.
     loaded: HashSet<&'static str>,
+    /// Timetables already decoded this session, by cache key (avoids disk reads and
+    /// JSON parsing when swiping between weeks).
+    weeks: std::collections::HashMap<String, Timetable>,
+    /// Timetable shown instead of the own one (class/teacher/room), with display name.
+    viewing: Option<(untis_core::TimetableElement, String)>,
+    homework: Option<HomeworkData>,
+    grades: Vec<GradeEntry>,
+    calc_hypo: Vec<f64>,
+    topics: Vec<untis_core::LessonTopic>,
+    office_hours: Vec<untis_core::OfficeHour>,
+    elements: Vec<untis_core::TimetableElement>,
+    freeroom_slots: Vec<(chrono::NaiveDateTime, chrono::NaiveDateTime)>,
+    doc_attachments: Vec<untis_core::Attachment>,
+    inbox_ids: Vec<i64>,
+    children: Vec<untis_core::StudentRef>,
 }
+
+/// Element whose timetable the week view shows; `None` = own timetable. Read from
+/// network tasks, so it lives outside the UI-thread state.
+static TARGET: std::sync::Mutex<Option<(ElementType, i64)>> = std::sync::Mutex::new(None);
+/// Parent accounts: the child whose data is shown (0 = default).
+static ACTIVE_CHILD: std::sync::atomic::AtomicI64 = std::sync::atomic::AtomicI64::new(0);
 
 thread_local! {
     static ST: RefCell<UiState> = RefCell::new(UiState::default());
@@ -121,6 +142,7 @@ fn error_text(e: &Error, tr: &Tr) -> String {
         Error::Http(_) => tr.network_error.clone(),
         Error::Status { status, .. } if status.as_u16() == 403 => tr.not_available.clone(),
         Error::Rpc { code: -8504, .. } => tr.login_failed.clone(),
+        Error::Unsupported => tr.not_available.clone(),
         other => other.to_string(),
     }
 }
@@ -176,6 +198,7 @@ async fn connect(account: &Account) -> Result<Client, Error> {
             Client::Live(Box::new(u))
         }
         Account::Demo => Client::Demo(Demo::default()),
+        Account::DemoParent => Client::Demo(features::demo_parent()),
     })
 }
 
@@ -183,7 +206,12 @@ async fn connect(account: &Account) -> Result<Client, Error> {
 async fn ensure(slot: &mut Option<Client>) -> Result<&mut Client, Error> {
     if slot.is_none() {
         let account = store().load_account().ok_or(Error::NotLoggedIn)?;
-        *slot = Some(connect(&account).await?);
+        let mut c = connect(&account).await?;
+        let child = ACTIVE_CHILD.load(std::sync::atomic::Ordering::Relaxed);
+        if child != 0 {
+            c.set_active_student(child);
+        }
+        *slot = Some(c);
     }
     Ok(slot.as_mut().unwrap())
 }
@@ -243,6 +271,8 @@ macro_rules! load {
     }};
 }
 
+mod features;
+
 /// Runs `f` synchronously when called on the UI thread.
 fn with_ui_now<R>(f: impl FnOnce(&AppWindow) -> R) -> Option<R> {
     let ui = UI.get()?.upgrade()?;
@@ -264,7 +294,21 @@ struct TodayData {
     news: Option<NewsData>,
 }
 
+/// The element the week view shows: a picked class/teacher/room, else the own one.
+fn tt_element(c: &Client) -> (ElementType, i64) {
+    TARGET
+        .lock()
+        .ok()
+        .and_then(|t| *t)
+        .unwrap_or_else(|| own_element(c))
+}
+
 fn own_element(c: &Client) -> (ElementType, i64) {
+    // Parents: the selected child's timetable.
+    let child = ACTIVE_CHILD.load(std::sync::atomic::Ordering::Relaxed);
+    if child != 0 {
+        return (ElementType::Student, child);
+    }
     let s = c.session().cloned().unwrap_or_else(|| untis_core::Session {
         session_id: String::new(),
         person_type: 5,
@@ -342,7 +386,7 @@ fn refresh_account_rows(ui: &AppWindow) {
             Some(Account::Password { server, .. } | Account::Secret { server, .. }) => {
                 server.clone()
             }
-            Some(Account::Demo) => tr.demo_mode.clone(),
+            Some(Account::Demo | Account::DemoParent) => tr.demo_mode.clone(),
             None => String::new(),
         };
         let roles = s
@@ -446,9 +490,15 @@ fn apply_today(ui: &AppWindow, d: &TodayData) {
         .homework
         .as_ref()
         .map(|h| {
+            let done = store().homework_done();
             h.homeworks
                 .iter()
-                .filter(|h| !h.completed && h.due_date >= t && h.due_date <= t + Days::new(7))
+                .filter(|h| {
+                    !h.completed
+                        && !done.contains(&h.id)
+                        && h.due_date >= t
+                        && h.due_date <= t + Days::new(7)
+                })
                 .count()
         })
         .unwrap_or(0);
@@ -463,11 +513,48 @@ fn apply_today(ui: &AppWindow, d: &TodayData) {
             .min_by_key(|e| (e.exam_date, e.start_time))
     });
     app.set_exams_hint(ss(next_exam
-        .map(|e| format!("{} · {}", e.subject, tr.date_short(e.exam_date)))
+        .map(|e| format!("{} · {}", e.subject, tr.countdown(e.exam_date, t)))
         .unwrap_or_default()));
+    app.set_exam_countdown(ss(next_exam
+        .filter(|e| (e.exam_date - t).num_days() <= 14)
+        .map(|e| {
+            Tr::x(
+                &tr.next_exam,
+                &format!(
+                    "{} · {}",
+                    features::exam_title(e),
+                    tr.countdown(e.exam_date, t)
+                ),
+            )
+        })
+        .unwrap_or_default()));
+    // Home-screen widget: today, or the next school day once today is over.
+    {
+        let now = Local::now().naive_local();
+        let today_over = entries
+            .iter()
+            .filter_map(|e| e.duration.as_ref())
+            .all(|d| d.end <= now);
+        let (day, list) = match (today_over, next) {
+            (true, Some((n, l))) => (n, l.to_vec()),
+            _ => (t, entries.to_vec()),
+        };
+        let w = views::widget_data(day, &list, now, &tr);
+        if let Ok(json) = serde_json::to_vec_pretty(&w) {
+            store().write_file("widget.json", &json);
+            platform::get().refresh_widget();
+        }
+    }
 }
 
 fn week_key(monday: NaiveDate) -> String {
+    let child = ACTIVE_CHILD.load(std::sync::atomic::Ordering::Relaxed);
+    if let Some((kind, id)) = TARGET.lock().ok().and_then(|t| *t) {
+        return format!("week-{kind:?}{id}-{monday}");
+    }
+    if child != 0 {
+        return format!("week-child{child}-{monday}");
+    }
     format!("week-{monday}")
 }
 
@@ -506,6 +593,16 @@ fn apply_week(ui: &AppWindow, monday: NaiveDate, tt: &Timetable) {
     apply_neighbor(ui, monday, 1);
 }
 
+/// A decoded week from memory, else from the disk cache (then kept in memory).
+fn week_cached(key: &str) -> Option<Timetable> {
+    if let Some(t) = st(|s| s.weeks.get(key).cloned()) {
+        return Some(t);
+    }
+    let (t, _) = store().cache_get::<Timetable>(key)?;
+    st(|s| s.weeks.insert(key.to_string(), t.clone()));
+    Some(t)
+}
+
 /// Fills the previous/next week panels (shown while swiping) from the cache.
 fn apply_neighbor(ui: &AppWindow, current: NaiveDate, offset: i64) {
     let monday = if offset < 0 {
@@ -513,10 +610,7 @@ fn apply_neighbor(ui: &AppWindow, current: NaiveDate, offset: i64) {
     } else {
         current + Days::new(7)
     };
-    let tt = store()
-        .cache_get::<Timetable>(&week_key(monday))
-        .map(|(t, _)| t)
-        .unwrap_or_default();
+    let tt = week_cached(&week_key(monday)).unwrap_or_default();
     let tr = tr(ui);
     let grid = st(|s| s.timegrid.clone());
     let vm = views::week_vm(&tt, &grid, monday, today(), &tr);
@@ -534,9 +628,10 @@ fn apply_neighbor(ui: &AppWindow, current: NaiveDate, offset: i64) {
     }
 }
 
-/// Loads a neighbouring week into the cache in the background so swiping shows it.
+/// Loads a neighbouring week in the background so swiping shows it.
 fn prefetch_week(monday: NaiveDate) {
-    if store().cache_get::<Timetable>(&week_key(monday)).is_some() {
+    let key = week_key(monday);
+    if week_cached(&key).is_some() {
         return;
     }
     let end = monday + Days::new(6);
@@ -545,15 +640,16 @@ fn prefetch_week(monday: NaiveDate) {
         let mut guard = handle.lock().await;
         let result = match ensure(&mut guard).await {
             Ok(c) => {
-                let (kind, id) = own_element(c);
+                let (kind, id) = tt_element(c);
                 c.timetable(kind, id, monday, end).await
             }
             Err(e) => Err(e),
         };
         drop(guard);
         if let Ok(tt) = result {
-            store().cache_put(&week_key(monday), &tt);
+            store().cache_put(&key, &tt);
             on_ui(move |ui| {
+                st(|s| s.weeks.insert(key.clone(), tt));
                 if let Some(current) = st(|s| s.monday) {
                     if current - Days::new(7) == monday {
                         apply_neighbor(ui, current, -1);
@@ -568,7 +664,7 @@ fn prefetch_week(monday: NaiveDate) {
 
 fn apply_week_from_cache(ui: &AppWindow) {
     if let Some(monday) = st(|s| s.monday)
-        && let Some((tt, _)) = store().cache_get::<Timetable>(&week_key(monday))
+        && let Some(tt) = week_cached(&week_key(monday))
     {
         apply_week(ui, monday, &tt);
     }
@@ -631,32 +727,73 @@ fn step(dir: i64) {
 
 fn load_week(monday: NaiveDate) {
     st(|s| s.monday = Some(monday));
-    // Clear the grid while switching to a week without cache.
+    let key = week_key(monday);
+    // Show what we have right away (memory first: no disk I/O while swiping).
     with_ui_now(|ui| {
-        if store().cache_get::<Timetable>(&week_key(monday)).is_none() {
-            let app = ui.global::<App>();
-            app.set_lessons(model(vec![]));
-            let tr = tr(ui);
-            app.set_week_label(ss(tr
-                .week_label
-                .replace("%n", &monday.iso_week().week().to_string())));
-            app.set_month_label(ss(&tr.months[(monday + Days::new(3)).month0() as usize]));
-            app.set_week_cmp(week_cmp(monday));
+        let app = ui.global::<App>();
+        match week_cached(&key) {
+            Some(tt) => apply_week(ui, monday, &tt),
+            None => {
+                app.set_lessons(model(vec![]));
+                st(|s| s.week_boxes.clear());
+                let tr = tr(ui);
+                app.set_week_label(ss(tr
+                    .week_label
+                    .replace("%n", &monday.iso_week().week().to_string())));
+                app.set_month_label(ss(&tr.months[(monday + Days::new(3)).month0() as usize]));
+                app.set_week_cmp(week_cmp(monday));
+                apply_neighbor(ui, monday, -1);
+                apply_neighbor(ui, monday, 1);
+            }
         }
+        app.set_timetable_state(list_state(true, "", ""));
     });
-    let end = monday + Days::new(6);
     prefetch_week(monday - Days::new(7));
     prefetch_week(monday + Days::new(7));
-    load!(
-        Timetable,
-        week_key(monday),
-        set_timetable_state,
-        |c| async {
-            let (kind, id) = own_element(c);
-            c.timetable(kind, id, monday, end).await
-        },
-        move |ui: &AppWindow, tt: &Timetable| apply_week(ui, monday, tt)
-    );
+    let end = monday + Days::new(6);
+    runtime().spawn(async move {
+        let handle = client();
+        let mut guard = handle.lock().await;
+        let result = match ensure(&mut guard).await {
+            Ok(c) => {
+                let (kind, id) = tt_element(c);
+                c.timetable(kind, id, monday, end).await
+            }
+            Err(e) => Err(e),
+        };
+        drop(guard);
+        if let Ok(tt) = &result {
+            store().cache_put(&key, tt);
+        }
+        on_ui(move |ui| {
+            let tr = tr(ui);
+            let app = ui.global::<App>();
+            match result {
+                Ok(tt) => {
+                    st(|s| s.weeks.insert(key.clone(), tt.clone()));
+                    // Only redraw if the user is still on this week and element.
+                    if week_key(monday) == key {
+                        apply_week(ui, monday, &tt);
+                    }
+                    app.set_timetable_state(list_state(false, "", ""));
+                }
+                Err(e) => {
+                    log::warn!("load {key}: {e}");
+                    let cached = store().cache_get::<Timetable>(&key).map(|(_, at)| at);
+                    match cached {
+                        Some(at) if matches!(e, Error::Http(_)) => {
+                            app.set_timetable_state(list_state(
+                                false,
+                                "",
+                                &Tr::x(&tr.saved_data, &at.format("%d.%m. %H:%M").to_string()),
+                            ))
+                        }
+                        _ => app.set_timetable_state(list_state(false, &error_text(&e, &tr), "")),
+                    }
+                }
+            }
+        });
+    });
 }
 
 fn load_homework() {
@@ -667,8 +804,9 @@ fn load_homework() {
         set_homework_state,
         |c| c.homework(t - Days::new(14), t + Days::new(42)),
         move |ui: &AppWindow, d: &HomeworkData| {
-            let rows = views::homework_rows(d, t, &tr(ui));
-            ui.global::<App>().set_homework_rows(model(rows));
+            st(|s| s.homework = Some(d.clone()));
+            features::refresh_homework(ui);
+            features::schedule_reminders(d);
         }
     );
 }
@@ -697,6 +835,7 @@ fn load_exams() {
         set_exams_state,
         |c| c.exams(start, end),
         move |ui: &AppWindow, d: &Vec<Exam>| {
+            features::schedule_exam_reminders(d);
             let rows = views::exams_rows(d, t, &tr(ui));
             ui.global::<App>().set_exams_rows(model(rows));
         }
@@ -711,6 +850,7 @@ fn load_grades() {
         set_grades_state,
         |c| c.grades(start, end),
         |ui: &AppWindow, d: &Vec<GradeEntry>| {
+            st(|s| s.grades = d.clone());
             let rows = views::grades_rows(d, &tr(ui));
             ui.global::<App>().set_grades_rows(model(rows));
         }
@@ -726,7 +866,8 @@ fn load_absences() {
         set_absences_state,
         |c| c.absences(start, t),
         |ui: &AppWindow, d: &AbsenceData| {
-            let rows = views::absences_rows(d, &tr(ui));
+            let grid = st(|s| s.timegrid.clone());
+            let rows = views::absences_rows(d, &grid, &tr(ui));
             ui.global::<App>().set_absences_rows(model(rows));
         }
     );
@@ -758,7 +899,11 @@ fn load_messages() {
         set_messages_state,
         |c| c.inbox(),
         move |ui: &AppWindow, d: &Inbox| {
-            let rows = views::messages_rows(d, t, &tr(ui));
+            st(|s| s.inbox_ids = d.incoming_messages.iter().map(|m| m.id).collect());
+            let mut rows = views::messages_rows(d, t, &tr(ui));
+            for (i, r) in rows.iter_mut().enumerate() {
+                r.action = i as i32;
+            }
             ui.global::<App>().set_messages_rows(model(rows));
         }
     );
@@ -795,6 +940,11 @@ fn show_view(name: &'static str, force: bool) {
         "messages" => load_messages(),
         "news" => load_news(),
         "account" => load_app_data(),
+        "topics" => features::load_topics(),
+        "officehours" => features::load_office_hours(),
+        "schoolcal" => features::load_schoolcal(),
+        "freerooms" => features::load_free_rooms(),
+        "picker" => features::load_picker(),
         _ => {}
     }
 }
@@ -811,6 +961,10 @@ fn current_view(ui: &AppWindow) -> &'static str {
             ListKind::Services => "services",
             ListKind::Messages => "messages",
             ListKind::News => "news",
+            ListKind::Topics => "topics",
+            ListKind::Officehours => "officehours",
+            ListKind::Schoolcal => "schoolcal",
+            ListKind::Freerooms => "freerooms",
             _ => "today",
         };
     }
@@ -827,6 +981,10 @@ fn current_view(ui: &AppWindow) -> &'static str {
 
 /// Switches to the main screen for `account` (client may still be logging in).
 fn enter_main(ui: &AppWindow, account: Account) {
+    if let Ok(mut t) = TARGET.lock() {
+        *t = None;
+    }
+    ACTIVE_CHILD.store(0, std::sync::atomic::Ordering::Relaxed);
     st(|s| {
         *s = UiState {
             account: Some(account.clone()),
@@ -835,7 +993,9 @@ fn enter_main(ui: &AppWindow, account: Account) {
         }
     });
     let app = ui.global::<App>();
-    app.set_demo(matches!(account, Account::Demo));
+    app.set_demo(account.is_demo());
+    app.set_tt_element_name(ss(""));
+    app.set_day_mode(false);
     app.set_tab(0);
     app.set_screen(Screen::Main);
     app.set_login_busy(false);
@@ -850,6 +1010,7 @@ fn enter_main(ui: &AppWindow, account: Account) {
         });
         refresh_account_rows(ui);
     }
+    features::refresh_profile(ui);
     show_view("account", false);
     show_view("today", false);
 }
@@ -859,7 +1020,6 @@ fn sign_in(account: Account) {
         let result = match connect(&account).await {
             Ok(c) => {
                 *client().lock().await = Some(c);
-                store().clear();
                 store().save_account(&account);
                 Ok(())
             }
@@ -883,7 +1043,11 @@ fn sign_out(ui: &AppWindow) {
             let _ = u.logout().await;
         }
     });
-    store().clear();
+    // Only this account is removed; continue with another saved one if any.
+    if let Some(next) = store().remove_active() {
+        enter_main(ui, next);
+        return;
+    }
     st(|s| *s = UiState::default());
     let app = ui.global::<App>();
     app.set_screen(Screen::Search);
@@ -985,7 +1149,7 @@ fn open_entry(ui: &AppWindow, entry: TimetableEntry) {
         let mut guard = handle.lock().await;
         let result = match ensure(&mut guard).await {
             Ok(c) => {
-                let (kind, id) = own_element(c);
+                let (kind, id) = tt_element(c);
                 c.lesson_detail(kind, id, d.start, d.end).await
             }
             Err(e) => Err(e),
@@ -1155,6 +1319,9 @@ pub fn run(data_dir: PathBuf, lang: &str) {
     });
     app.on_row_clicked(|kind, action| {
         with_ui_now(|ui| {
+            if features::row_clicked(ui, kind, action) {
+                return;
+            }
             if kind == ListKind::Today
                 && let Some(e) = st(|s| s.today_entries.get(action as usize).cloned())
             {
@@ -1162,6 +1329,8 @@ pub fn run(data_dir: PathBuf, lang: &str) {
             }
         });
     });
+
+    features::wire(&ui);
 
     // Keep the "now" line current.
     let now_timer = slint::Timer::default();

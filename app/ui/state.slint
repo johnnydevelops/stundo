@@ -1,0 +1,186 @@
+// All state shared with Rust.
+import { Screen, ListKind, School, Row, ListState, DayHeader, Period, Lesson, HomeLesson, LessonDetail } from "types.slint";
+
+export global App {
+    in-out property <Screen> screen: Screen.search;
+    in-out property <int> tab: 0;
+    in-out property <ListKind> list: ListKind.homework;
+    in property <bool> demo;
+
+    // Account / profile
+    in property <string> account-name;
+    in property <string> account-user;
+    in property <string> account-role;
+    in property <string> school-name;
+    in property <string> server-name;
+    in property <string> app-version;
+
+    // Login
+    in property <[School]> schools;
+    in property <string> search-hint;
+    in property <bool> searching;
+    in property <string> chosen-school;
+    in property <string> chosen-address;
+    in-out property <string> username;
+    in-out property <string> password;
+    in-out property <string> qr-link;
+    in property <string> login-error;
+    in property <bool> login-busy;
+
+    // Home
+    in property <string> home-weekday;
+    in property <string> home-day;
+    in property <string> home-month;
+    in property <[HomeLesson]> home-lessons;
+    in property <string> home-empty;
+    in property <ListState> today-state;
+    in property <string> homework-hint;
+    in property <string> exams-hint;
+    in property <string> classreg-hint;
+
+    // Timetable
+    in property <string> week-label;
+    in property <string> month-label;
+    in property <[DayHeader]> days;
+    in property <[Period]> periods;
+    in property <[Lesson]> lessons;
+    in property <[DayHeader]> prev-days;
+    in property <[Lesson]> prev-lessons;
+    in property <int> prev-cmp: -1;
+    in property <int> prev-today-index: -1;
+    in property <[DayHeader]> next-days;
+    in property <[Lesson]> next-lessons;
+    in property <int> next-cmp: 1;
+    in property <int> next-today-index: -1;
+    in property <int> grid-start: 480;
+    in property <int> grid-end: 960;
+    in property <int> now-minute: 0;
+    in property <string> now-text;
+    in property <int> today-index: -1;
+    in property <int> week-cmp: 0;
+    in-out property <bool> day-mode;
+    in-out property <int> sel-day;
+    in property <string> day-of-month;
+    in property <ListState> timetable-state;
+
+    // Lesson detail
+    in property <LessonDetail> detail;
+    in property <bool> detail-loading;
+    in property <string> detail-error;
+
+    // Lists
+    in property <[Row]> homework-rows;
+    in property <ListState> homework-state;
+    in property <[Row]> classreg-rows;
+    in property <ListState> classreg-state;
+    in property <[Row]> exams-rows;
+    in property <ListState> exams-state;
+    in property <[Row]> grades-rows;
+    in property <ListState> grades-state;
+    in property <[Row]> absences-rows;
+    in property <ListState> absences-state;
+    in property <[Row]> services-rows;
+    in property <ListState> services-state;
+    in property <[Row]> messages-rows;
+    in property <ListState> messages-state;
+    in property <[Row]> news-rows;
+    in property <ListState> news-state;
+
+    callback search(string);
+    callback choose-school(int);
+    callback login();
+    callback login-qr();
+    callback start-demo();
+    callback logout();
+    callback select-tab(int);
+    callback open-list(ListKind);
+    callback refresh();
+    callback prev-week();
+    callback next-week();
+    callback this-week();
+    callback select-day(int);
+    callback toggle-mode();
+    callback open-lesson(int);
+    pure callback hit-lesson(int, int, float) -> int;
+    callback row-clicked(ListKind, int);
+
+    // --- Batch 2 ---------------------------------------------------------------
+    in property <bool> can-scan;
+    callback scan-qr();
+
+    // Accounts (profile) and parent children
+    in property <[Row]> account-rows;
+    in property <[Row]> child-rows;
+    callback select-account(int);
+    callback add-account();
+    callback select-child(int);
+    callback start-demo-parent();
+
+    // Home extras
+    in property <string> exam-countdown;
+
+    // Timetable of another element (class/teacher/room); empty = own timetable
+    in property <string> tt-element-name;
+    callback open-picker();
+    callback reset-element();
+    in-out property <string> picker-query;
+    in property <[Row]> picker-rows;
+    in property <ListState> picker-state;
+    callback picker-search(string);
+
+    // More lists
+    in property <[Row]> topics-rows;
+    in property <ListState> topics-state;
+    in property <[string]> topic-subjects;
+    in-out property <int> topic-subject;
+    callback select-topic-subject(int);
+    in property <[Row]> officehours-rows;
+    in property <ListState> officehours-state;
+    in property <[Row]> schoolcal-rows;
+    in property <ListState> schoolcal-state;
+    in property <[Row]> freerooms-rows;
+    in property <ListState> freerooms-state;
+    in property <[string]> freeroom-slots;
+    in-out property <int> freeroom-slot;
+    callback select-freeroom-slot(int);
+    callback row-toggled(ListKind, int, bool);
+
+    // Message reader / generic document page
+    in property <string> doc-title;
+    in property <string> doc-meta;
+    in property <string> doc-body;
+    in property <[Row]> doc-rows;
+    in property <bool> doc-loading;
+    in property <string> doc-error;
+
+    // Grade calculator
+    in property <[string]> calc-subjects;
+    in-out property <int> calc-subject;
+    in property <[Row]> calc-rows;
+    in property <string> calc-average;
+    in property <string> calc-needed;
+    in property <[string]> calc-hypo;
+    in-out property <string> calc-target;
+    callback select-calc-subject(int);
+    callback calc-add(float);
+    callback calc-remove(int);
+    callback calc-target-changed(string);
+    callback open-calc();
+
+    // Settings
+    in-out property <bool> set-notifications;
+    in-out property <int> set-sync-minutes: 60;
+    in-out property <bool> set-reminders;
+    in-out property <bool> set-exam-reminders;
+    // Reminder lead times: options + which are selected (parallel arrays).
+    in property <[string]> exam-day-options;
+    in property <[bool]> exam-day-selected;
+    in property <[string]> hw-day-options;
+    in property <[bool]> hw-day-selected;
+    callback toggle-exam-day(int);
+    callback toggle-hw-day(int);
+    in-out property <string> set-reminder-time: "18:00";
+    callback settings-changed();
+    callback export-calendar();
+    in property <string> export-status;
+}

@@ -1,7 +1,7 @@
 import { Tone } from "theme.slint";
 
-export enum Screen { search, login, qr, main, detail, list }
-export enum ListKind { today, homework, classreg, exams, grades, absences, services, messages, news, account }
+export enum Screen { search, login, qr, main, detail, list, doc, calc, settings, picker }
+export enum ListKind { today, homework, classreg, exams, grades, absences, services, messages, news, account, topics, officehours, schoolcal, freerooms, picker, doc }
 
 export struct School {
     name: string,
@@ -21,6 +21,9 @@ export struct Row {
     muted: bool,
     // Row-specific action id passed back on click; -1 = not clickable.
     action: int,
+    // Homework checklist: shows a checkbox.
+    checkable: bool,
+    checked: bool,
 }
 
 export struct ListState {

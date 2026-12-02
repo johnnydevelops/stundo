@@ -2,10 +2,12 @@
 
 *[English version](README.md)*
 
-Ein inoffizieller, alternativer Client für [WebUntis](https://www.untis.com/), geschrieben in Rust
-mit einer [Slint](https://slint.dev)-Oberfläche für Android (iOS ist geplant).
+Ein inoffizieller, alternativer Client für [WebUntis](https://www.untis.com/), **in Rust gebaut,
+für maximale Geschwindigkeit**: nativ kompiliert, mit einer GPU-gerenderten
+[Slint](https://slint.dev)-Oberfläche, ohne WebView und ohne JavaScript. Die App startet sofort und
+scrollt mit der vollen Bildwiederholrate des Displays (120 Hz). Läuft auf Android, iOS ist geplant.
 
-Ziel: alles, was der WebUntis-Webclient anzeigt, in einer schnellen nativen App.
+Ziel: alles, was der WebUntis-Webclient anzeigt, und mehr, in einer schnellen nativen App.
 
 ## Funktionen
 

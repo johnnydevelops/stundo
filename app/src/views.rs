@@ -120,6 +120,41 @@ tr_strings!(
     no_homework,
     no_more_lessons,
     due_count,
+    in_days,
+    next_exam,
+    missed_periods,
+    by_weekday,
+    holidays,
+    school_year_label,
+    now_slot,
+    period_n,
+    no_free_rooms,
+    weekly,
+    needed_mark,
+    target_unreachable,
+    target_reached,
+    export_done,
+    export_failed,
+    classes,
+    teachers,
+    rooms,
+    students,
+    your_class,
+    downloading,
+    all_subjects,
+    no_marks,
+    possible,
+    weight,
+    active,
+    homework_given,
+    hw_reminder_title,
+    exam_tomorrow,
+    exam_in_days,
+    days_before,
+    one_day_before,
+    one_week_before,
+    two_weeks_before,
+    hw_due_in_days,
 );
 
 impl Tr {
@@ -177,6 +212,15 @@ impl Tr {
         }
     }
 
+    /// "Today", "Tomorrow", "in 5 days"
+    pub fn countdown(&self, d: NaiveDate, today: NaiveDate) -> String {
+        match (d - today).num_days() {
+            0 => self.today.clone(),
+            1 => self.tomorrow.clone(),
+            n => Tr::x(&self.in_days, &n.to_string()),
+        }
+    }
+
     pub fn number(&self, v: f64) -> String {
         format!("{v:.1}").replace('.', &self.decimal_separator)
     }
@@ -222,6 +266,8 @@ fn row() -> Row {
         accent: Color::from_argb_u8(0, 0, 0, 0),
         muted: false,
         action: -1,
+        checkable: false,
+        checked: false,
     }
 }
 
@@ -767,6 +813,20 @@ pub fn detail_vm(e: &TimetableEntry, detail: Option<&CalendarDetail>, tr: &Tr) -
             .map(|h| h.text.trim().to_string())
             .filter(|t| !t.is_empty())
             .collect();
+        let given: Vec<String> = c
+            .homeworks_given
+            .iter()
+            .map(|h| h.text.trim().to_string())
+            .filter(|t| !t.is_empty())
+            .collect();
+        if !given.is_empty() {
+            items.push(item(
+                DetailKind::Homework,
+                &tr.homework_given,
+                given.join("\n\n"),
+                Tone::Info,
+            ));
+        }
         items.push(item(
             DetailKind::Homework,
             &tr.homework_due,
@@ -932,7 +992,14 @@ pub fn home_vm(
 // Lists
 // ---------------------------------------------------------------------------
 
-pub fn homework_rows(hw: &HomeworkData, today: NaiveDate, tr: &Tr) -> Vec<Row> {
+/// Homework list with a checklist. `done` holds ids ticked off on this device; the row
+/// action is the homework id (toggle) and opens its first attachment on tap.
+pub fn homework_rows(
+    hw: &HomeworkData,
+    done: &std::collections::BTreeSet<i64>,
+    today: NaiveDate,
+    tr: &Tr,
+) -> Vec<Row> {
     let mut items: Vec<_> = hw.homeworks.iter().collect();
     // Upcoming ascending, then past descending.
     items.sort_by_key(|h| {
@@ -973,9 +1040,13 @@ pub fn homework_rows(hw: &HomeworkData, today: NaiveDate, tr: &Tr) -> Vec<Row> {
             " · ",
         ));
         r.body = ss(join_nonempty(&[h.text.trim(), h.remark.trim()], "\n"));
-        if h.completed {
-            r.badge = ss(&tr.done);
-            r.tone = Tone::Good;
+        let is_done = h.completed || done.contains(&h.id);
+        r.checkable = true;
+        r.checked = is_done;
+        r.action = h.id as i32;
+        if h.due_date >= today && !is_done && (h.due_date - today).num_days() <= 1 {
+            r.badge = ss(tr.rel_date(h.due_date, today));
+            r.tone = Tone::Warn;
         }
         if !h.attachments.is_empty() {
             r.subtitle = ss(format!(
@@ -988,7 +1059,7 @@ pub fn homework_rows(hw: &HomeworkData, today: NaiveDate, tr: &Tr) -> Vec<Row> {
                     .join(", ")
             ));
         }
-        r.muted = h.due_date < today;
+        r.muted = h.due_date < today || is_done;
         rows.push(r);
     }
     rows
@@ -1062,6 +1133,13 @@ pub fn exams_rows(exams: &[Exam], today: NaiveDate, tr: &Tr) -> Vec<Row> {
             if !e.grade.is_empty() {
                 r.badge = ss(Tr::x(&tr.grade, &e.grade));
                 r.tone = Tone::Info;
+            } else if e.exam_date >= today {
+                r.badge = ss(tr.countdown(e.exam_date, today));
+                r.tone = if (e.exam_date - today).num_days() <= 3 {
+                    Tone::Warn
+                } else {
+                    Tone::Neutral
+                };
             }
             r.muted = muted;
             rows.push(r);
@@ -1140,7 +1218,37 @@ pub fn grades_rows(grades: &[GradeEntry], tr: &Tr) -> Vec<Row> {
     rows
 }
 
-pub fn absences_rows(data: &AbsenceData, tr: &Tr) -> Vec<Row> {
+/// Periods of the time grid an absence overlaps (whole days count every period).
+fn missed_periods(a: &untis_core::Absence, grid: &[TimegridDay]) -> usize {
+    let units_on = |d: NaiveDate| {
+        // TimegridDay.day: 1 = Sunday .. 7 = Saturday
+        let wd = d.weekday().num_days_from_sunday() as i64 + 1;
+        grid.iter()
+            .find(|g| g.day == wd)
+            .map(|g| g.time_units.as_slice())
+            .unwrap_or(&[])
+    };
+    let mut n = 0;
+    for d in a.start_date.iter_days().take_while(|d| *d <= a.end_date) {
+        let from = if d == a.start_date {
+            a.start_time
+        } else {
+            NaiveTime::MIN
+        };
+        let to = if d == a.end_date {
+            a.end_time
+        } else {
+            NaiveTime::from_hms_opt(23, 59, 0).unwrap()
+        };
+        n += units_on(d)
+            .iter()
+            .filter(|u| u.start_time < to && u.end_time > from)
+            .count();
+    }
+    n
+}
+
+pub fn absences_rows(data: &AbsenceData, grid: &[TimegridDay], tr: &Tr) -> Vec<Row> {
     let mut items: Vec<_> = data.absences.iter().collect();
     items.sort_by_key(|a| std::cmp::Reverse((a.start_date, a.start_time)));
     let excused = items.iter().filter(|a| a.is_excused).count();
@@ -1163,6 +1271,25 @@ pub fn absences_rows(data: &AbsenceData, tr: &Tr) -> Vec<Row> {
             "{excused} {} · {unexcused} {} · {open} {}",
             tr.excused, tr.unexcused, tr.open
         ));
+        let periods: usize = items.iter().map(|a| missed_periods(a, grid)).sum();
+        if periods > 0 {
+            r.body = ss(Tr::x(&tr.missed_periods, &periods.to_string()));
+        }
+        rows.push(r);
+        // Distribution by weekday (Mon..Fri), as a compact text bar chart.
+        let mut per_day = [0usize; 7];
+        for a in &items {
+            per_day[a.start_date.weekday().num_days_from_monday() as usize] += 1;
+        }
+        let max = *per_day.iter().max().unwrap_or(&1);
+        let mut chart = String::new();
+        for (i, n) in per_day.iter().enumerate().take(5) {
+            let bar = "•".repeat((n * 12).div_ceil(max.max(1)));
+            chart.push_str(&format!("{:<3} {bar} {n}\n", tr.weekdays[i]));
+        }
+        let mut r = row();
+        r.title = ss(&tr.by_weekday);
+        r.body = ss(chart.trim_end());
         rows.push(r);
     }
     for (i, a) in items.into_iter().enumerate() {
@@ -1281,6 +1408,387 @@ pub fn news_rows(news: &NewsData) -> Vec<Row> {
         .collect()
 }
 
+// ---------------------------------------------------------------------------
+// Batch 2 views
+// ---------------------------------------------------------------------------
+
+/// Lehrstoff history, newest first, grouped by subject. `filter` = subject short name.
+pub fn topics_rows(topics: &[untis_core::LessonTopic], filter: Option<&str>, tr: &Tr) -> Vec<Row> {
+    let mut items: Vec<_> = topics
+        .iter()
+        .filter(|t| filter.is_none_or(|f| t.subject == f))
+        .collect();
+    items.sort_by_key(|t| std::cmp::Reverse((t.date, t.start)));
+    let mut rows = Vec::new();
+    let mut last = String::new();
+    for t in items {
+        let section = if filter.is_some() {
+            format!("{} {}", tr.months[t.date.month0() as usize], t.date.year())
+        } else {
+            tr.date(t.date)
+        };
+        let mut r = row();
+        if section != last {
+            r.section = ss(&section);
+            last = section;
+        }
+        r.meta = ss(join_nonempty(
+            &[
+                &if filter.is_some() {
+                    tr.date(t.date)
+                } else {
+                    String::new()
+                },
+                &span(t.start, t.end),
+                &t.teacher,
+            ],
+            " · ",
+        ));
+        r.title = ss(if t.subject_long.is_empty() {
+            &t.subject
+        } else {
+            &t.subject_long
+        });
+        r.body = ss(t.topic.trim());
+        rows.push(r);
+    }
+    rows
+}
+
+/// Subject chips for the Lehrstoff filter: "All" + subjects by frequency.
+pub fn topic_subjects(topics: &[untis_core::LessonTopic]) -> Vec<String> {
+    let mut count: BTreeMap<&str, usize> = BTreeMap::new();
+    for t in topics {
+        *count.entry(t.subject.as_str()).or_default() += 1;
+    }
+    let mut v: Vec<_> = count.into_iter().collect();
+    v.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(b.0)));
+    v.into_iter().map(|(s, _)| s.to_string()).collect()
+}
+
+pub fn officehours_rows(hours: &[untis_core::OfficeHour], tr: &Tr) -> Vec<Row> {
+    let mut items: Vec<_> = hours.iter().collect();
+    items.sort_by(|a, b| {
+        a.teacher
+            .cmp(&b.teacher)
+            .then(a.weekday.cmp(&b.weekday))
+            .then(a.start.cmp(&b.start))
+    });
+    items
+        .into_iter()
+        .enumerate()
+        .map(|(i, h)| {
+            let mut r = row();
+            r.title = ss(
+                if h.teacher_short.is_empty() || h.teacher_short == h.teacher {
+                    h.teacher.clone()
+                } else {
+                    format!("{} ({})", h.teacher, h.teacher_short)
+                },
+            );
+            let when = match h.date {
+                Some(d) => tr.date(d),
+                None if (1..=7).contains(&h.weekday) => {
+                    format!("{} ({})", tr.weekdays[h.weekday as usize - 1], tr.weekly)
+                }
+                None => String::new(),
+            };
+            r.meta = ss(join_nonempty(&[&when, &span(h.start, h.end)], " · "));
+            r.subtitle = ss(join_nonempty(&[&h.room, &h.email, &h.phone], " · "));
+            r.body = ss(strip_html(&h.text));
+            // Tapping writes an e-mail if there is an address.
+            r.action = if h.email.is_empty() { -1 } else { i as i32 };
+            r
+        })
+        .collect()
+}
+
+/// Holidays and the school year range, grouped by month.
+pub fn schoolcal_rows(app: &untis_core::AppData, today: NaiveDate, tr: &Tr) -> Vec<Row> {
+    let mut rows = Vec::new();
+    if let Some(y) = &app.current_school_year
+        && let Some(r0) = &y.date_range
+    {
+        let mut r = row();
+        r.section = ss(Tr::x(&tr.school_year_label, &y.name));
+        r.title = ss(format!("{} – {}", tr.date(r0.start), tr.date(r0.end)));
+        let left = (r0.end - today).num_days();
+        if left > 0 {
+            r.badge = ss(Tr::x(&tr.in_days, &left.to_string()));
+        }
+        rows.push(r);
+    }
+    let mut hol: Vec<_> = app.holidays.iter().collect();
+    hol.sort_by_key(|h| h.start);
+    let mut first = true;
+    for h in hol {
+        let (s0, e0) = (h.start.date(), h.end.date());
+        let mut r = row();
+        if first {
+            r.section = ss(&tr.holidays);
+            first = false;
+        }
+        r.title = ss(&h.name);
+        r.meta = ss(if s0 == e0 {
+            tr.date(s0)
+        } else {
+            format!("{} – {}", tr.date(s0), tr.date(e0))
+        });
+        if s0 <= today && today <= e0 {
+            r.badge = ss(&tr.now);
+            r.tone = Tone::Good;
+        } else if s0 > today {
+            r.badge = ss(tr.countdown(s0, today));
+        }
+        r.muted = e0 < today;
+        r.accent = Color::from_rgb_u8(0x6b, 0x86, 0xc4);
+        rows.push(r);
+    }
+    rows
+}
+
+pub fn freeroom_rows(rooms: &[untis_core::TimetableElement], tr: &Tr) -> Vec<Row> {
+    if rooms.is_empty() {
+        let mut r = row();
+        r.title = ss(&tr.no_free_rooms);
+        r.muted = true;
+        return vec![r];
+    }
+    rooms
+        .iter()
+        .map(|e| {
+            let mut r = row();
+            r.title = ss(&e.short_name);
+            r.subtitle = ss(join_nonempty(
+                &[
+                    if e.long_name != e.short_name {
+                        &e.long_name
+                    } else {
+                        ""
+                    },
+                    &e.extra,
+                ],
+                " · ",
+            ));
+            r.accent = Color::from_rgb_u8(0x45, 0xc2, 0x6a);
+            r
+        })
+        .collect()
+}
+
+/// Picker rows grouped by kind; action = index into `elements`.
+pub fn picker_rows(elements: &[untis_core::TimetableElement], query: &str, tr: &Tr) -> Vec<Row> {
+    use untis_core::ElementType as K;
+    let q = query.trim().to_lowercase();
+    let mut rows = Vec::new();
+    for (kind, label) in [
+        (K::Class, &tr.classes),
+        (K::Teacher, &tr.teachers),
+        (K::Room, &tr.rooms),
+        (K::Student, &tr.students),
+        (K::Subject, &tr.class),
+    ] {
+        let mut first = true;
+        for (i, e) in elements.iter().enumerate() {
+            if e.kind != kind {
+                continue;
+            }
+            if !q.is_empty()
+                && !e.short_name.to_lowercase().contains(&q)
+                && !e.long_name.to_lowercase().contains(&q)
+            {
+                continue;
+            }
+            let mut r = row();
+            if first {
+                r.section = ss(label);
+                first = false;
+            }
+            r.title = ss(&e.short_name);
+            r.subtitle = ss(join_nonempty(
+                &[
+                    if e.long_name != e.short_name {
+                        &e.long_name
+                    } else {
+                        ""
+                    },
+                    &e.extra,
+                ],
+                " · ",
+            ));
+            r.action = i as i32;
+            rows.push(r);
+            if rows.len() > 400 {
+                return rows;
+            }
+        }
+    }
+    rows
+}
+
+/// Grade calculator: average of real + hypothetical marks and the mark needed for a
+/// target average on one more exam (German 1–6 scale, equal weights unless the exam
+/// type has a weight factor).
+pub struct CalcResult {
+    pub average: Option<f64>,
+    pub needed: Option<f64>,
+}
+
+pub fn calc(marks: &[(f64, f64)], hypo: &[f64], target: Option<f64>) -> CalcResult {
+    let all: Vec<(f64, f64)> = marks
+        .iter()
+        .copied()
+        .chain(hypo.iter().map(|m| (*m, 1.0)))
+        .collect();
+    let wsum: f64 = all.iter().map(|(_, w)| w).sum();
+    let average = (wsum > 0.0).then(|| all.iter().map(|(m, w)| m * w).sum::<f64>() / wsum);
+    let needed = target.map(|t| t * (wsum + 1.0) - all.iter().map(|(m, w)| m * w).sum::<f64>());
+    CalcResult { average, needed }
+}
+
+/// Marks per subject as (value, weight) from the grade list.
+pub fn marks_by_subject(
+    grades: &[GradeEntry],
+) -> BTreeMap<String, Vec<(f64, f64, String, NaiveDate)>> {
+    let mut map: BTreeMap<String, Vec<(f64, f64, String, NaiveDate)>> = BTreeMap::new();
+    for g in grades {
+        let Some(m) = g.grade.mark.as_ref().filter(|m| m.mark_display_value > 0.0) else {
+            continue;
+        };
+        // WebUntis exposes weights only per grading scheme; treat marks equally.
+        let weight = 1.0;
+        let name = g
+            .grade
+            .exam
+            .as_ref()
+            .map(|e| e.name.clone())
+            .unwrap_or_default();
+        map.entry(g.subject.clone()).or_default().push((
+            m.mark_display_value,
+            weight,
+            format!("{}|{}", m.name, name),
+            g.grade.date,
+        ));
+    }
+    map
+}
+
+/// iCalendar export of lessons and exams.
+pub fn ics(entries: &[TimetableEntry], exams: &[Exam], school: &str) -> String {
+    fn esc(s: &str) -> String {
+        s.replace('\\', "\\\\")
+            .replace(';', "\\;")
+            .replace(',', "\\,")
+            .replace('\n', "\\n")
+    }
+    fn dt(d: NaiveDateTime) -> String {
+        d.format("%Y%m%dT%H%M%S").to_string()
+    }
+    let stamp = chrono::Utc::now().format("%Y%m%dT%H%M%SZ").to_string();
+    let mut out = String::from(
+        "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Stundo//Timetable//EN\r\nCALSCALE:GREGORIAN\r\n",
+    );
+    out.push_str(&format!(
+        "X-WR-CALNAME:{}\r\n",
+        esc(&format!("Stundo · {school}"))
+    ));
+    for e in entries {
+        let Some(d) = &e.duration else { continue };
+        if e.is_cancelled() {
+            continue;
+        }
+        let uid = format!(
+            "stundo-{}-{}@stundo",
+            e.ids.first().copied().unwrap_or(0),
+            dt(d.start)
+        );
+        let summary = subject_long(e);
+        let mut desc = names(e, "TEACHER");
+        if let Some(info) = e.lesson_info.as_deref().filter(|s| !s.is_empty()) {
+            desc.push_str("\n");
+            desc.push_str(info);
+        }
+        out.push_str("BEGIN:VEVENT\r\n");
+        out.push_str(&format!(
+            "UID:{uid}\r\nDTSTAMP:{stamp}\r\nDTSTART:{}\r\nDTEND:{}\r\n",
+            dt(d.start),
+            dt(d.end)
+        ));
+        out.push_str(&format!(
+            "SUMMARY:{}\r\nLOCATION:{}\r\nDESCRIPTION:{}\r\n",
+            esc(&summary),
+            esc(&names(e, "ROOM")),
+            esc(&desc)
+        ));
+        out.push_str("END:VEVENT\r\n");
+    }
+    for x in exams {
+        let (s0, e0) = (
+            x.exam_date.and_time(x.start_time),
+            x.exam_date.and_time(x.end_time),
+        );
+        out.push_str("BEGIN:VEVENT\r\n");
+        out.push_str(&format!(
+            "UID:stundo-exam-{}-{}@stundo\r\nDTSTAMP:{stamp}\r\n",
+            x.id,
+            dt(s0)
+        ));
+        out.push_str(&format!("DTSTART:{}\r\nDTEND:{}\r\n", dt(s0), dt(e0)));
+        out.push_str(&format!(
+            "SUMMARY:{}\r\nLOCATION:{}\r\nDESCRIPTION:{}\r\nCATEGORIES:EXAM\r\n",
+            esc(&format!("📝 {} {}", x.subject, x.name).trim().to_string()),
+            esc(&x.rooms.join(", ")),
+            esc(&x.text)
+        ));
+        out.push_str("END:VEVENT\r\n");
+    }
+    out.push_str("END:VCALENDAR\r\n");
+    out
+}
+
+/// Widget snapshot: the given day's lessons and the current/next one.
+pub fn widget_data(
+    day: NaiveDate,
+    entries: &[TimetableEntry],
+    now: NaiveDateTime,
+    tr: &Tr,
+) -> crate::background::WidgetData {
+    let mut list: Vec<&TimetableEntry> = entries.iter().filter(|e| e.duration.is_some()).collect();
+    list.sort_by_key(|e| e.duration.as_ref().unwrap().start);
+    let lessons: Vec<crate::background::WidgetLesson> = list
+        .iter()
+        .map(|e| {
+            let d = e.duration.as_ref().unwrap();
+            let state = match lesson_state(e) {
+                LessonState::Cancelled => "cancelled",
+                LessonState::Changed => "changed",
+                LessonState::Exam => "exam",
+                LessonState::Event => "event",
+                LessonState::Regular => "regular",
+            };
+            crate::background::WidgetLesson {
+                start: hm(d.start.time()),
+                end: hm(d.end.time()),
+                subject: subject_long(e),
+                teacher: names(e, "TEACHER"),
+                room: names(e, "ROOM"),
+                state: state.into(),
+                color: format!("#{}", e.color.clone().unwrap_or_else(|| "8a939c".into())),
+            }
+        })
+        .collect();
+    let next = list
+        .iter()
+        .position(|e| e.duration.as_ref().unwrap().end > now && !e.is_cancelled());
+    crate::background::WidgetData {
+        updated: chrono::Local::now().to_rfc3339(),
+        date: day.to_string(),
+        date_label: tr.rel_date(day, now.date()),
+        lessons,
+        next,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1299,5 +1807,18 @@ mod tests {
             strip_html("<div>Hallo <b>Welt</b></div><p>Zweite&nbsp;Zeile</p>"),
             "Hallo Welt\nZweite Zeile"
         );
+    }
+}
+
+#[cfg(test)]
+mod calc_tests {
+    use super::calc;
+
+    #[test]
+    fn needed_mark() {
+        // 2 and 3 -> need 1.0 for average 2.0 over three equal exams
+        let r = calc(&[(2.0, 1.0), (3.0, 1.0)], &[], Some(2.0));
+        assert!((r.average.unwrap() - 2.5).abs() < 1e-9);
+        assert!((r.needed.unwrap() - 1.0).abs() < 1e-9);
     }
 }

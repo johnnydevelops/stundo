@@ -2,116 +2,14 @@ import { ScrollView, Spinner } from "std-widgets.slint";
 import { Theme, Tone } from "theme.slint";
 import { Strings } from "strings.slint";
 import { Screen, ListKind, School, Row, ListState, DayHeader, Period, Lesson, LessonState, HomeLesson, DetailKind, DetailItem, LessonDetail } from "types.slint";
-import { Icon, IconButton, Badge, TopBar, BottomNav, ListPage, Banner } from "widgets.slint";
+import { App } from "state.slint";
+import { DocPage, CalcPage, SettingsPage, PickerPage, Chips } from "pages.slint";
+import { Icon, IconButton, Badge, TopBar, BottomNav, ListPage, Banner, PushedPage, TextField, PrimaryButton } from "widgets.slint";
 import { WeekView } from "timetable.slint";
 import { SchoolSearchPage, LoginPage, QrLoginPage } from "login.slint";
 
-export { Strings, Theme, Tone, Screen, ListKind, School, Row, ListState, DayHeader, Period, Lesson, LessonState, HomeLesson, DetailKind, DetailItem, LessonDetail }
+export { App, Strings, Theme, Tone, Screen, ListKind, School, Row, ListState, DayHeader, Period, Lesson, LessonState, HomeLesson, DetailKind, DetailItem, LessonDetail }
 
-// All state shared with Rust.
-export global App {
-    in-out property <Screen> screen: Screen.search;
-    in-out property <int> tab: 0;
-    in-out property <ListKind> list: ListKind.homework;
-    in property <bool> demo;
-
-    // Account / profile
-    in property <string> account-name;
-    in property <string> account-user;
-    in property <string> account-role;
-    in property <string> school-name;
-    in property <string> server-name;
-    in property <string> app-version;
-
-    // Login
-    in property <[School]> schools;
-    in property <string> search-hint;
-    in property <bool> searching;
-    in property <string> chosen-school;
-    in property <string> chosen-address;
-    in-out property <string> username;
-    in-out property <string> password;
-    in-out property <string> qr-link;
-    in property <string> login-error;
-    in property <bool> login-busy;
-
-    // Home
-    in property <string> home-weekday;
-    in property <string> home-day;
-    in property <string> home-month;
-    in property <[HomeLesson]> home-lessons;
-    in property <string> home-empty;
-    in property <ListState> today-state;
-    in property <string> homework-hint;
-    in property <string> exams-hint;
-    in property <string> classreg-hint;
-
-    // Timetable
-    in property <string> week-label;
-    in property <string> month-label;
-    in property <[DayHeader]> days;
-    in property <[Period]> periods;
-    in property <[Lesson]> lessons;
-    in property <[DayHeader]> prev-days;
-    in property <[Lesson]> prev-lessons;
-    in property <int> prev-cmp: -1;
-    in property <int> prev-today-index: -1;
-    in property <[DayHeader]> next-days;
-    in property <[Lesson]> next-lessons;
-    in property <int> next-cmp: 1;
-    in property <int> next-today-index: -1;
-    in property <int> grid-start: 480;
-    in property <int> grid-end: 960;
-    in property <int> now-minute: 0;
-    in property <string> now-text;
-    in property <int> today-index: -1;
-    in property <int> week-cmp: 0;
-    in-out property <bool> day-mode;
-    in-out property <int> sel-day;
-    in property <string> day-of-month;
-    in property <ListState> timetable-state;
-
-    // Lesson detail
-    in property <LessonDetail> detail;
-    in property <bool> detail-loading;
-    in property <string> detail-error;
-
-    // Lists
-    in property <[Row]> homework-rows;
-    in property <ListState> homework-state;
-    in property <[Row]> classreg-rows;
-    in property <ListState> classreg-state;
-    in property <[Row]> exams-rows;
-    in property <ListState> exams-state;
-    in property <[Row]> grades-rows;
-    in property <ListState> grades-state;
-    in property <[Row]> absences-rows;
-    in property <ListState> absences-state;
-    in property <[Row]> services-rows;
-    in property <ListState> services-state;
-    in property <[Row]> messages-rows;
-    in property <ListState> messages-state;
-    in property <[Row]> news-rows;
-    in property <ListState> news-state;
-
-    callback search(string);
-    callback choose-school(int);
-    callback login();
-    callback login-qr();
-    callback start-demo();
-    callback logout();
-    callback select-tab(int);
-    callback open-list(ListKind);
-    callback refresh();
-    callback prev-week();
-    callback next-week();
-    callback this-week();
-    callback select-day(int);
-    callback toggle-mode();
-    callback open-lesson(int);
-    pure callback hit-lesson(int, int, float) -> int;
-    callback row-clicked(ListKind, int);
-}
 
 // ---------------------------------------------------------------------------
 // Building blocks in the style of grouped settings lists
@@ -120,6 +18,9 @@ export global App {
 component GroupItem inherits Rectangle {
     in property <image> icon;
     in property <string> label;
+    accessible-role: button;
+    accessible-label: root.label + " " + root.value;
+    accessible-action-default => { root.clicked(); }
     in property <string> value;
     in property <bool> divider: true;
     in property <bool> chevron: true;
@@ -271,6 +172,13 @@ component TodayCard inherits Rectangle {
                 color: Theme.text;
                 font-size: 16px;
                 font-weight: 700;
+            }
+            if App.exam-countdown != "": Text {
+                text: App.exam-countdown;
+                color: Theme.warn;
+                font-size: 14px;
+                font-weight: 600;
+                wrap: word-wrap;
             }
             if App.home-lessons.length == 0 && App.today-state.loading: HorizontalLayout {
                 alignment: center;
@@ -445,8 +353,13 @@ component HomePage inherits ScrollView {
             GroupItem {
                 icon: @image-url("icons/grades.svg");
                 label: @tr("Grades");
-                divider: false;
                 clicked => { App.open-list(ListKind.grades); }
+            }
+            GroupItem {
+                icon: @image-url("icons/doc.svg");
+                label: @tr("Lesson topics");
+                divider: false;
+                clicked => { App.open-list(ListKind.topics); }
             }
         }
         Group {
@@ -454,6 +367,11 @@ component HomePage inherits ScrollView {
                 icon: @image-url("icons/absence.svg");
                 label: @tr("My absences");
                 clicked => { App.open-list(ListKind.absences); }
+            }
+            GroupItem {
+                icon: @image-url("icons/account.svg");
+                label: @tr("Office hours");
+                clicked => { App.open-list(ListKind.officehours); }
             }
             GroupItem {
                 icon: @image-url("icons/services.svg");
@@ -470,6 +388,19 @@ component HomePage inherits ScrollView {
                 label: @tr("Messages of the day");
                 divider: false;
                 clicked => { App.open-list(ListKind.news); }
+            }
+        }
+        Group {
+            GroupItem {
+                icon: @image-url("icons/calendar-blank.svg");
+                label: @tr("School calendar");
+                clicked => { App.open-list(ListKind.schoolcal); }
+            }
+            GroupItem {
+                icon: @image-url("icons/school.svg");
+                label: @tr("Free rooms");
+                divider: false;
+                clicked => { App.open-list(ListKind.freerooms); }
             }
         }
     }
@@ -534,6 +465,39 @@ component ProfilePage inherits ScrollView {
                         }
                     }
                 }
+            }
+        }
+        // Saved accounts: tap to switch.
+        if App.account-rows.length > 1: Group {
+            for r in App.account-rows: GroupItem {
+                icon: @image-url("icons/account.svg");
+                label: r.title;
+                value: r.badge != "" ? r.badge : r.subtitle;
+                chevron: r.badge == "";
+                clicked => { App.select-account(r.action); }
+            }
+        }
+        // Parent accounts: whose data is shown.
+        if App.child-rows.length > 0: Group {
+            for r in App.child-rows: GroupItem {
+                icon: @image-url("icons/profile.svg");
+                label: r.title;
+                value: r.badge;
+                chevron: r.badge == "";
+                clicked => { App.select-child(r.action); }
+            }
+        }
+        Group {
+            GroupItem {
+                icon: @image-url("icons/settings.svg");
+                label: @tr("Settings");
+                clicked => { App.screen = Screen.settings; }
+            }
+            GroupItem {
+                icon: @image-url("icons/account.svg");
+                label: @tr("Add account");
+                divider: false;
+                clicked => { App.add-account(); }
             }
         }
         Group {
@@ -735,7 +699,11 @@ component DetailBody inherits VerticalLayout {
 
 component ListBody inherits VerticalLayout {
     in property <ListKind> kind;
-    property <string> title: kind == ListKind.homework ? @tr("Homework")
+    property <string> title: kind == ListKind.topics ? @tr("Lesson topics")
+        : kind == ListKind.officehours ? @tr("Office hours")
+        : kind == ListKind.schoolcal ? @tr("School calendar")
+        : kind == ListKind.freerooms ? @tr("Free rooms")
+        : kind == ListKind.homework ? @tr("Homework")
         : kind == ListKind.classreg ? @tr("Class register")
         : kind == ListKind.exams ? @tr("Exams")
         : kind == ListKind.grades ? @tr("Grades")
@@ -743,7 +711,11 @@ component ListBody inherits VerticalLayout {
         : kind == ListKind.services ? @tr("Class services")
         : kind == ListKind.messages ? @tr("Messages")
         : @tr("Messages of the day");
-    property <ListState> st: kind == ListKind.homework ? App.homework-state
+    property <ListState> st: kind == ListKind.topics ? App.topics-state
+        : kind == ListKind.officehours ? App.officehours-state
+        : kind == ListKind.schoolcal ? App.schoolcal-state
+        : kind == ListKind.freerooms ? App.freerooms-state
+        : kind == ListKind.homework ? App.homework-state
         : kind == ListKind.classreg ? App.classreg-state
         : kind == ListKind.exams ? App.exams-state
         : kind == ListKind.grades ? App.grades-state
@@ -759,10 +731,34 @@ component ListBody inherits VerticalLayout {
         back => { App.screen = Screen.main; }
         refresh => { App.refresh(); }
     }
+    if root.kind == ListKind.topics && App.topic-subjects.length > 1: Chips {
+        items: App.topic-subjects;
+        selected: App.topic-subject;
+        chosen(i) => { App.select-topic-subject(i); }
+    }
+    if root.kind == ListKind.freerooms && App.freeroom-slots.length > 0: Chips {
+        items: App.freeroom-slots;
+        selected: App.freeroom-slot;
+        chosen(i) => { App.select-freeroom-slot(i); }
+    }
+    if root.kind == ListKind.grades: HorizontalLayout {
+        padding-left: Theme.pad;
+        padding-right: Theme.pad;
+        padding-bottom: 6px;
+        PrimaryButton {
+            text: @tr("Grade calculator");
+            secondary: true;
+            clicked => { App.open-calc(); }
+        }
+    }
     ListPage {
         vertical-stretch: 1;
         state: root.st;
-        rows: root.kind == ListKind.homework ? App.homework-rows
+        rows: root.kind == ListKind.topics ? App.topics-rows
+            : root.kind == ListKind.officehours ? App.officehours-rows
+            : root.kind == ListKind.schoolcal ? App.schoolcal-rows
+            : root.kind == ListKind.freerooms ? App.freerooms-rows
+            : root.kind == ListKind.homework ? App.homework-rows
             : root.kind == ListKind.classreg ? App.classreg-rows
             : root.kind == ListKind.exams ? App.exams-rows
             : root.kind == ListKind.grades ? App.grades-rows
@@ -771,26 +767,7 @@ component ListBody inherits VerticalLayout {
             : root.kind == ListKind.messages ? App.messages-rows
             : App.news-rows;
         row-clicked(a) => { App.row-clicked(root.kind, a); }
-    }
-}
-
-// Pages pushed on top of the main screen slide in from the right and fade in.
-component PushedPage inherits Rectangle {
-    property <length> enter: 56px;
-    property <float> fade: 0;
-    animate enter { duration: 240ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
-    animate fade { duration: 200ms; }
-    init => {
-        self.enter = 0px;
-        self.fade = 1;
-    }
-    opacity: fade;
-    Rectangle {
-        x: root.enter;
-        y: 0;
-        width: root.width;
-        height: root.height;
-        @children
+        row-toggled(a, v) => { App.row-toggled(root.kind, a, v); }
     }
 }
 
@@ -820,7 +797,10 @@ component MainScreen inherits VerticalLayout {
         if App.tab == 1: WeekView {
             width: parent.width;
             height: parent.height;
-            title: App.account-user;
+            title: App.tt-element-name != "" ? App.tt-element-name : App.account-user;
+            foreign: App.tt-element-name != "";
+            pick => { App.open-picker(); }
+            reset => { App.reset-element(); }
             week-label: App.week-label;
             month-label: App.month-label;
             days: App.days;
@@ -876,12 +856,20 @@ export component AppWindow inherits Window {
 
     // Handles Android's back gesture. Returns true when we navigated in-app.
     public function go-back() -> bool {
-        if App.screen == Screen.detail || App.screen == Screen.list {
+        if App.screen == Screen.doc || App.screen == Screen.calc {
+            App.screen = Screen.list;
+            return true;
+        }
+        if App.screen == Screen.detail || App.screen == Screen.list || App.screen == Screen.settings || App.screen == Screen.picker {
             App.screen = Screen.main;
             return true;
         }
         if App.screen == Screen.login || App.screen == Screen.qr {
             App.screen = Screen.search;
+            return true;
+        }
+        if App.screen == Screen.search && App.account-rows.length > 0 {
+            App.screen = Screen.main;
             return true;
         }
         if App.screen == Screen.main && App.tab != 0 {
@@ -918,6 +906,7 @@ export component AppWindow inherits Window {
                 choose(i) => { App.choose-school(i); }
                 qr-login => { App.screen = Screen.qr; }
                 demo => { App.start-demo(); }
+                demo-parent => { App.start-demo-parent(); }
             }
             if App.screen == Screen.login: LoginPage {
                 school-name: App.chosen-school;
@@ -930,6 +919,8 @@ export component AppWindow inherits Window {
                 back => { App.screen = Screen.search; }
             }
             if App.screen == Screen.qr: QrLoginPage {
+                can-scan: App.can-scan;
+                scan => { App.scan-qr(); }
                 error: App.login-error;
                 busy: App.login-busy;
                 link <=> App.qr-link;
@@ -938,6 +929,10 @@ export component AppWindow inherits Window {
             }
             if App.screen == Screen.main: MainScreen { }
             if App.screen == Screen.detail: DetailPage { }
+            if App.screen == Screen.doc: DocPage { }
+            if App.screen == Screen.calc: CalcPage { }
+            if App.screen == Screen.settings: SettingsPage { }
+            if App.screen == Screen.picker: PickerPage { }
             if App.screen == Screen.list: ListScreen {
                 kind: App.list;
             }

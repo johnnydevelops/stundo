@@ -1,0 +1,504 @@
+// Custom pages: message reader, grade calculator, settings, timetable picker.
+import { ScrollView, Spinner, ListView } from "std-widgets.slint";
+import { Theme, Tone } from "theme.slint";
+import { Screen, ListKind, Row } from "types.slint";
+import { App } from "state.slint";
+import { Icon, IconButton, Badge, TopBar, Banner, RowItem, PushedPage, TextField, PrimaryButton } from "widgets.slint";
+
+// Horizontal chips for choosing a subject / time slot.
+export component Chips inherits Flickable {
+    in property <[string]> items;
+    in property <int> selected;
+    callback chosen(int);
+    height: 44px;
+    content-width: row.preferred-width + 2 * Theme.pad;
+    row := HorizontalLayout {
+        x: Theme.pad;
+        height: parent.height;
+        spacing: 8px;
+        for it[i] in root.items: Rectangle {
+            y: 4px;
+            height: 34px;
+            width: t.preferred-width + 26px;
+            border-radius: 17px;
+            background: i == root.selected ? Theme.accent : (ta.pressed ? Theme.surface-2 : Theme.surface);
+            animate background { duration: 150ms; }
+            t := Text {
+                text: it;
+                color: i == root.selected ? Theme.on-accent : Theme.text;
+                font-size: 14px;
+                font-weight: 600;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            ta := TouchArea {
+                clicked => { root.chosen(i); }
+            }
+        }
+    }
+}
+
+// --- Message reader / document ----------------------------------------------
+
+export component DocPage inherits PushedPage {
+    VerticalLayout {
+        width: parent.width;
+        height: parent.height;
+        TopBar {
+            title: App.doc-title;
+            show-back: true;
+            back => { App.screen = Screen.list; }
+        }
+        ScrollView {
+            VerticalLayout {
+                padding: Theme.pad;
+                padding-top: 4px;
+                spacing: 12px;
+                alignment: start;
+                if App.doc-meta != "": Text {
+                    text: App.doc-meta;
+                    color: Theme.text-2;
+                    font-size: 13px;
+                    wrap: word-wrap;
+                }
+                if App.doc-error != "": Banner {
+                    text: App.doc-error;
+                    tone: Tone.bad;
+                }
+                if App.doc-loading: HorizontalLayout {
+                    alignment: center;
+                    Spinner {
+                        width: 28px;
+                        height: 28px;
+                        indeterminate: true;
+                    }
+                }
+                Text {
+                    text: App.doc-body;
+                    color: Theme.text;
+                    font-size: Theme.font-body;
+                    wrap: word-wrap;
+                }
+                for r in App.doc-rows: RowItem {
+                    padding-left: 0;
+                    padding-right: 0;
+                    item: r;
+                    clicked(a) => { App.row-clicked(ListKind.doc, a); }
+                }
+            }
+        }
+    }
+}
+
+// --- Grade calculator ---------------------------------------------------------
+
+component MarkButton inherits Rectangle {
+    in property <string> label;
+    callback clicked();
+    width: 48px;
+    height: 40px;
+    border-radius: 10px;
+    background: ta.pressed ? Theme.accent : Theme.surface;
+    animate background { duration: 100ms; }
+    Text {
+        text: root.label;
+        color: Theme.text;
+        font-size: 15px;
+        font-weight: 700;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    ta := TouchArea {
+        clicked => { root.clicked(); }
+    }
+}
+
+export component CalcPage inherits PushedPage {
+    VerticalLayout {
+        width: parent.width;
+        height: parent.height;
+        TopBar {
+            title: @tr("Grade calculator");
+            show-back: true;
+            back => { App.screen = Screen.list; }
+        }
+        Chips {
+            items: App.calc-subjects;
+            selected: App.calc-subject;
+            chosen(i) => { App.select-calc-subject(i); }
+        }
+        ScrollView {
+            VerticalLayout {
+                padding: Theme.pad;
+                spacing: 12px;
+                alignment: start;
+                // Current average
+                Rectangle {
+                    border-radius: Theme.radius;
+                    background: Theme.surface;
+                    height: avg.preferred-height;
+                    avg := VerticalLayout {
+                        padding: 16px;
+                        spacing: 4px;
+                        Text {
+                            text: @tr("Average");
+                            color: Theme.text-2;
+                            font-size: 13px;
+                            font-weight: 700;
+                        }
+                        Text {
+                            text: App.calc-average;
+                            color: Theme.text;
+                            font-size: 34px;
+                            font-weight: 800;
+                        }
+                        if App.calc-needed != "": Text {
+                            text: App.calc-needed;
+                            color: Theme.accent;
+                            font-size: 15px;
+                            wrap: word-wrap;
+                        }
+                    }
+                }
+                // Target average
+                HorizontalLayout {
+                    spacing: 10px;
+                    Text {
+                        text: @tr("Target average");
+                        color: Theme.text;
+                        font-size: 15px;
+                        vertical-alignment: center;
+                    }
+                    TextField {
+                        width: 110px;
+                        placeholder: "2,0";
+                        text <=> App.calc-target;
+                        edited(t) => { App.calc-target-changed(t); }
+                    }
+                }
+                // What-if marks
+                Text {
+                    text: @tr("Add a possible mark");
+                    color: Theme.text-2;
+                    font-size: 13px;
+                    font-weight: 700;
+                }
+                HorizontalLayout {
+                    spacing: 6px;
+                    alignment: start;
+                    for m in [1, 2, 3, 4, 5, 6]: MarkButton {
+                        label: m;
+                        clicked => { App.calc-add(m); }
+                    }
+                }
+                if App.calc-hypo.length > 0: HorizontalLayout {
+                    spacing: 6px;
+                    alignment: start;
+                    for h[i] in App.calc-hypo: Rectangle {
+                        height: 32px;
+                        width: ht.preferred-width + 34px;
+                        border-radius: 16px;
+                        background: Theme.info.with-alpha(0.2);
+                        ht := Text {
+                            x: 12px;
+                            text: h;
+                            color: Theme.info;
+                            font-weight: 700;
+                            vertical-alignment: center;
+                        }
+                        Text {
+                            x: parent.width - 18px;
+                            text: "×";
+                            color: Theme.info;
+                            font-size: 16px;
+                            vertical-alignment: center;
+                        }
+                        TouchArea {
+                            clicked => { App.calc-remove(i); }
+                        }
+                    }
+                }
+                for r in App.calc-rows: RowItem {
+                    padding-left: 0;
+                    padding-right: 0;
+                    item: r;
+                }
+            }
+        }
+    }
+}
+
+// --- Settings -------------------------------------------------------------------
+
+component Toggle inherits Rectangle {
+    in-out property <bool> on;
+    callback toggled(bool);
+    width: 52px;
+    height: 32px;
+    border-radius: 16px;
+    background: root.on ? Theme.accent : Theme.surface-2;
+    animate background { duration: 150ms; }
+    accessible-role: switch;
+    accessible-checked: root.on;
+    Rectangle {
+        x: root.on ? root.width - self.width - 4px : 4px;
+        animate x { duration: 150ms; easing: ease-out; }
+        y: 4px;
+        width: 24px;
+        height: 24px;
+        border-radius: 12px;
+        background: white;
+    }
+    TouchArea {
+        clicked => {
+            root.on = !root.on;
+            root.toggled(root.on);
+        }
+    }
+}
+
+component SettingRow inherits Rectangle {
+    in property <string> label;
+    in property <string> sub;
+    height: max(64px, col.preferred-height + 20px);
+    HorizontalLayout {
+        padding-left: 18px;
+        padding-right: 14px;
+        spacing: 12px;
+        col := VerticalLayout {
+            alignment: center;
+            spacing: 2px;
+            Text {
+                text: root.label;
+                color: Theme.text;
+                font-size: 16px;
+                wrap: word-wrap;
+            }
+            if root.sub != "": Text {
+                text: root.sub;
+                color: Theme.text-2;
+                font-size: 13px;
+                wrap: word-wrap;
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            @children
+        }
+    }
+}
+
+// Multi-select chips for reminder lead times ("1 week", "3 days", …).
+component DayChips inherits HorizontalLayout {
+    in property <[string]> options;
+    in property <[bool]> selected;
+    callback toggled(int);
+    padding-left: 18px;
+    padding-right: 14px;
+    padding-bottom: 12px;
+    spacing: 6px;
+    alignment: start;
+    for o[i] in root.options: Rectangle {
+        height: 34px;
+        width: t.preferred-width + 20px;
+        border-radius: 10px;
+        background: root.selected[i] ? Theme.accent : Theme.surface-2;
+        animate background { duration: 120ms; }
+        accessible-role: checkbox;
+        accessible-checked: root.selected[i];
+        accessible-label: o;
+        t := Text {
+            text: o;
+            color: root.selected[i] ? Theme.on-accent : Theme.text;
+            font-size: 13px;
+            font-weight: 700;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+        TouchArea {
+            clicked => { root.toggled(i); }
+        }
+    }
+}
+
+export component SettingsPage inherits PushedPage {
+    VerticalLayout {
+        width: parent.width;
+        height: parent.height;
+        TopBar {
+            title: @tr("Settings");
+            show-back: true;
+            back => { App.screen = Screen.main; }
+        }
+        ScrollView {
+            VerticalLayout {
+                padding: Theme.pad;
+                spacing: 16px;
+                alignment: start;
+                Rectangle {
+                    border-radius: Theme.radius;
+                    background: Theme.surface;
+                    height: g1.preferred-height;
+                    g1 := VerticalLayout {
+                        SettingRow {
+                            label: @tr("Notify about changes");
+                            sub: @tr("Substitutions, cancellations, room changes and new exams");
+                            Toggle {
+                                on <=> App.set-notifications;
+                                toggled => { App.settings-changed(); }
+                            }
+                        }
+                        if App.set-notifications: SettingRow {
+                            label: @tr("Check every");
+                            HorizontalLayout {
+                                spacing: 6px;
+                                for m in [15, 30, 60, 120]: Rectangle {
+                                    width: 46px;
+                                    height: 34px;
+                                    border-radius: 10px;
+                                    background: App.set-sync-minutes == m ? Theme.accent : Theme.surface-2;
+                                    Text {
+                                        text: m < 60 ? m + "′" : (m / 60) + "h";
+                                        color: App.set-sync-minutes == m ? Theme.on-accent : Theme.text;
+                                        font-weight: 700;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                    }
+                                    TouchArea {
+                                        clicked => {
+                                            App.set-sync-minutes = m;
+                                            App.settings-changed();
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                Rectangle {
+                    border-radius: Theme.radius;
+                    background: Theme.surface;
+                    height: g2.preferred-height;
+                    g2 := VerticalLayout {
+                        SettingRow {
+                            label: @tr("Homework reminders");
+                            sub: @tr("For homework that isn't ticked off yet");
+                            Toggle {
+                                on <=> App.set-reminders;
+                                toggled => { App.settings-changed(); }
+                            }
+                        }
+                        if App.set-reminders: DayChips {
+                            options: App.hw-day-options;
+                            selected: App.hw-day-selected;
+                            toggled(i) => { App.toggle-hw-day(i); }
+                        }
+                        SettingRow {
+                            label: @tr("Exam reminders");
+                            sub: @tr("Choose how long before each exam");
+                            Toggle {
+                                on <=> App.set-exam-reminders;
+                                toggled => { App.settings-changed(); }
+                            }
+                        }
+                        if App.set-exam-reminders: DayChips {
+                            options: App.exam-day-options;
+                            selected: App.exam-day-selected;
+                            toggled(i) => { App.toggle-exam-day(i); }
+                        }
+                        if App.set-reminders || App.set-exam-reminders: SettingRow {
+                            label: @tr("Reminder time");
+                            HorizontalLayout {
+                                spacing: 6px;
+                                for t in ["16:00", "18:00", "20:00"]: Rectangle {
+                                    width: 62px;
+                                    height: 34px;
+                                    border-radius: 10px;
+                                    background: App.set-reminder-time == t ? Theme.accent : Theme.surface-2;
+                                    Text {
+                                        text: t;
+                                        color: App.set-reminder-time == t ? Theme.on-accent : Theme.text;
+                                        font-weight: 700;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                    }
+                                    TouchArea {
+                                        clicked => {
+                                            App.set-reminder-time = t;
+                                            App.settings-changed();
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                Rectangle {
+                    border-radius: Theme.radius;
+                    background: Theme.surface;
+                    height: g3.preferred-height;
+                    g3 := VerticalLayout {
+                        SettingRow {
+                            label: @tr("Export to calendar");
+                            sub: App.export-status != "" ? App.export-status : @tr("Timetable of the next 8 weeks and exams as an .ics file");
+                            PrimaryButton {
+                                width: 96px;
+                                height: 40px;
+                                text: @tr("Export");
+                                clicked => { App.export-calendar(); }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// --- Timetable picker (class / teacher / room) -----------------------------------
+
+export component PickerPage inherits PushedPage {
+    VerticalLayout {
+        width: parent.width;
+        height: parent.height;
+        TopBar {
+            title: @tr("Show timetable of");
+            show-back: true;
+            back => { App.screen = Screen.main; }
+        }
+        HorizontalLayout {
+            padding-left: Theme.pad;
+            padding-right: Theme.pad;
+            padding-bottom: 8px;
+            TextField {
+                placeholder: @tr("Search class, teacher or room");
+                text <=> App.picker-query;
+                edited(t) => { App.picker-search(t); }
+            }
+        }
+        if App.picker-state.error != "": HorizontalLayout {
+            padding-left: Theme.pad;
+            padding-right: Theme.pad;
+            Banner {
+                text: App.picker-state.error;
+                tone: Tone.bad;
+            }
+        }
+        if App.picker-state.loading && App.picker-rows.length == 0: HorizontalLayout {
+            alignment: center;
+            padding: 24px;
+            Spinner {
+                width: 28px;
+                height: 28px;
+                indeterminate: true;
+            }
+        }
+        ListView {
+            vertical-stretch: 1;
+            for r in App.picker-rows: RowItem {
+                item: r;
+                clicked(a) => { App.row-clicked(ListKind.picker, a); }
+            }
+        }
+    }
+}

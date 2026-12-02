@@ -1050,6 +1050,8 @@ fn sign_out(ui: &AppWindow) {
         enter_main(ui, next);
         return;
     }
+    // No account left: stop background checks.
+    platform::get().set_background_sync(false, 0);
     st(|s| *s = UiState::default());
     let app = ui.global::<App>();
     app.set_screen(Screen::Search);

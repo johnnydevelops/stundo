@@ -11,22 +11,37 @@ Goal: everything the WebUntis web client shows, and more, in one fast native app
 
 ## Features
 
-- School search, sign-in with password or WebUntis QR link, session renewal
-- Week timetable: substitutions, cancellations, room changes, exams, homework and info
-  markers, holidays, current-time line, past lessons dimmed, swipe between weeks
-- Lesson details with lesson topic (Lehrstoff), homework, notes and lesson information
-- Home: messages of the day, remaining lessons today and tomorrow
-- **Class register entries (Klassenbucheinträge)**, homework, exams, grades with averages,
-  absences, class services, messages
-- Offline: the last data of every view is cached on the device
-- Demo mode with fictional data (no account needed)
-- English and German, following the system language
+**Timetable**
+- Week and day view (tap a weekday), live swipe between weeks/days, 120 Hz
+- Substitutions styled like the official app (teal outline + chip, original teacher crossed
+  out), cancellations, room changes, exams, homework/info markers, holidays, school events
+- Current-time line, past lessons dimmed, overlapping lessons side by side
+- Timetables of classes, teachers and rooms (as far as the school allows)
+- Lesson details: Lehrstoff, homework given and due, notes, lesson information
+
+**Everything else WebUntis has, natively**
+- Class register entries (Klassenbucheinträge), homework, exams, grades, absences,
+  class services, office hours, messages with attachments, messages of the day,
+  school calendar
+
+**Beyond the official app**
+- Notifications for substitutions, cancellations, room changes and new exams
+- Home-screen widget with the current/next lesson
+- Homework checklist and homework reminders
+- Exam reminders with configurable lead times (2 weeks … 1 day) and an exam countdown
+- Lehrstoff history per subject
+- Grade calculator: averages, "what mark do I need", what-if marks
+- Absence statistics, free-room finder, calendar export (.ics)
+- Several accounts, parent accounts with child switching
+- Offline cache, login encrypted with the Android Keystore
+- Demo mode with fictional data (no account needed), English and German
 
 ## Layout
 
 - `untis-core/`: WebUntis API client (JSON-RPC + REST) and the offline demo backend
 - `untis-probe/`: developer CLI for exploring endpoints using credentials from `.env`
 - `app/`: Slint UI, built as a desktop binary or an Android APK
+- `android/`: Gradle project (Kotlin: widget, notifications, background sync, Keystore, QR scanner) that packages the Rust library
 
 ## Development
 

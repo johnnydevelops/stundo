@@ -11,22 +11,37 @@ Ziel: alles, was der WebUntis-Webclient anzeigt, und mehr, in einer schnellen na
 
 ## Funktionen
 
-- Schulsuche, Anmeldung mit Passwort oder WebUntis-QR-Link, automatische Sitzungserneuerung
-- Wochenstundenplan: Vertretungen, Entfälle, Raumänderungen, Prüfungen, Hinweise auf
-  Hausaufgaben und Infos, Ferien, Zeitlinie, vergangene Stunden abgedunkelt, Wischen zwischen Wochen
-- Stundendetails mit Lehrstoff, Hausaufgaben, Notizen und Stundeninformation
-- Start: Mitteilungen, restliche Stunden heute und morgen
-- **Klassenbucheinträge**, Hausaufgaben, Prüfungen, Noten mit Durchschnitt, Abwesenheiten,
-  Klassendienste, Nachrichten
-- Offline: die zuletzt geladenen Daten jeder Ansicht werden auf dem Gerät gespeichert
-- Demo-Modus mit erfundenen Daten (kein Konto nötig)
-- Deutsch und Englisch, je nach Systemsprache
+**Stundenplan**
+- Wochen- und Tagesansicht (Wochentag antippen), flüssiges Wischen zwischen Wochen/Tagen, 120 Hz
+- Vertretungen wie in der offiziellen App (türkiser Rahmen und Chip, ursprüngliche Lehrkraft
+  durchgestrichen), Entfälle, Raumänderungen, Prüfungen, Hausaufgaben-/Info-Markierungen,
+  Ferien, Schulveranstaltungen
+- Zeitlinie, vergangene Stunden abgedunkelt, überlappende Stunden nebeneinander
+- Stundenpläne von Klassen, Lehrkräften und Räumen (soweit die Schule es erlaubt)
+- Stundendetails: Lehrstoff, aufgegebene und fällige Hausaufgaben, Notizen, Stundeninformation
+
+**Alles aus WebUntis, nativ**
+- Klassenbucheinträge, Hausaufgaben, Prüfungen, Noten, Abwesenheiten, Klassendienste,
+  Sprechstunden, Nachrichten mit Anhängen, Mitteilungen, Schuljahreskalender
+
+**Mehr als die offizielle App**
+- Benachrichtigungen bei Vertretungen, Entfällen, Raumänderungen und neuen Prüfungen
+- Homescreen-Widget mit aktueller/nächster Stunde
+- Hausaufgaben-Checkliste und -Erinnerungen
+- Prüfungs-Erinnerungen mit einstellbaren Vorlaufzeiten (2 Wochen … 1 Tag) und Countdown
+- Lehrstoff-Verlauf pro Fach
+- Notenrechner: Durchschnitt, „welche Note brauche ich“, Was-wäre-wenn-Noten
+- Abwesenheitsstatistik, Suche nach freien Räumen, Kalenderexport (.ics)
+- Mehrere Konten, Elternkonten mit Kinderwechsel
+- Offline-Speicher, Anmeldedaten mit dem Android Keystore verschlüsselt
+- Demo-Modus mit erfundenen Daten (kein Konto nötig), Deutsch und Englisch
 
 ## Aufbau
 
 - `untis-core/`: WebUntis-API-Client (JSON-RPC + REST) und Offline-Demo-Backend
 - `untis-probe/`: Entwickler-CLI zum Testen der Endpunkte mit Zugangsdaten aus `.env`
 - `app/`: Slint-Oberfläche, als Desktop-Programm oder Android-APK
+- `android/`: Gradle-Projekt (Kotlin: Widget, Benachrichtigungen, Hintergrund-Sync, Keystore, QR-Scanner), das die Rust-Bibliothek verpackt
 
 ## Entwicklung
 

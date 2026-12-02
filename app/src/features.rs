@@ -5,7 +5,7 @@
 use std::sync::atomic::Ordering;
 
 use chrono::{Datelike, Days, Local, NaiveDate, NaiveTime, TimeZone, Timelike};
-use slint::{ComponentHandle, Model as _};
+use slint::ComponentHandle;
 use untis_core::{Attachment, Backend, Client, Demo, Error, Exam, HomeworkData};
 
 use super::*;

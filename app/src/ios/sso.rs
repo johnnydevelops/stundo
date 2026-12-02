@@ -8,17 +8,63 @@ use std::cell::RefCell;
 
 use objc2::rc::Retained;
 use objc2::runtime::{AnyObject, NSObject, NSObjectProtocol, ProtocolObject};
-use objc2::{DefinedClass, MainThreadMarker, MainThreadOnly, define_class, msg_send, sel};
+use objc2::{
+    DefinedClass, MainThreadMarker, MainThreadOnly, define_class, extern_class, msg_send, sel,
+};
 use objc2_core_foundation::CGRect;
 use objc2_foundation::{NSString, NSURL, NSURLRequest};
 use objc2_ui_kit::{
     UIAdaptivePresentationControllerDelegate, UIBarButtonItem, UIBarButtonSystemItem,
-    UIModalPresentationStyle, UINavigationController, UIPresentationController, UIViewController,
+    UIModalPresentationStyle, UINavigationController, UIPresentationController, UIResponder,
+    UIView, UIViewController,
 };
 use objc2_web_kit::{
     WKNavigation, WKNavigationDelegate, WKScriptMessage, WKScriptMessageHandler,
-    WKUserContentController, WKWebView, WKWebViewConfiguration, WKWebsiteDataStore,
+    WKUserContentController, WKWebViewConfiguration, WKWebsiteDataStore,
 };
+
+// objc2-web-kit 0.3 only declares WKWebView for AppKit; this is the UIKit one. The
+// crate still links WebKit.
+extern_class!(
+    #[unsafe(super(UIView, UIResponder, NSObject))]
+    #[thread_kind = MainThreadOnly]
+    #[name = "WKWebView"]
+    struct WKWebView;
+);
+
+impl WKWebView {
+    fn new(mtm: MainThreadMarker, config: &WKWebViewConfiguration) -> Retained<Self> {
+        let frame = CGRect::default();
+        // SAFETY: -[WKWebView initWithFrame:configuration:].
+        unsafe { msg_send![Self::alloc(mtm), initWithFrame: frame, configuration: config] }
+    }
+    fn url(&self) -> Option<Retained<NSURL>> {
+        // SAFETY: -[WKWebView URL].
+        unsafe { msg_send![self, URL] }
+    }
+    fn configuration(&self) -> Retained<WKWebViewConfiguration> {
+        // SAFETY: -[WKWebView configuration] (returns a copy).
+        unsafe { msg_send![self, configuration] }
+    }
+    fn set_navigation_delegate(&self, d: Option<&ProtocolObject<dyn WKNavigationDelegate>>) {
+        // SAFETY: -[WKWebView setNavigationDelegate:] (weak).
+        unsafe { msg_send![self, setNavigationDelegate: d] }
+    }
+    fn load(&self, url: &NSURL) {
+        let request = NSURLRequest::requestWithURL(url);
+        // SAFETY: -[WKWebView loadRequest:]; the WKNavigation result is not needed.
+        let _: Option<Retained<WKNavigation>> = unsafe { msg_send![self, loadRequest: &*request] };
+    }
+    fn evaluate(&self, script: &NSString) {
+        let none: *const AnyObject = std::ptr::null();
+        // SAFETY: -[WKWebView evaluateJavaScript:completionHandler:] with a nil handler.
+        unsafe { msg_send![self, evaluateJavaScript: script, completionHandler: none] }
+    }
+    fn stop(&self) {
+        // SAFETY: -[WKWebView stopLoading].
+        unsafe { msg_send![self, stopLoading] }
+    }
+}
 
 use crate::platform::SsoCallback;
 
@@ -67,9 +113,7 @@ define_class!(
         #[unsafe(method(webView:didFinishNavigation:))]
         fn did_finish(&self, web: &WKWebView, _nav: Option<&WKNavigation>) {
             if self.on_school_page() {
-                let script = NSString::from_str(&self.ivars().script);
-                // SAFETY: evaluating a script without a completion handler.
-                unsafe { web.evaluateJavaScript_completionHandler(&script, None) };
+                web.evaluate(&NSString::from_str(&self.ivars().script));
             }
         }
     }
@@ -101,8 +145,8 @@ impl SsoController {
         let Some(web) = web.as_ref() else {
             return false;
         };
-        // SAFETY: reading the current URL.
-        let url = unsafe { web.URL() }
+        let url = web
+            .url()
             .and_then(|u| u.absoluteString())
             .map(|s| s.to_string())
             .unwrap_or_default();
@@ -120,9 +164,9 @@ impl SsoController {
                 web.configuration()
                     .userContentController()
                     .removeScriptMessageHandlerForName(&NSString::from_str(HANDLER));
-                web.setNavigationDelegate(None);
-                web.stopLoading();
             }
+            web.set_navigation_delegate(None);
+            web.stop();
         }
         if let Some(sheet) = self.ivars().sheet.borrow_mut().take()
             && !sheet.isBeingDismissed()
@@ -173,15 +217,10 @@ pub fn present(
             ProtocolObject::from_ref(&*this),
             &NSString::from_str(HANDLER),
         );
-        let web = WKWebView::initWithFrame_configuration(
-            WKWebView::alloc(mtm),
-            CGRect::default(),
-            &config,
-        );
-        web.setNavigationDelegate(Some(ProtocolObject::from_ref(&*this)));
-        web.loadRequest(&NSURLRequest::requestWithURL(&url));
-        web
+        WKWebView::new(mtm, &config)
     };
+    web.set_navigation_delegate(Some(ProtocolObject::from_ref(&*this)));
+    web.load(&url);
 
     let vc = UIViewController::new(mtm);
     vc.setView(Some(&web));
@@ -201,7 +240,8 @@ pub fn present(
     // A page sheet on iPhone and iPad (no popover anchor needed).
     nav.setModalPresentationStyle(UIModalPresentationStyle::PageSheet);
     if let Some(pc) = nav.presentationController() {
-        pc.setDelegate(Some(ProtocolObject::from_ref(&*this)));
+        // SAFETY: the delegate (weak) is kept alive in CURRENT while the sheet is shown.
+        unsafe { pc.setDelegate(Some(ProtocolObject::from_ref(&*this))) };
     }
     *this.ivars().web.borrow_mut() = Some(web);
     *this.ivars().sheet.borrow_mut() = Some(nav.clone());

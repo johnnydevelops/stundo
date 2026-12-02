@@ -100,6 +100,14 @@ Distribution certificate for the team (or an Xcode account allowed to use cloud-
 ones). Versions are `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `ios/project.yml`;
 raise the build number for every upload.
 
+Upload from Xcode's Organizer (Window → Organizer → Distribute App → App Store Connect)
+when the team only has a cloud-managed distribution certificate and the certificate name
+contains non-ASCII characters: over SSH, `xcodebuild -exportArchive` then writes the
+name into the designated requirement in decomposed Unicode, and App Store Connect rejects
+the upload with "Invalid Signature … does not satisfy its designated Requirement".
+`scripts/ios.sh archive` puts nothing into Organizer by itself; copy the archive to
+`~/Library/Developer/Xcode/Archives/<date>/`.
+
 The `Build Rust` phase (`ios/build-rust.sh`) compiles the static library for the device or
 the simulator; the Debug configuration adds the `demo` feature. The project signs with the
 team of the official builds; to build on your own device, sign with your team and a bundle

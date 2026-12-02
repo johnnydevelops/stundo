@@ -76,13 +76,13 @@ ein Homescreen-Widget und vieles mehr.
 
 ## Download
 
-Stundo wird gerade entwickelt und ist noch nicht in den App-Stores.
+Version 1.0 ist da. Lade sie im [neuesten Release](https://github.com/johnnydevelops/stundo/releases/latest) herunter.
 
 | Plattform | Stand |
 |---|---|
-| iOS / iPadOS | Kommt mit v1.0 in den App Store |
-| Android | APKs auf der Seite [Releases](../../releases) ab v1.0; Google Play später |
-| Windows, macOS, Linux | Downloads auf der Seite [Releases](../../releases) ab v1.0 |
+| iOS / iPadOS | App Store (in Prüfung, Link folgt) |
+| Android | [APK](https://github.com/johnnydevelops/stundo/releases/latest) (Google Play später) |
+| Windows, macOS, Linux | [Zip, DMG, AppImage, deb](https://github.com/johnnydevelops/stundo/releases/latest). Hinweise zum ersten Start im Release |
 
 ## Anmelden
 

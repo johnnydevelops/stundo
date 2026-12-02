@@ -75,13 +75,13 @@ lessons change, reminders before exams, a home-screen widget and much more.
 
 ## Download
 
-Stundo is in active development and not in the app stores yet.
+Version 1.0 is out. Get it from the [latest release](https://github.com/johnnydevelops/stundo/releases/latest).
 
 | Platform | Status |
 |---|---|
-| iOS / iPadOS | Coming to the App Store with v1.0 |
-| Android | APKs on the [Releases](../../releases) page with v1.0; Google Play later |
-| Windows, macOS, Linux | Downloads on the [Releases](../../releases) page with v1.0 |
+| iOS / iPadOS | App Store (in review, link follows) |
+| Android | [APK](https://github.com/johnnydevelops/stundo/releases/latest) (Google Play later) |
+| Windows, macOS, Linux | [Zip, DMG, AppImage, deb](https://github.com/johnnydevelops/stundo/releases/latest). See the release notes for the first start |
 
 ## Signing in
 

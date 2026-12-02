@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What Bridge.openFile/shareFile may hand out (only as explicitly granted URIs; the
+     provider itself is not exported). Exports go to cache/exports. -->
+<paths>
+    <cache-path name="cache" path="." />
+    <files-path name="files" path="." />
+</paths>

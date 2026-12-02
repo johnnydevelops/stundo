@@ -47,12 +47,42 @@ cargo run -p stundo                        # Desktop-Fenster
 
 ### Android
 
-Benötigt Android SDK + NDK, `cargo install cargo-apk` und
-`rustup target add aarch64-linux-android`. Dann:
+Das Gradle-Projekt in `android/` (Kotlin, startet Slint über `NativeActivity`) baut die
+Rust-Bibliothek mit [cargo-ndk](https://github.com/bbqsrc/cargo-ndk) für arm64-v8a und x86_64.
+Benötigt das Android SDK mit NDK 30.0.14904198 (`ANDROID_HOME`, Standard `~/Android/Sdk`), ein JDK
+für Gradle, `cargo install cargo-ndk` und
+`rustup target add aarch64-linux-android x86_64-linux-android`.
 
 ```
-scripts/android.sh          # bauen, auf dem verbundenen Gerät installieren, starten
+scripts/android.sh                  # Debug-APK (debuggable, `adb shell run-as` geht): bauen, installieren, starten
+scripts/android.sh release          # signiertes Release-APK, nicht debuggable
+scripts/android.sh [release] build  # nur bauen; `install` baut und installiert
+ANDROID_SERIAL=emulator-5556 scripts/android.sh   # Gerät wählen
+RUST_ABIS=x86_64 scripts/android.sh               # schneller: nur eine ABI
 ```
+
+Die APKs liegen in `android/app/build/outputs/apk/<debug|release>/`. Release-Builds brauchen
+`android/release.keystore` und `android/keystore.properties` (beide in `.gitignore`, nie
+einchecken; Sicherung aufbewahren, App-Updates müssen mit demselben Schlüssel signiert sein):
+
+```
+storeFile=release.keystore
+storePassword=...
+keyAlias=stundo
+keyPassword=...
+```
+
+Debug-Builds haben Test-Hooks, z. B. die Hintergrundprüfung sofort ausführen, das Widget
+hinzufügen oder eine Test-Benachrichtigung planen (Ausgabe in `adb logcat -s stundo`):
+
+```
+adb shell am broadcast -n dev.johnnydevelops.stundo/.DebugReceiver --es action check
+adb shell am broadcast -n dev.johnnydevelops.stundo/.DebugReceiver --es action pin-widget
+adb shell am broadcast -n dev.johnnydevelops.stundo/.DebugReceiver --es action notify
+```
+
+Das App-Icon wird aus `assets/icon/stundo-foreground.svg` erzeugt:
+`python3 android/tools/svg2vd.py assets/icon/stundo-foreground.svg android/app/src/main/res`.
 
 ### Übersetzungen
 

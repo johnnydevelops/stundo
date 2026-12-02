@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Slint draws everything; the theme only sets the window background shown
+         before the first frame. -->
+    <style name="Theme.Stundo" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/ic_launcher_background</item>
+        <item name="android:colorAccent">@color/accent_now</item>
+    </style>
+</resources>

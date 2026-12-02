@@ -2,3 +2,21 @@
 .env
 *.apk
 .claude/
+*.aab
+
+# Android / Gradle
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/local.properties
+local.properties
+android/.idea/
+*.iml
+
+# Release signing: never commit
+android/release.keystore
+android/keystore.properties
+*.keystore
+*.jks
+keystore.properties

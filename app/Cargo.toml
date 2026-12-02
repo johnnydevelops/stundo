@@ -5,7 +5,8 @@ edition.workspace = true
 license.workspace = true
 
 [lib]
-# cdylib for Android (loaded by NativeActivity), rlib for the desktop binary.
+# cdylib for Android (loaded by NativeActivity and the Kotlin `Bridge`, built by the
+# Gradle project in `android/`), rlib for the desktop binary.
 crate-type = ["cdylib", "rlib"]
 
 [[bin]]
@@ -28,33 +29,11 @@ env_logger = "0.11"
 
 [target.'cfg(target_os = "android")'.dependencies]
 android_logger = "0.15.1"
+jni = "0.21.1"
+ndk-context = "0.1.1"
 ndk = { version = "0.9", features = ["nativewindow"] }
 libc = "0.2"
 slint = { version = "1.19.1", default-features = false, features = ["backend-android-activity-06"] }
 
 [build-dependencies]
 slint-build = "1.19.1"
-
-[package.metadata.android]
-package = "dev.johnnydevelops.stundo"
-apk_name = "Stundo"
-build_targets = ["aarch64-linux-android"]
-
-[package.metadata.android.sdk]
-min_sdk_version = 26
-target_sdk_version = 36
-
-[[package.metadata.android.uses_permission]]
-name = "android.permission.INTERNET"
-
-[package.metadata.android.application]
-label = "Stundo"
-# Dev builds: lets `adb shell run-as` reach the app's files. Turn off for store releases.
-debuggable = true
-theme = "@android:style/Theme.Material.NoActionBar"
-
-[package.metadata.android.application.activity]
-config_changes = "orientation|screenSize|keyboardHidden|screenLayout|density|uiMode"
-launch_mode = "singleTop"
-orientation = "unspecified"
-window_soft_input_mode = "adjustResize"

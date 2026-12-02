@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- From assets/icon/background-color.txt -->
+    <color name="ic_launcher_background">#16191C</color>
+
+    <color name="widget_bg">#F2111315</color>
+    <color name="widget_card">#FF1E2226</color>
+    <color name="widget_text">#FFFFFFFF</color>
+    <color name="widget_text_dim">#FF9AA3AB</color>
+    <color name="widget_divider">#FF2A2F34</color>
+    <color name="accent_now">#FFFF6A3D</color>
+    <color name="state_changed">#FF2EC4A0</color>
+    <color name="state_cancelled">#FFFF4D4D</color>
+    <color name="state_exam">#FFFFB020</color>
+</resources>

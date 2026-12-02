@@ -13,7 +13,7 @@ platform layers for Android (Kotlin) and iOS (Objective-C stub).
 | `assets/` | Icon and banner sources |
 
 The UI talks to the OS through `app/src/platform.rs` (`Platform` trait): Android implements
-it over JNI (`app/src/android/`); desktop and iOS currently use the fallback.
+it over JNI (`app/src/android/`), iOS in `app/src/ios/` and the desktop in `app/src/desktop/`.
 
 ## Getting started
 

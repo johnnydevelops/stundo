@@ -13,6 +13,8 @@
     </p>
     <p>Stundo is an unofficial client and not affiliated with Untis GmbH.</p>
   </description>
+  <url type="homepage">https://github.com/johnnydevelops/stundo</url>
+  <url type="bugtracker">https://github.com/johnnydevelops/stundo/issues</url>
   <launchable type="desktop-id">dev.johnnydevelops.stundo.desktop</launchable>
   <developer id="dev.johnnydevelops">
     <name>Johnny Develops</name>

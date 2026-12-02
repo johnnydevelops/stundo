@@ -1667,7 +1667,12 @@ pub fn marks_by_subject(
             m.mark_display_value,
             weight,
             format!("{}|{}", m.name, name),
-            g.grade.date,
+            // Same date as the grades list: the exam's, else the grading date.
+            g.grade
+                .exam
+                .as_ref()
+                .and_then(|e| e.date)
+                .unwrap_or(g.grade.date),
         ));
     }
     map

@@ -66,6 +66,8 @@ struct UiState {
     search_gen: u64,
     monday: Option<NaiveDate>,
     week_entries: Vec<TimetableEntry>,
+    /// Geometry of the shown week's cells, for hit-testing taps: (key, day, start, end, x, w).
+    week_boxes: Vec<(i32, i32, i32, i32, f32, f32)>,
     today_entries: Vec<TimetableEntry>,
     app_data: Option<AppData>,
     timegrid: Vec<TimegridDay>,
@@ -482,6 +484,13 @@ fn apply_week(ui: &AppWindow, monday: NaiveDate, tt: &Timetable) {
         app.set_sel_day(ndays - 1);
     }
     app.set_periods(model(vm.periods));
+    st(|s| {
+        s.week_boxes = vm
+            .lessons
+            .iter()
+            .map(|l| (l.key, l.day, l.start, l.end, l.x, l.w))
+            .collect()
+    });
     app.set_lessons(model(vm.lessons));
     app.set_grid_start(vm.grid_start);
     app.set_grid_end(vm.grid_end);
@@ -1127,6 +1136,17 @@ pub fn run(data_dir: PathBuf, lang: &str) {
                 open_entry(ui, e);
             }
         });
+    });
+    app.on_hit_lesson(|day, minute, xfrac| {
+        st(|s| {
+            s.week_boxes
+                .iter()
+                .find(|(_, d, start, end, x, w)| {
+                    *d == day && *start <= minute && minute < *end && *x <= xfrac && xfrac < x + w
+                })
+                .map(|b| b.0)
+                .unwrap_or(-1)
+        })
     });
     app.on_row_clicked(|kind, action| {
         with_ui_now(|ui| {

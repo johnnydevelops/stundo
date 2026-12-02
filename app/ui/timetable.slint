@@ -78,7 +78,7 @@ component LessonCell inherits Rectangle {
     in property <Lesson> lesson;
     in property <bool> past;
     in property <bool> wide;   // day view: show long names and notes
-    callback clicked();
+    in property <bool> pressed;
     property <bool> cancelled: lesson.state == LessonState.cancelled;
     property <bool> changed: lesson.state == LessonState.changed;
     property <bool> exam: lesson.state == LessonState.exam;
@@ -88,7 +88,7 @@ component LessonCell inherits Rectangle {
 
     border-radius: 6px;
     clip: true;
-    background: ta.pressed ? bg.mix(Theme.text, 0.82) : bg;
+    background: root.pressed ? bg.mix(Theme.text, 0.82) : bg;
     animate background { duration: 120ms; }
     border-width: exam || changed ? 2px : 0px;
     border-color: exam ? Theme.warn : Theme.changed;
@@ -197,9 +197,6 @@ component LessonCell inherits Rectangle {
         fg: root.fg;
         bg: root.bg;
     }
-    ta := TouchArea {
-        clicked => { root.clicked(); }
-    }
 }
 
 // One panel of day columns (holidays, lessons, now line) for a week, or a single day
@@ -217,8 +214,7 @@ component DayColumns inherits Rectangle {
     in property <int> grid-end;
     in property <length> ppm;
     in property <length> col-w;
-    in property <bool> interactive;
-    callback open-lesson(int);
+    in property <int> pressed-key: -1;
 
     pure function is-past(l: Lesson) -> bool {
         if root.cmp != 0 { return root.cmp < 0; }
@@ -276,9 +272,7 @@ component DayColumns inherits Rectangle {
         width: l.w * root.col-w - 3px;
         y: (l.start - root.grid-start) * root.ppm + 1.5px;
         height: max(16px, (l.end - l.start) * root.ppm - 3px);
-        clicked => {
-            if root.interactive { root.open-lesson(l.key); }
-        }
+        pressed: l.key == root.pressed-key;
     }
 
     // current time line
@@ -367,6 +361,8 @@ export component WeekView inherits Rectangle {
     callback select-day(int);
     callback toggle-mode();
     callback open-lesson(int);
+    // Lesson under a point of the current panel (-1 = none).
+    pure callback hit-lesson(int /* day */, int /* minute */, float /* x fraction */) -> int;
 
     property <length> time-col: 46px;
     property <int> ndays: max(1, days.length);
@@ -382,7 +378,7 @@ export component WeekView inherits Rectangle {
     // Three panels (previous, current, next) move together with the finger. On
     // release the strip settles on the neighbour; then the data switches and the
     // offset resets, which is invisible because both show the same content.
-    property <length> drag: swipe.swiping ? swipe.current-position.x - swipe.pressed-position.x : 0px;
+    property <length> drag;
     property <length> slide;
     property <duration> slide-ms: 0ms;
     animate slide {
@@ -397,6 +393,7 @@ export component WeekView inherits Rectangle {
         root.pending = dir;
         root.slide-ms = 0ms;
         root.slide = from;
+        root.drag = 0px;
         t-start.running = true;
     }
     t-start := Timer {
@@ -508,6 +505,10 @@ export component WeekView inherits Rectangle {
                     font-weight: 700;
                     horizontal-alignment: center;
                     vertical-alignment: center;
+                    // Tapping the date goes back to the week.
+                    TouchArea {
+                        clicked => { root.toggle-mode(); }
+                    }
                 }
                 if root.day-mode: Text {
                     x: root.shift + root.area-w;
@@ -551,146 +552,225 @@ export component WeekView inherits Rectangle {
                 tone: root.state.error != "" ? Tone.bad : Tone.info;
             }
         }
-        // Grid
+        // Grid. One gesture handler does everything (like native apps): after ~10px
+        // it locks to an axis, then either scrolls vertically (with fling) or drags
+        // the week/day panels horizontally. Taps open the lesson under the finger.
         grid-area := Rectangle {
             property <int> span: max(1, root.grid-end - root.grid-start);
             // Fit the day on screen when there is room; otherwise scroll vertically
             // (like the official app) so three-line cells stay readable.
             property <length> ppm: max(1.3px, (self.height - 20px) / span);
+            property <length> content-h: span * ppm + 20px;
+            property <length> max-scroll: max(0px, content-h - self.height);
+            property <length> scroll-y;
+            property <duration> scroll-ms: 0ms;
+            animate scroll-y {
+                duration: grid-area.scroll-ms;
+                easing: cubic-bezier(0.15, 0.75, 0.3, 1);
+            }
+            // gesture state
+            property <int> axis;           // 0 undecided, 1 vertical, 2 horizontal
+            property <length> start-scroll;
+            property <float> vel-y;        // px per ms
+            property <float> vel-x;
+            property <duration> last-t;
+            property <length> last-x;
+            property <length> last-y;
+            property <int> pressed-key: -1;
+            clip: true;
             background: Theme.bg;
 
-            swipe := SwipeGestureHandler {
-                handle-swipe-left: true;
-                handle-swipe-right: true;
-                swiped => {
-                    // A short flick snaps back; otherwise settle on the neighbour.
-                    if abs(self.current-position.x - self.pressed-position.x) < root.area-w / 6 {
-                        root.go(0, self.current-position.x - self.pressed-position.x);
-                    } else {
-                        root.go(
-                            self.current-position.x > self.pressed-position.x ? -1 : 1,
-                            self.current-position.x - self.pressed-position.x);
-                    }
-                }
-                cancelled => {
-                    root.go(0, self.current-position.x - self.pressed-position.x);
-                }
+            pure function clamp-scroll(v: length) -> length {
+                return max(0px, min(grid-area.max-scroll, v));
+            }
+            pure function lesson-at(px: length, py: length) -> int {
+                if px < root.time-col { return -1; }
+                let col = root.day-mode ? root.sel-day : floor((px - root.time-col) / root.col-w);
+                let local = root.day-mode ? (px - root.time-col) : (px - root.time-col - col * root.col-w);
+                let minute = root.grid-start + floor((py + grid-area.scroll-y) / grid-area.ppm);
+                return root.hit-lesson(col, minute, local / root.col-w);
+            }
 
-                Flickable {
-                    content-height: grid-area.span * grid-area.ppm + 20px;
-                    content-width: self.width;
+            content := Rectangle {
+                x: 0;
+                y: -grid-area.scroll-y;
+                width: parent.width;
+                height: grid-area.content-h;
 
-                    // period boundaries + times (fixed, not sliding)
-                    for p in root.periods: Rectangle {
-                        y: (p.start - root.grid-start) * grid-area.ppm;
-                        height: (p.end - p.start) * grid-area.ppm;
-                        x: 0;
-                        width: parent.width;
-                        Rectangle {
-                            x: root.time-col;
-                            y: 0;
-                            width: parent.width - root.time-col;
-                            height: 1px;
-                            background: Theme.grid-line;
-                        }
-                        Text {
-                            x: 0;
-                            y: 0;
-                            width: root.time-col - 4px;
-                            text: p.start-text;
-                            color: Theme.text-2;
-                            font-size: 11.5px;
-                            horizontal-alignment: center;
-                        }
-                        if parent.height > 34px: Text {
-                            x: 0;
-                            y: parent.height - self.preferred-height;
-                            width: root.time-col - 4px;
-                            text: p.end-text;
-                            color: Theme.text-3;
-                            font-size: 11.5px;
-                            horizontal-alignment: center;
-                        }
-                    }
-
-                    // sliding strip: previous | current | next
+                // period boundaries + times (fixed, not sliding)
+                for p in root.periods: Rectangle {
+                    y: (p.start - root.grid-start) * grid-area.ppm;
+                    height: (p.end - p.start) * grid-area.ppm;
+                    x: 0;
+                    width: parent.width;
                     Rectangle {
                         x: root.time-col;
                         y: 0;
-                        width: root.area-w;
-                        height: grid-area.span * grid-area.ppm;
-                        clip: true;
-                        DayColumns {
-                            x: root.shift - root.area-w;
-                            y: 0;
-                            width: root.area-w;
-                            height: parent.height;
-                            days: root.prev-in-week ? root.days : root.prev-days;
-                            lessons: root.prev-in-week ? root.lessons : root.prev-lessons;
-                            day-mode: root.day-mode;
-                            sel-day: root.prev-in-week ? root.sel-day - 1 : root.prev-days.length - 1;
-                            cmp: root.prev-in-week ? root.week-cmp : root.prev-cmp;
-                            today-index: root.prev-in-week ? root.today-index : root.prev-today-index;
-                            now-minute: root.now-minute;
-                            grid-start: root.grid-start;
-                            grid-end: root.grid-end;
-                            ppm: grid-area.ppm;
-                            col-w: root.col-w;
-                        }
-                        DayColumns {
-                            x: root.shift;
-                            y: 0;
-                            width: root.area-w;
-                            height: parent.height;
-                            days: root.days;
-                            lessons: root.lessons;
-                            day-mode: root.day-mode;
-                            sel-day: root.sel-day;
-                            cmp: root.week-cmp;
-                            today-index: root.today-index;
-                            now-minute: root.now-minute;
-                            grid-start: root.grid-start;
-                            grid-end: root.grid-end;
-                            ppm: grid-area.ppm;
-                            col-w: root.col-w;
-                            interactive: true;
-                            open-lesson(k) => { root.open-lesson(k); }
-                        }
-                        DayColumns {
-                            x: root.shift + root.area-w;
-                            y: 0;
-                            width: root.area-w;
-                            height: parent.height;
-                            days: root.next-in-week ? root.days : root.next-days;
-                            lessons: root.next-in-week ? root.lessons : root.next-lessons;
-                            day-mode: root.day-mode;
-                            sel-day: root.next-in-week ? root.sel-day + 1 : 0;
-                            cmp: root.next-in-week ? root.week-cmp : root.next-cmp;
-                            today-index: root.next-in-week ? root.today-index : root.next-today-index;
-                            now-minute: root.now-minute;
-                            grid-start: root.grid-start;
-                            grid-end: root.grid-end;
-                            ppm: grid-area.ppm;
-                            col-w: root.col-w;
-                        }
+                        width: parent.width - root.time-col;
+                        height: 1px;
+                        background: Theme.grid-line;
                     }
-                    // current time label in the time column
-                    if root.week-cmp == 0 && root.now-minute >= root.grid-start && root.now-minute <= root.grid-end
-                        && (!root.day-mode || root.sel-day == root.today-index): Rectangle {
-                        y: (root.now-minute - root.grid-start) * grid-area.ppm - 9px;
-                        x: 2px;
+                    Text {
+                        x: 0;
+                        y: 0;
                         width: root.time-col - 4px;
-                        height: 18px;
-                        border-radius: 9px;
-                        background: Theme.now-line;
-                        Text {
-                            text: root.now-text;
-                            color: white;
-                            font-size: 11px;
-                            font-weight: 700;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
+                        text: p.start-text;
+                        color: Theme.text-2;
+                        font-size: 11.5px;
+                        horizontal-alignment: center;
+                    }
+                    if parent.height > 34px: Text {
+                        x: 0;
+                        y: parent.height - self.preferred-height;
+                        width: root.time-col - 4px;
+                        text: p.end-text;
+                        color: Theme.text-3;
+                        font-size: 11.5px;
+                        horizontal-alignment: center;
+                    }
+                }
+
+                // sliding strip: previous | current | next
+                Rectangle {
+                    x: root.time-col;
+                    y: 0;
+                    width: root.area-w;
+                    height: grid-area.span * grid-area.ppm;
+                    clip: true;
+                    // Neighbours are only drawn while they can be seen.
+                    if root.shift != 0px: DayColumns {
+                        x: root.shift - root.area-w;
+                        y: 0;
+                        width: root.area-w;
+                        height: parent.height;
+                        days: root.prev-in-week ? root.days : root.prev-days;
+                        lessons: root.prev-in-week ? root.lessons : root.prev-lessons;
+                        day-mode: root.day-mode;
+                        sel-day: root.prev-in-week ? root.sel-day - 1 : root.prev-days.length - 1;
+                        cmp: root.prev-in-week ? root.week-cmp : root.prev-cmp;
+                        today-index: root.prev-in-week ? root.today-index : root.prev-today-index;
+                        now-minute: root.now-minute;
+                        grid-start: root.grid-start;
+                        grid-end: root.grid-end;
+                        ppm: grid-area.ppm;
+                        col-w: root.col-w;
+                    }
+                    DayColumns {
+                        x: root.shift;
+                        y: 0;
+                        width: root.area-w;
+                        height: parent.height;
+                        days: root.days;
+                        lessons: root.lessons;
+                        day-mode: root.day-mode;
+                        sel-day: root.sel-day;
+                        cmp: root.week-cmp;
+                        today-index: root.today-index;
+                        now-minute: root.now-minute;
+                        grid-start: root.grid-start;
+                        grid-end: root.grid-end;
+                        ppm: grid-area.ppm;
+                        col-w: root.col-w;
+                        pressed-key: grid-area.pressed-key;
+                    }
+                    if root.shift != 0px: DayColumns {
+                        x: root.shift + root.area-w;
+                        y: 0;
+                        width: root.area-w;
+                        height: parent.height;
+                        days: root.next-in-week ? root.days : root.next-days;
+                        lessons: root.next-in-week ? root.lessons : root.next-lessons;
+                        day-mode: root.day-mode;
+                        sel-day: root.next-in-week ? root.sel-day + 1 : 0;
+                        cmp: root.next-in-week ? root.week-cmp : root.next-cmp;
+                        today-index: root.next-in-week ? root.today-index : root.next-today-index;
+                        now-minute: root.now-minute;
+                        grid-start: root.grid-start;
+                        grid-end: root.grid-end;
+                        ppm: grid-area.ppm;
+                        col-w: root.col-w;
+                    }
+                }
+                // current time label in the time column
+                if root.week-cmp == 0 && root.now-minute >= root.grid-start && root.now-minute <= root.grid-end
+                    && (!root.day-mode || root.sel-day == root.today-index): Rectangle {
+                    y: (root.now-minute - root.grid-start) * grid-area.ppm - 9px;
+                    x: 2px;
+                    width: root.time-col - 4px;
+                    height: 18px;
+                    border-radius: 9px;
+                    background: Theme.now-line;
+                    Text {
+                        text: root.now-text;
+                        color: white;
+                        font-size: 11px;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+
+            gesture := TouchArea {
+                pointer-event(e) => {
+                    if e.kind == PointerEventKind.down {
+                        grid-area.axis = 0;
+                        // Catch a running fling where it is.
+                        grid-area.scroll-ms = 0ms;
+                        grid-area.scroll-y = grid-area.scroll-y;
+                        grid-area.start-scroll = grid-area.scroll-y;
+                        grid-area.vel-x = 0;
+                        grid-area.vel-y = 0;
+                        grid-area.last-t = animation-tick();
+                        grid-area.last-x = self.mouse-x;
+                        grid-area.last-y = self.mouse-y;
+                        grid-area.pressed-key = grid-area.lesson-at(self.mouse-x, self.mouse-y);
+                    } else if e.kind == PointerEventKind.up {
+                        if grid-area.axis == 0 {
+                            if grid-area.pressed-key >= 0 { root.open-lesson(grid-area.pressed-key); }
+                        } else if grid-area.axis == 1 {
+                            // Fling: keep going with the release velocity, then ease out.
+                            if abs(grid-area.vel-y) > 0.15 {
+                                grid-area.scroll-ms = 650ms;
+                                grid-area.scroll-y = grid-area.clamp-scroll(grid-area.scroll-y - grid-area.vel-y * 260px);
+                            }
+                        } else if grid-area.axis == 2 {
+                            let dx = self.mouse-x - self.pressed-x;
+                            if abs(dx) > root.area-w / 5 || abs(grid-area.vel-x) > 0.5 {
+                                root.go((grid-area.vel-x > 0.5 || (abs(grid-area.vel-x) <= 0.5 && dx > 0)) ? -1 : 1, dx);
+                            } else {
+                                root.go(0, dx);
+                            }
                         }
+                        grid-area.axis = 0;
+                        grid-area.pressed-key = -1;
+                    } else if e.kind == PointerEventKind.cancel {
+                        if grid-area.axis == 2 { root.go(0, root.drag); }
+                        grid-area.axis = 0;
+                        grid-area.pressed-key = -1;
+                    }
+                }
+                moved => {
+                    let dx = self.mouse-x - self.pressed-x;
+                    let dy = self.mouse-y - self.pressed-y;
+                    if grid-area.axis == 0 && (abs(dx) > 10px || abs(dy) > 10px) {
+                        // Lock once: clearly sideways pages, everything else scrolls.
+                        grid-area.axis = abs(dx) > abs(dy) * 1.3 ? 2 : 1;
+                        grid-area.pressed-key = -1;
+                    }
+                    let now = animation-tick();
+                    let dt = (now - grid-area.last-t) / 1ms;
+                    if dt > 0 {
+                        grid-area.vel-x = 0.6 * ((self.mouse-x - grid-area.last-x) / 1px / dt) + 0.4 * grid-area.vel-x;
+                        grid-area.vel-y = 0.6 * ((self.mouse-y - grid-area.last-y) / 1px / dt) + 0.4 * grid-area.vel-y;
+                    }
+                    grid-area.last-t = now;
+                    grid-area.last-x = self.mouse-x;
+                    grid-area.last-y = self.mouse-y;
+                    if grid-area.axis == 1 {
+                        grid-area.scroll-y = grid-area.clamp-scroll(grid-area.start-scroll - dy);
+                    } else if grid-area.axis == 2 {
+                        root.drag = dx;
                     }
                 }
             }

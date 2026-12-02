@@ -109,6 +109,7 @@ export global App {
     callback select-day(int);
     callback toggle-mode();
     callback open-lesson(int);
+    pure callback hit-lesson(int, int, float) -> int;
     callback row-clicked(ListKind, int);
 }
 
@@ -848,6 +849,7 @@ component MainScreen inherits VerticalLayout {
             select-day(i) => { App.select-day(i); }
             toggle-mode => { App.toggle-mode(); }
             open-lesson(k) => { App.open-lesson(k); }
+            hit-lesson(d, m, x) => { return App.hit-lesson(d, m, x); }
         }
         if App.tab == 2: ProfilePage {
             width: parent.width;

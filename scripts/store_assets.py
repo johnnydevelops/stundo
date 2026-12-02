@@ -52,6 +52,7 @@ TARGETS = [
     # (raw dir, output dir, size)
     ("android", os.path.join("google-play", "{lang}"), (1080, 1920)),
     ("iphone", os.path.join("app-store", "iphone-6.9", "{lang}"), (1320, 2868)),
+    ("iphone", os.path.join("app-store", "iphone-6.3", "{lang}"), (1206, 2622)),
     ("ipad", os.path.join("app-store", "ipad-13", "{lang}"), (2064, 2752)),
 ]
 

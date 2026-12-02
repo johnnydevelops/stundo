@@ -1,0 +1,12 @@
+[workspace]
+resolver = "3"
+members = ["untis-core", "untis-probe", "app"]
+
+[workspace.package]
+edition = "2024"
+version = "0.1.0"
+
+[profile.release]
+lto = "thin"
+opt-level = 3
+strip = true

@@ -1,5 +1,7 @@
 # App Store listing
 
+Microsoft 365 sign-in is not in build 1.0.0 (1); add it to the descriptions with the update that ships it.
+
 Copy these into App Store Connect. Character limits are Apple's.
 
 ## Both languages
@@ -53,7 +55,7 @@ SCHOOL LIFE
 • Office hours, messages, school calendar, free rooms
 
 SIGN IN YOUR WAY
-• Username and password, the QR code from your WebUntis profile, or Microsoft 365 (if your school uses it)
+• Username and password, or the QR code from your WebUntis profile
 • Several accounts, and parent accounts with switching between children
 
 PRIVATE
@@ -99,7 +101,7 @@ SCHULALLTAG
 • Sprechstunden, Nachrichten, Schuljahreskalender, freie Räume
 
 ANMELDEN, WIE DU WILLST
-• Benutzername und Passwort, der QR-Code aus deinem WebUntis-Profil oder Microsoft 365 (wenn deine Schule es nutzt)
+• Benutzername und Passwort oder der QR-Code aus deinem WebUntis-Profil
 • Mehrere Konten, Elternkonten mit Wechsel zwischen Kindern
 
 PRIVAT

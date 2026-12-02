@@ -34,7 +34,7 @@ slint-build = "1.19.1"
 
 [package.metadata.android]
 package = "dev.johnnydevelops.untisx"
-apk_name = "untisX"
+apk_name = "UntisX"
 build_targets = ["aarch64-linux-android"]
 
 [package.metadata.android.sdk]
@@ -45,7 +45,7 @@ target_sdk_version = 36
 name = "android.permission.INTERNET"
 
 [package.metadata.android.application]
-label = "untisX"
+label = "UntisX"
 theme = "@android:style/Theme.Material.NoActionBar"
 
 [package.metadata.android.application.activity]

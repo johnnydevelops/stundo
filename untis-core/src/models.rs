@@ -1,41 +1,860 @@
+//! Typed views of WebUntis responses. Fields are deliberately lenient (`default`,
+//! `Option`) because servers differ by version and by what a role may see.
+
+use chrono::{NaiveDate, NaiveDateTime, NaiveTime};
 use serde::{Deserialize, Serialize};
+
+use crate::de;
+
+// ---------------------------------------------------------------------------
+// Login / school directory
+// ---------------------------------------------------------------------------
 
 /// A school from the public school directory.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SchoolInfo {
     /// Host name, e.g. `nessa.webuntis.com`.
+    #[serde(default, deserialize_with = "de::null_default")]
     pub server: String,
     /// The `school=` login name.
+    #[serde(default, deserialize_with = "de::null_default")]
     pub login_name: String,
+    #[serde(default, deserialize_with = "de::null_default")]
     pub display_name: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "de::null_default")]
     pub address: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "de::null_default")]
     pub school_id: i64,
 }
 
-/// Result of JSON-RPC `authenticate`.
+/// Result of JSON-RPC `authenticate` (or of the secret/QR login).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Session {
+    #[serde(default, deserialize_with = "de::null_default")]
     pub session_id: String,
     /// 5 = student, 2 = teacher, 12 = parent (legal guardian).
-    #[serde(default)]
+    #[serde(default, deserialize_with = "de::null_default")]
     pub person_type: i64,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "de::null_default")]
     pub person_id: i64,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "de::null_default")]
     pub klasse_id: i64,
 }
 
 /// WebUntis element types, as used in timetable requests.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[repr(i64)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ElementType {
     Class = 1,
     Teacher = 2,
     Subject = 3,
     Room = 4,
     Student = 5,
+}
+
+impl ElementType {
+    pub fn from_id(id: i64) -> Option<Self> {
+        Some(match id {
+            1 => Self::Class,
+            2 => Self::Teacher,
+            3 => Self::Subject,
+            4 => Self::Room,
+            5 => Self::Student,
+            _ => return None,
+        })
+    }
+
+    /// Name used by the REST timetable API (`resourceType=`).
+    pub fn rest_name(self) -> &'static str {
+        match self {
+            Self::Class => "CLASS",
+            Self::Teacher => "TEACHER",
+            Self::Subject => "SUBJECT",
+            Self::Room => "ROOM",
+            Self::Student => "STUDENT",
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// App data (`/api/rest/view/v1/app/data`)
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct AppData {
+    pub current_school_year: Option<SchoolYear>,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub holidays: Vec<Holiday>,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub departments: Vec<Department>,
+    /// e.g. `CLASSEVENT:R:0:ASSIGNED`
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub permissions: Vec<String>,
+    pub tenant: Option<Tenant>,
+    pub user: Option<AppUser>,
+}
+
+impl AppData {
+    /// The web-client views this account may open (e.g. `STUDENT_CLASSREG_ENTRIES`).
+    pub fn views(&self) -> &[String] {
+        self.user
+            .as_ref()
+            .map(|u| u.permissions.views.as_slice())
+            .unwrap_or_default()
+    }
+
+    pub fn has_view(&self, view: &str) -> bool {
+        self.views().iter().any(|v| v == view)
+    }
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct SchoolYear {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub id: i64,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub name: String,
+    pub date_range: Option<DateRange>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct DateRange {
+    #[serde(with = "de::flex_date")]
+    pub start: NaiveDate,
+    #[serde(with = "de::flex_date")]
+    pub end: NaiveDate,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Holiday {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub id: i64,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub name: String,
+    #[serde(with = "de::flex_datetime")]
+    pub start: NaiveDateTime,
+    #[serde(with = "de::flex_datetime")]
+    pub end: NaiveDateTime,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Department {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub id: i64,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub display_name: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Tenant {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub id: String,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub name: String,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub display_name: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct AppUser {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub id: i64,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub name: String,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub email: String,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub locale: String,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub roles: Vec<String>,
+    pub person: Option<AppPerson>,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub permissions: UserPermissions,
+    /// For parent accounts: the children they may view.
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub students: Vec<AppPerson>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct AppPerson {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub id: i64,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub display_name: String,
+    pub image_url: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct UserPermissions {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub views: Vec<String>,
+}
+
+// ---------------------------------------------------------------------------
+// Timetable (`/api/rest/view/v1/timetable/entries`)
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Timetable {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub days: Vec<TimetableDay>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TimetableDay {
+    #[serde(with = "de::flex_date")]
+    pub date: NaiveDate,
+    /// `REGULAR`, `NO_DATA`, …
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub status: String,
+    /// Lessons placed in the time grid.
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub grid_entries: Vec<TimetableEntry>,
+    /// All-day entries (events, school trips, …).
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub day_entries: Vec<TimetableEntry>,
+    /// Background entries (holidays).
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub back_entries: Vec<TimetableEntry>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TimetableEntry {
+    /// Period ids; the first one is used for the detail request.
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub ids: Vec<i64>,
+    pub duration: Option<Duration>,
+    /// `NORMAL_TEACHING_PERIOD`, `EXAM`, `HOLIDAY`, `EVENT`, …
+    #[serde(rename = "type")]
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub kind: String,
+    /// `REGULAR`, `CANCELLED`, `CHANGED`, `ADDITIONAL`, `SUBSTITUTION`, …
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub status: String,
+    pub status_detail: Option<String>,
+    /// Hex color without `#`.
+    pub color: Option<String>,
+    pub name: Option<String>,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub lesson_text: String,
+    pub lesson_info: Option<String>,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub substitution_text: String,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub notes_all: String,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub icons: Vec<String>,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub texts: Vec<EntryText>,
+    pub position1: Option<Vec<PositionSlot>>,
+    pub position2: Option<Vec<PositionSlot>>,
+    pub position3: Option<Vec<PositionSlot>>,
+    pub position4: Option<Vec<PositionSlot>>,
+    pub position5: Option<Vec<PositionSlot>>,
+    pub position6: Option<Vec<PositionSlot>>,
+    pub position7: Option<Vec<PositionSlot>>,
+    /// Layout hints for overlapping lessons: start position and width, out of 1000.
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub layout_start_position: i64,
+    #[serde(default = "full_width")]
+    pub layout_width: i64,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub layout_group: i64,
+}
+
+fn full_width() -> i64 {
+    1000
+}
+
+impl TimetableEntry {
+    fn slots(&self) -> impl Iterator<Item = &PositionSlot> {
+        [
+            &self.position1,
+            &self.position2,
+            &self.position3,
+            &self.position4,
+            &self.position5,
+            &self.position6,
+            &self.position7,
+        ]
+        .into_iter()
+        .flatten()
+        .flatten()
+    }
+
+    /// Current elements of the given REST type (`SUBJECT`, `TEACHER`, `ROOM`, `CLASS`, …).
+    pub fn elements(&self, kind: &str) -> Vec<&EntryElement> {
+        self.slots()
+            .filter_map(|s| s.current.as_ref())
+            .filter(|e| e.kind == kind)
+            .collect()
+    }
+
+    /// Elements that were replaced (e.g. the original teacher of a substitution).
+    pub fn removed_elements(&self, kind: &str) -> Vec<&EntryElement> {
+        self.slots()
+            .filter_map(|s| s.removed.as_ref())
+            .filter(|e| e.kind == kind)
+            .collect()
+    }
+
+    pub fn is_cancelled(&self) -> bool {
+        self.status == "CANCELLED"
+    }
+
+    /// Anything other than a plain regular lesson.
+    pub fn is_changed(&self) -> bool {
+        !matches!(self.status.as_str(), "REGULAR" | "" | "TAKING_PLACE")
+            || self.slots().any(|s| s.removed.is_some())
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Duration {
+    #[serde(with = "de::flex_datetime")]
+    pub start: NaiveDateTime,
+    #[serde(with = "de::flex_datetime")]
+    pub end: NaiveDateTime,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PositionSlot {
+    pub current: Option<EntryElement>,
+    pub removed: Option<EntryElement>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct EntryElement {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub display_name: String,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub short_name: String,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub long_name: String,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub status: String,
+    #[serde(rename = "type")]
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub kind: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct EntryText {
+    #[serde(rename = "type")]
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub kind: String,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub text: String,
+}
+
+// ---------------------------------------------------------------------------
+// Lesson detail (`/api/rest/view/v2/calendar-entry/detail`)
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct CalendarDetail {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub calendar_entries: Vec<CalendarEntry>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CalendarEntry {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub id: i64,
+    #[serde(with = "de::flex_datetime")]
+    pub start_date_time: NaiveDateTime,
+    #[serde(with = "de::flex_datetime")]
+    pub end_date_time: NaiveDateTime,
+    #[serde(rename = "type")]
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub kind: String,
+    /// `TAKING_PLACE`, `CANCELLED`, …
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub status: String,
+    pub color: Option<String>,
+    pub subject: Option<NamedElement>,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub teachers: Vec<NamedElement>,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub rooms: Vec<NamedElement>,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub klasses: Vec<NamedElement>,
+    pub sub_type: Option<SubType>,
+    /// Lehrstoff.
+    pub teaching_content: Option<String>,
+    pub lesson_info: Option<String>,
+    pub notes_all: Option<String>,
+    pub subst_text: Option<String>,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub homeworks: Vec<DetailHomework>,
+    pub exam: Option<serde_json::Value>,
+    /// For double periods: the individual periods with their own teaching content.
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub single_entries: Vec<SingleEntry>,
+    pub previous_id: Option<i64>,
+    pub next_id: Option<i64>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct NamedElement {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub id: i64,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub display_name: String,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub short_name: String,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub long_name: String,
+    pub status: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct SubType {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub id: i64,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub display_name: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SingleEntry {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub id: i64,
+    #[serde(with = "de::flex_datetime")]
+    pub start_date_time: NaiveDateTime,
+    #[serde(with = "de::flex_datetime")]
+    pub end_date_time: NaiveDateTime,
+    pub teaching_content: Option<String>,
+}
+
+/// Homework as embedded in a calendar entry. Shape varies, so keep the useful parts.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct DetailHomework {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub id: i64,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub text: String,
+    pub remark: Option<String>,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub completed: bool,
+    #[serde(with = "de::opt_flex_datetime")]
+    pub date_time: Option<NaiveDateTime>,
+    #[serde(with = "de::opt_flex_datetime")]
+    pub due_date_time: Option<NaiveDateTime>,
+}
+
+// ---------------------------------------------------------------------------
+// Homework (`/api/homeworks/lessons`)
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct HomeworkData {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub homeworks: Vec<Homework>,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub lessons: Vec<HomeworkLesson>,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub teachers: Vec<HomeworkTeacher>,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub records: Vec<HomeworkRecord>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Homework {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub id: i64,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub lesson_id: i64,
+    /// Date it was given.
+    #[serde(with = "de::untis_date")]
+    pub date: NaiveDate,
+    #[serde(with = "de::untis_date")]
+    pub due_date: NaiveDate,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub text: String,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub remark: String,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub completed: bool,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub attachments: Vec<Attachment>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct HomeworkLesson {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub id: i64,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub subject: String,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub lesson_type: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct HomeworkTeacher {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub id: i64,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub name: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct HomeworkRecord {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub homework_id: i64,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub teacher_id: i64,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub element_ids: Vec<i64>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Attachment {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub id: i64,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub name: String,
+    pub url: Option<String>,
+}
+
+impl HomeworkData {
+    pub fn subject_of(&self, hw: &Homework) -> Option<&str> {
+        self.lessons
+            .iter()
+            .find(|l| l.id == hw.lesson_id)
+            .map(|l| l.subject.as_str())
+    }
+
+    pub fn teacher_of(&self, hw: &Homework) -> Option<&str> {
+        let rec = self.records.iter().find(|r| r.homework_id == hw.id)?;
+        self.teachers
+            .iter()
+            .find(|t| t.id == rec.teacher_id)
+            .map(|t| t.name.as_str())
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Exams (`/api/exams`)
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Exam {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub id: i64,
+    #[serde(with = "de::untis_date")]
+    pub exam_date: NaiveDate,
+    #[serde(with = "de::untis_time")]
+    pub start_time: NaiveTime,
+    #[serde(with = "de::untis_time")]
+    pub end_time: NaiveTime,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub exam_type: String,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub name: String,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub subject: String,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub text: String,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub grade: String,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub teachers: Vec<String>,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub rooms: Vec<String>,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub student_class: Vec<String>,
+}
+
+// ---------------------------------------------------------------------------
+// Absences (`/api/classreg/absences/students`)
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct AbsenceData {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub absences: Vec<Absence>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Absence {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub id: i64,
+    #[serde(with = "de::untis_date")]
+    pub start_date: NaiveDate,
+    #[serde(with = "de::untis_time")]
+    pub start_time: NaiveTime,
+    #[serde(with = "de::untis_date")]
+    pub end_date: NaiveDate,
+    #[serde(with = "de::untis_time")]
+    pub end_time: NaiveTime,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub is_excused: bool,
+    /// Human readable, e.g. `entschuldigt`.
+    #[serde(default)]
+    pub excuse_status: Option<String>,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub reason: String,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub text: String,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub created_user: String,
+}
+
+// ---------------------------------------------------------------------------
+// Klassenbucheinträge (`/api/classreg/classregevents`)
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ClassRegEventData {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub rows: Vec<ClassRegEvent>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ClassRegEvent {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub id: i64,
+    #[serde(with = "de::untis_date")]
+    pub create_date: NaiveDate,
+    #[serde(default, with = "de::opt_untis_time")]
+    pub create_time: Option<NaiveTime>,
+    /// Teacher short name.
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub creator_name: String,
+    /// `STUDENT` or `CLASS`.
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub elem_type: String,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub element_name: String,
+    pub category_name: Option<String>,
+    /// The reason, e.g. "Hausaufgaben vergessen".
+    pub event_reason_name: Option<String>,
+    pub subject_name: Option<String>,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub text: String,
+    pub confirmed_by_user_name: Option<String>,
+}
+
+// ---------------------------------------------------------------------------
+// Klassendienste (`/api/classreg/classservices`)
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct ClassServiceData {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub class_roles: Vec<ClassRole>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ClassRole {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub id: i64,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub person_id: i64,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub fore_name: String,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub long_name: String,
+    pub duty: Option<Duty>,
+    #[serde(with = "de::untis_date")]
+    pub start_date: NaiveDate,
+    #[serde(with = "de::untis_date")]
+    pub end_date: NaiveDate,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub text: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Duty {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub id: i64,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub label: String,
+}
+
+// ---------------------------------------------------------------------------
+// Grades (`/api/classreg/grade/gradeList`)
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GradeEntry {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub subject: String,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub person_id: i64,
+    pub grade: Grade,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Grade {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub id: i64,
+    #[serde(with = "de::untis_date")]
+    pub date: NaiveDate,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub text: String,
+    pub mark: Option<Mark>,
+    pub exam: Option<GradeExam>,
+    pub exam_type: Option<ExamType>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Mark {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub id: i64,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub name: String,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub mark_value: f64,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub mark_display_value: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GradeExam {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub id: i64,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub name: String,
+    #[serde(default, with = "de::opt_untis_date")]
+    pub date: Option<NaiveDate>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ExamType {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub id: i64,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub name: String,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub longname: String,
+}
+
+// ---------------------------------------------------------------------------
+// News / messages of the day (`/api/public/news/newsWidgetData`)
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct NewsData {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub messages_of_day: Vec<NewsMessage>,
+    pub system_message: Option<serde_json::Value>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct NewsMessage {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub id: i64,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub subject: String,
+    /// HTML.
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub text: String,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub attachments: Vec<Attachment>,
+}
+
+// ---------------------------------------------------------------------------
+// Time grid (JSON-RPC `getTimegridUnits`)
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TimegridDay {
+    /// 1 = Sunday … 7 = Saturday.
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub day: i64,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub time_units: Vec<TimeUnit>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TimeUnit {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub name: String,
+    #[serde(with = "de::untis_time")]
+    pub start_time: NaiveTime,
+    #[serde(with = "de::untis_time")]
+    pub end_time: NaiveTime,
+}
+
+// ---------------------------------------------------------------------------
+// Inbox (`/api/rest/view/v1/messages`). Not available to every role.
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Inbox {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub incoming_messages: Vec<InboxMessage>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct InboxMessage {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub id: i64,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub subject: String,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub content_preview: String,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub has_attachments: bool,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub is_message_read: bool,
+    pub sender: Option<MessageSender>,
+    #[serde(with = "de::opt_flex_datetime", default)]
+    pub sent_date_time: Option<NaiveDateTime>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct MessageSender {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub user_id: i64,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub display_name: String,
+    pub class_name: Option<String>,
 }

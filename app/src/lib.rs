@@ -49,7 +49,10 @@ pub fn run() {
             }
             .await;
             let status = match result {
-                Ok(s) => format!("Logged in. person {} (type {}), class {}", s.person_id, s.person_type, s.klasse_id),
+                Ok(s) => format!(
+                    "Logged in. person {} (type {}), class {}",
+                    s.person_id, s.person_type, s.klasse_id
+                ),
                 Err(e) => format!("Login failed: {e}"),
             };
             let _ = weak.upgrade_in_event_loop(move |ui| {

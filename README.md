@@ -1,4 +1,4 @@
-# untisX
+# UntisX
 
 An unofficial, alternative client for [WebUntis](https://www.untis.com/), written in Rust with a
 [Slint](https://slint.dev) UI for Android and iOS.

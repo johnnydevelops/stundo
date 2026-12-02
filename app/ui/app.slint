@@ -1,7 +1,7 @@
 import { Button, LineEdit, VerticalBox } from "std-widgets.slint";
 
 export component AppWindow inherits Window {
-    title: "untisX";
+    title: "UntisX";
     preferred-width: 400px;
     preferred-height: 800px;
     background: #101418;
@@ -20,7 +20,7 @@ export component AppWindow inherits Window {
         padding: 24px;
         spacing: 12px;
 
-        Text { text: "untisX"; font-size: 32px; font-weight: 700; color: white; horizontal-alignment: center; }
+        Text { text: "UntisX"; font-size: 32px; font-weight: 700; color: white; horizontal-alignment: center; }
         LineEdit { placeholder-text: "Server (xyz.webuntis.com)"; text <=> root.server; }
         LineEdit { placeholder-text: "School"; text <=> root.school; }
         LineEdit { placeholder-text: "Username"; text <=> root.username; }

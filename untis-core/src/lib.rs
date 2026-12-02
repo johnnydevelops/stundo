@@ -6,18 +6,29 @@
 //! * bearer-token REST endpoints (`/WebUntis/api/rest/view/...`), authorized by a
 //!   JWT obtained from `/WebUntis/api/token/new`.
 
+mod api;
+mod backend;
+pub mod de;
+pub mod demo;
 pub mod models;
+pub mod qr;
 
 use std::sync::Arc;
 
 use base64::Engine;
-use reqwest::{Client, StatusCode, Url, cookie::Jar};
+use reqwest::{
+    Client as HttpClient, StatusCode, Url,
+    cookie::{CookieStore, Jar},
+};
 use serde::{Serialize, de::DeserializeOwned};
 use serde_json::{Value, json};
 
+pub use backend::{Backend, Client};
+pub use demo::Demo;
 pub use models::*;
+pub use qr::QrLogin;
 
-const USER_AGENT: &str = "untisX/0.1 (unofficial WebUntis client)";
+const USER_AGENT: &str = "UntisX/0.1 (unofficial WebUntis client)";
 const SCHOOL_SEARCH_URL: &str = "https://mobile.webuntis.com/ms/schoolquery2";
 
 #[derive(Debug, thiserror::Error)]
@@ -31,7 +42,11 @@ pub enum Error {
     #[error("WebUntis error {code}: {message}")]
     Rpc { code: i64, message: String },
     #[error("HTTP {status} from {path}: {body}")]
-    Status { status: StatusCode, path: String, body: String },
+    Status {
+        status: StatusCode,
+        path: String,
+        body: String,
+    },
     #[error("not logged in")]
     NotLoggedIn,
     #[error("unexpected response: {0}")]
@@ -42,7 +57,7 @@ pub type Result<T> = std::result::Result<T, Error>;
 
 /// Builds a reqwest client with rustls + ring and the bundled Mozilla root store, so it
 /// behaves identically on Linux, Android and iOS without platform TLS glue.
-pub fn http_client(jar: Arc<Jar>) -> Result<Client> {
+pub fn http_client(jar: Arc<Jar>) -> Result<HttpClient> {
     let roots = rustls::RootCertStore {
         roots: webpki_roots::TLS_SERVER_ROOTS.to_vec(),
     };
@@ -53,7 +68,7 @@ pub fn http_client(jar: Arc<Jar>) -> Result<Client> {
     .expect("ring supports default TLS versions")
     .with_root_certificates(roots)
     .with_no_client_auth();
-    Ok(Client::builder()
+    Ok(HttpClient::builder()
         .tls_backend_preconfigured(tls)
         .cookie_provider(jar)
         .user_agent(USER_AGENT)
@@ -67,7 +82,7 @@ pub async fn search_schools(query: &str) -> Result<Vec<SchoolInfo>> {
     let res: Value = client
         .post(SCHOOL_SEARCH_URL)
         .json(&json!({
-            "id": "untisX",
+            "id": "UntisX",
             "jsonrpc": "2.0",
             "method": "searchSchool",
             "params": [{ "search": query }],
@@ -86,7 +101,7 @@ pub async fn search_schools(query: &str) -> Result<Vec<SchoolInfo>> {
     Ok(serde_json::from_value(schools)?)
 }
 
-fn rpc_error(err: &Value) -> Error {
+pub(crate) fn rpc_error(err: &Value) -> Error {
     Error::Rpc {
         code: err.get("code").and_then(Value::as_i64).unwrap_or(0),
         message: err
@@ -99,7 +114,7 @@ fn rpc_error(err: &Value) -> Error {
 
 /// A logged-in WebUntis session.
 pub struct Untis {
-    http: Client,
+    http: HttpClient,
     jar: Arc<Jar>,
     base: Url,
     school: String,
@@ -152,7 +167,7 @@ impl Untis {
         let result: Value = self
             .rpc(
                 "authenticate",
-                json!({ "user": user, "password": password, "client": "untisX" }),
+                json!({ "user": user, "password": password, "client": "UntisX" }),
             )
             .await?;
         let session: Session = serde_json::from_value(result)?;
@@ -180,7 +195,7 @@ impl Untis {
             .http
             .post(url)
             .query(&[("school", &self.school)])
-            .json(&json!({ "id": "untisX", "jsonrpc": "2.0", "method": method, "params": params }))
+            .json(&json!({ "id": "UntisX", "jsonrpc": "2.0", "method": method, "params": params }))
             .send()
             .await?
             .json()
@@ -233,11 +248,19 @@ impl Untis {
 
     async fn token(&mut self, refresh: bool) -> Result<String> {
         if refresh || self.jwt.is_none() {
-            let res = self.http.get(self.url("/WebUntis/api/token/new")?).send().await?;
+            let res = self
+                .http
+                .get(self.url("/WebUntis/api/token/new")?)
+                .send()
+                .await?;
             let status = res.status();
             let body = res.text().await?;
             if !status.is_success() {
-                return Err(Error::Status { status, path: "/WebUntis/api/token/new".into(), body });
+                return Err(Error::Status {
+                    status,
+                    path: "/WebUntis/api/token/new".into(),
+                    body,
+                });
             }
             self.jwt = Some(body.trim().to_string());
         }
@@ -248,11 +271,51 @@ impl Untis {
         let status = res.status();
         let body = res.text().await?;
         if !status.is_success() {
-            return Err(Error::Status { status, path: path.into(), body: truncate(body) });
+            return Err(Error::Status {
+                status,
+                path: path.into(),
+                body: truncate(body),
+            });
         }
         serde_json::from_str(&body).map_err(|e| {
-            log::warn!("decode {path} failed: {e}; body: {}", truncate(body.clone()));
+            log::warn!(
+                "decode {path} failed: {e}; body: {}",
+                truncate(body.clone())
+            );
             Error::Json(e)
+        })
+    }
+
+    /// GET without requiring a session (used during login).
+    pub(crate) async fn get_unchecked<T: DeserializeOwned, Q: Serialize + ?Sized>(
+        &self,
+        path: &str,
+        query: &Q,
+    ) -> Result<T> {
+        let res = self.http.get(self.url(path)?).query(query).send().await?;
+        Self::decode(path, res).await
+    }
+
+    pub(crate) fn http(&self) -> &HttpClient {
+        &self.http
+    }
+
+    pub(crate) fn url_for(&self, path: &str) -> Result<Url> {
+        self.url(path)
+    }
+
+    pub(crate) fn set_session(&mut self, session: Session) {
+        self.jwt = None;
+        self.session = Some(session);
+    }
+
+    /// Value of a cookie the server set for `/WebUntis`.
+    pub(crate) fn cookie(&self, name: &str) -> Option<String> {
+        let url = self.url("/WebUntis/").ok()?;
+        let header = self.jar.cookies(&url)?;
+        header.to_str().ok()?.split(';').find_map(|kv| {
+            let (k, v) = kv.trim().split_once('=')?;
+            (k == name).then(|| v.to_string())
         })
     }
 

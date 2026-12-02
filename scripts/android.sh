@@ -13,7 +13,7 @@ fi
 export CARGO_APK_RELEASE_KEYSTORE="${CARGO_APK_RELEASE_KEYSTORE:-$HOME/.android/debug.keystore}"
 export CARGO_APK_RELEASE_KEYSTORE_PASSWORD="${CARGO_APK_RELEASE_KEYSTORE_PASSWORD:-android}"
 
-APK=target/release/apk/untisX.apk
+APK=target/release/apk/UntisX.apk
 PKG=dev.johnnydevelops.untisx
 
 cargo apk build -p untisx --release --lib

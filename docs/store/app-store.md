@@ -124,3 +124,17 @@ The demo shows every feature with made-up data and needs no network connection. 
 ```
 
 Contact: your name, email and phone number (only Apple sees them).
+
+## TestFlight
+
+**Beta App Description** (external testing):
+```
+Stundo is a fast app for your school's WebUntis timetable: week and day views, substitutions, homework with reminders, exams, class register, grades and more. Sign in with your school account, or search for the school "Stundo Demo" to try it with made-up data.
+```
+
+**What to Test** (per build):
+```
+Everything is new: sign in with your school, check that your timetable, homework, exams, grades and class register match WebUntis, and try reminders and the calendar export. Please report anything that looks wrong via "Send Beta Feedback" (take a screenshot in TestFlight) or at https://github.com/johnnydevelops/stundo/issues.
+```
+
+**Feedback email:** your email. **Review notes:** same as App Review above ("Stundo Demo").

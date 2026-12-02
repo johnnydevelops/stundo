@@ -113,6 +113,8 @@ desktop `Platform` from `app/src/desktop/`:
   while the app runs. Background sync checks for changes every N minutes while it runs.
 - Files and links open with the system handler (`xdg-open`, `open`, `explorer.exe`); exports
   go to the Downloads folder.
+- Rendering: OpenGL (femtovg); Slint falls back to its software renderer when OpenGL fails
+  to initialize, and `STUNDO_RENDERER=software` forces it (VMs, remote desktops, Wine).
 - Data folder: `~/.local/share/stundo` (Linux), `~/Library/Application Support/dev.johnnydevelops.Stundo`
   (macOS), `%APPDATA%\johnnydevelops\Stundo\data` (Windows); `UNTISX_DATA_DIR` overrides it.
 

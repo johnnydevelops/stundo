@@ -49,8 +49,16 @@ pub fn install(data_dir: &Path) {
 
 fn select_backend() {
     let icon = window_icon();
-    let selected = slint::BackendSelector::new()
-        .backend_name("winit".into())
+    let mut selector = slint::BackendSelector::new().backend_name("winit".into());
+    // OpenGL (femtovg) by default; Slint falls back to the software renderer when OpenGL
+    // fails to initialize. `STUNDO_RENDERER=software` forces it (VMs, remote desktops,
+    // broken GL drivers, Wine).
+    if let Ok(renderer) = std::env::var("STUNDO_RENDERER")
+        && !renderer.is_empty()
+    {
+        selector = selector.renderer_name(renderer);
+    }
+    let selected = selector
         // macOS ignores window icons (the Dock shows the bundle's icon).
         .with_winit_window_attributes_hook(move |attrs| attrs.with_window_icon(icon.clone()))
         .select();

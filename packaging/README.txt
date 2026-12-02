@@ -22,3 +22,6 @@ KWallet). Without a credential store it is kept unencrypted in your private data
   macOS:    ~/Library/Application Support/dev.johnnydevelops.Stundo
 
 Reminders and change notifications are shown while Stundo is running.
+
+If the window stays empty or Stundo closes right away (old graphics drivers, virtual
+machines, remote desktop), start it with the environment variable STUNDO_RENDERER=software.

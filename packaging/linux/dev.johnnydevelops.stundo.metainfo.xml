@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>dev.johnnydevelops.stundo</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Stundo</name>
+  <summary>Fast, native client for your WebUntis timetable</summary>
+  <description>
+    <p>
+      Stundo shows everything your school puts into WebUntis: timetable, substitutions,
+      homework, exams, class register, grades and absences, in one quick native app built
+      in Rust. It notifies you when lessons change and reminds you before exams.
+    </p>
+    <p>Stundo is an unofficial client and not affiliated with Untis GmbH.</p>
+  </description>
+  <launchable type="desktop-id">dev.johnnydevelops.stundo.desktop</launchable>
+  <developer id="dev.johnnydevelops">
+    <name>Johnny Develops</name>
+  </developer>
+  <content_rating type="oars-1.1"/>
+  <categories>
+    <category>Education</category>
+  </categories>
+  <provides>
+    <binary>stundo</binary>
+  </provides>
+</component>

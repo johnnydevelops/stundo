@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Version=1.5
+Name=Stundo
+GenericName=School Timetable
+GenericName[de]=Stundenplan
+Comment=Unofficial WebUntis client: timetable, homework, exams and messages
+Comment[de]=Inoffizieller WebUntis-Client: Stundenplan, Hausaufgaben, Prüfungen und Nachrichten
+Exec=stundo
+Icon=dev.johnnydevelops.stundo
+Terminal=false
+Categories=Education;
+Keywords=WebUntis;Untis;timetable;school;homework;Stundenplan;Schule;Hausaufgaben;
+StartupNotify=true
+StartupWMClass=dev.johnnydevelops.stundo
+SingleMainWindow=true

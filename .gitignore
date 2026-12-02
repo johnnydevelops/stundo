@@ -22,3 +22,6 @@ android/keystore.properties
 keystore.properties
 ios/Stundo.xcodeproj/
 ios/build/
+
+# Build outputs of scripts/desktop.sh
+dist/

@@ -1,0 +1,34 @@
+// Windows resources for stundo.exe: app icon and version info. scripts/desktop.sh fills
+// in @VERSION@ / @VERSION_COMMAS@, compiles it with llvm-rc and links the .res file.
+// No #include: plain numbers instead of the winver.h constants, so llvm-rc needs no SDK.
+
+1 ICON "stundo.ico"
+
+1 VERSIONINFO
+FILEVERSION @VERSION_COMMAS@
+PRODUCTVERSION @VERSION_COMMAS@
+FILEFLAGSMASK 0x3F
+FILEFLAGS 0x0
+FILEOS 0x40004
+FILETYPE 0x1
+FILESUBTYPE 0x0
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName", "johnnydevelops"
+            VALUE "FileDescription", "Stundo"
+            VALUE "FileVersion", "@VERSION@"
+            VALUE "InternalName", "stundo"
+            VALUE "LegalCopyright", "GPL-3.0-or-later"
+            VALUE "OriginalFilename", "stundo.exe"
+            VALUE "ProductName", "Stundo"
+            VALUE "ProductVersion", "@VERSION@"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

@@ -36,6 +36,20 @@ slint = { version = "1.19.1", default-features = false, features = ["backend-win
 env_logger = "0.11"
 sys-locale = "0.3.2"
 
+# Desktop (Windows, Linux, macOS): OS credential store for the account key, native
+# notifications, per-OS data folders, the window icon (winit attributes hook).
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+slint = { version = "1.19.1", default-features = false, features = ["unstable-winit-030"] }
+keyring = "4.2.0"
+notify-rust = "4.19.0"
+directories = "6.0.0"
+png = "0.18.1"
+ring = "0.17.14"
+
+[target.'cfg(windows)'.dependencies]
+# Registers the AppUserModelID so toasts show "Stundo" and its icon.
+winreg = "0.56.0"
+
 [target.'cfg(target_os = "android")'.dependencies]
 android_logger = "0.15.1"
 jni = "0.21.1"
@@ -46,3 +60,32 @@ slint = { version = "1.19.1", default-features = false, features = ["backend-and
 
 [build-dependencies]
 slint-build = "1.19.1"
+
+# Debian package: `scripts/desktop.sh linux` (or `cargo deb -p stundo`).
+[package.metadata.deb]
+name = "stundo"
+maintainer = "johnnydevelops <83919475+johnnydevelops@users.noreply.github.com>"
+copyright = "2026 johnnydevelops"
+license-file = ["../LICENSE", "0"]
+extended-description = """\
+Stundo shows everything your school puts into WebUntis: timetable, substitutions, \
+homework, exams, class register, grades and absences, in one fast native app built \
+in Rust. Unofficial client, not affiliated with Untis GmbH."""
+section = "education"
+priority = "optional"
+depends = "$auto"
+# Loaded at runtime (dlopen): windowing, GPU, fonts, opening files and links, and a
+# Secret Service for the account key.
+recommends = "libxkbcommon0, libwayland-client0, libegl1, libfontconfig1, xdg-utils, gnome-keyring | kwalletmanager | keepassxc"
+assets = [
+    ["target/release/stundo", "usr/bin/", "755"],
+    ["../packaging/linux/dev.johnnydevelops.stundo.desktop", "usr/share/applications/", "644"],
+    ["../packaging/linux/dev.johnnydevelops.stundo.metainfo.xml", "usr/share/metainfo/", "644"],
+    ["../packaging/linux/icons/hicolor/32x32/apps/dev.johnnydevelops.stundo.png", "usr/share/icons/hicolor/32x32/apps/", "644"],
+    ["../packaging/linux/icons/hicolor/48x48/apps/dev.johnnydevelops.stundo.png", "usr/share/icons/hicolor/48x48/apps/", "644"],
+    ["../packaging/linux/icons/hicolor/64x64/apps/dev.johnnydevelops.stundo.png", "usr/share/icons/hicolor/64x64/apps/", "644"],
+    ["../packaging/linux/icons/hicolor/128x128/apps/dev.johnnydevelops.stundo.png", "usr/share/icons/hicolor/128x128/apps/", "644"],
+    ["../packaging/linux/icons/hicolor/256x256/apps/dev.johnnydevelops.stundo.png", "usr/share/icons/hicolor/256x256/apps/", "644"],
+    ["../packaging/linux/icons/hicolor/512x512/apps/dev.johnnydevelops.stundo.png", "usr/share/icons/hicolor/512x512/apps/", "644"],
+    ["../packaging/linux/icons/hicolor/scalable/apps/dev.johnnydevelops.stundo.svg", "usr/share/icons/hicolor/scalable/apps/", "644"],
+]

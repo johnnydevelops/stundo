@@ -23,8 +23,11 @@ use objc2_web_kit::{
     WKUserContentController, WKWebViewConfiguration, WKWebsiteDataStore,
 };
 
-// objc2-web-kit 0.3 only declares WKWebView for AppKit; this is the UIKit one. The
-// crate still links WebKit.
+// objc2-web-kit does not link WebKit on iOS by itself.
+#[link(name = "WebKit", kind = "framework")]
+unsafe extern "C" {}
+
+// objc2-web-kit 0.3 only declares WKWebView for AppKit; this is the UIKit one.
 extern_class!(
     #[unsafe(super(UIView, UIResponder, NSObject))]
     #[thread_kind = MainThreadOnly]

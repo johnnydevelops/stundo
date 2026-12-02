@@ -84,6 +84,12 @@ where
     Ok(Option::<T>::deserialize(d)?.unwrap_or_default())
 }
 
+/// An id that may arrive as a number, a numeric string or `null`; anything else
+/// (e.g. a UUID string) becomes 0.
+pub fn flex_i64<'de, D: Deserializer<'de>>(d: D) -> Result<i64, D::Error> {
+    Ok(as_digits(&Value::deserialize(d)?).unwrap_or_default())
+}
+
 /// `20261130` as an integer, serialized back the same way.
 pub mod untis_date {
     use super::*;
@@ -193,5 +199,14 @@ mod tests {
             value_to_date(&Value::from("20261130")),
             parse_untis_date(20261130)
         );
+    }
+
+    #[test]
+    fn flex_ids() {
+        let id = |v: Value| flex_i64(v).unwrap();
+        assert_eq!(id(Value::from(42)), 42);
+        assert_eq!(id(Value::from("42")), 42);
+        assert_eq!(id(Value::Null), 0);
+        assert_eq!(id(Value::from("3f2c-uuid")), 0);
     }
 }

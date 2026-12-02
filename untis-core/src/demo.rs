@@ -11,22 +11,147 @@
 //!
 //! All names, schools and texts are invented.
 
+use std::collections::HashMap;
+
 use chrono::{Datelike, Days, NaiveDate, NaiveDateTime, NaiveTime, Weekday};
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 
 use crate::{
-    AbsenceData, AppData, Backend, CalendarDetail, ClassRegEvent, ClassRegEventData, ClassRole,
-    ClassServiceData, ElementType, Exam, GradeEntry, HomeworkData, Inbox, NewsData, Result,
-    Session, TimegridDay, Timetable,
+    AbsenceData, AppData, Attachment, AttachmentSource, Backend, CalendarDetail, ClassRegEvent,
+    ClassRegEventData, ClassRole, ClassServiceData, ElementType, Error, Exam, GradeEntry,
+    HomeworkData, Inbox, LessonTopic, MessageDetail, NewsData, OfficeHour, Result, Session,
+    StudentRef, TimegridDay, Timetable, TimetableElement,
+    api::PARENT,
     de::{to_untis_date, to_untis_time},
+    wire::{
+        self, AvailableRoom, MessageWire, OfficeHourSettings, OfficeHourWire, PeriodTopics,
+        TimetableFilter,
+    },
 };
 
 pub const DEMO_SCHOOL: &str = "Demo-Gymnasium Musterstadt";
+
+/// A demo student: the student account itself, or a child of the parent account.
+/// `seed` varies the random events, `plan_shift` rotates the weekly plan.
+struct Kid {
+    id: i64,
+    first: &'static str,
+    name: &'static str,
+    class_id: i64,
+    class_name: &'static str,
+    /// Keeps period ids of different classes apart.
+    slot: i64,
+    seed: u64,
+    plan_shift: usize,
+}
+
+/// Kid 0 is the student account; the parent account has both.
+static KIDS: [Kid; 2] = [
+    Kid {
+        id: 1001,
+        first: "Alex",
+        name: "Beispiel Alex",
+        class_id: 501,
+        class_name: "10b",
+        slot: 0,
+        seed: 0,
+        plan_shift: 0,
+    },
+    Kid {
+        id: 1002,
+        first: "Sam",
+        name: "Beispiel Sam",
+        class_id: 504,
+        class_name: "7a",
+        slot: 1,
+        seed: 0x5a5a_0000,
+        plan_shift: 2,
+    },
+];
+
+/// Stand-ins for the other classes, so their timetables differ from the own one.
+static OTHER_CLASSES: [Kid; 3] = [
+    Kid {
+        id: 0,
+        first: "",
+        name: "",
+        class_id: 500,
+        class_name: "10a",
+        slot: 2,
+        seed: 0x1111_0000,
+        plan_shift: 1,
+    },
+    Kid {
+        id: 0,
+        first: "",
+        name: "",
+        class_id: 502,
+        class_name: "10c",
+        slot: 3,
+        seed: 0x2222_0000,
+        plan_shift: 3,
+    },
+    Kid {
+        id: 0,
+        first: "",
+        name: "",
+        class_id: 503,
+        class_name: "9a",
+        slot: 4,
+        seed: 0x3333_0000,
+        plan_shift: 4,
+    },
+];
+
+fn class_kid(class_id: i64) -> Option<&'static Kid> {
+    KIDS.iter()
+        .chain(OTHER_CLASSES.iter())
+        .find(|k| k.class_id == class_id)
+}
 const STUDENT_ID: i64 = 1001;
 const CLASS_ID: i64 = 501;
-const CLASS_NAME: &str = "10b";
+
 const STUDENT_NAME: &str = "Beispiel Alex";
+const PARENT_ID: i64 = 3001;
+const PARENT_NAME: &str = "Beispiel Kim";
+
+/// Other classes in the picker: (id, name, class teacher index into `SUBJECTS`).
+const CLASSES: [(i64, &str, usize); 5] = [
+    (501, "10b", 1),
+    (500, "10a", 0),
+    (502, "10c", 6),
+    (503, "9a", 3),
+    (504, "7a", 2),
+];
+
+/// Rooms: (short, long). The first ones are those of `SUBJECTS`.
+const ROOMS: [(&str, &str); 13] = [
+    ("204", "Klassenraum 10b"),
+    ("BIO1", "Biologie-Fachraum"),
+    ("CH1", "Chemie-Fachraum"),
+    ("PH1", "Physik-Fachraum"),
+    ("KU", "Kunstraum"),
+    ("MU", "Musikraum"),
+    ("TH", "Turnhalle"),
+    ("PC1", "Computerraum 1"),
+    ("A12", "Ausweichraum"),
+    ("101", "Klassenraum"),
+    ("102", "Klassenraum"),
+    ("205", "Klassenraum"),
+    ("Aula", "Aula"),
+];
+
+fn room_id(short: &str) -> i64 {
+    300 + ROOMS.iter().position(|r| r.0 == short).unwrap_or(0) as i64
+}
+
+fn teacher_id(short: &str) -> i64 {
+    match SUBJECTS.iter().position(|s| s.teacher.0 == short) {
+        Some(i) => 100 + i as i64,
+        None => 200 + SUBSTITUTES.iter().position(|s| s.0 == short).unwrap_or(0) as i64,
+    }
+}
 
 /// Period grid: (name, start HHMM, end HHMM). Period 7 follows a lunch break.
 const GRID: [(&str, u32, u32); 8] = [
@@ -380,11 +505,17 @@ struct Lesson {
     subject: usize,
     first_period: usize,
     last_period: usize,
+    kid: &'static Kid,
 }
 
 impl Lesson {
+    /// Period id: unique per class, date and period.
     fn id(&self, period: usize) -> i64 {
-        to_untis_date(self.date) * 100 + period as i64
+        to_untis_date(self.date) * 1000 + self.kid.slot * 100 + period as i64
+    }
+    /// The lesson (Unterricht) id: one per class and subject.
+    fn lesson_id(&self) -> i64 {
+        self.kid.slot * 100 + self.subject as i64 + 1
     }
     fn start(&self) -> u32 {
         GRID[self.first_period].1
@@ -393,7 +524,7 @@ impl Lesson {
         GRID[self.last_period].2
     }
     fn salt(&self) -> u64 {
-        self.first_period as u64 * 7919
+        self.first_period as u64 * 7919 + self.kid.seed
     }
     fn subj(&self) -> &'static Subject {
         &SUBJECTS[self.subject]
@@ -450,13 +581,14 @@ enum Change {
     Exam,
 }
 
-fn lessons_on(date: NaiveDate) -> Vec<Lesson> {
+fn lessons_on(date: NaiveDate, kid: &'static Kid) -> Vec<Lesson> {
     let wd = date.weekday().num_days_from_monday() as usize;
-    if wd >= 5 || holiday_on(date).is_some() {
+    // No lessons on weekends, in holidays, or in the summer break between school years.
+    if wd >= 5 || holiday_on(date).is_some() || date < school_year(date).0 {
         return vec![];
     }
     let mut out: Vec<Lesson> = Vec::new();
-    for (p, subj) in PLAN[wd].iter().enumerate() {
+    for (p, subj) in PLAN[(wd + kid.plan_shift) % 5].iter().enumerate() {
         let Some(s) = *subj else { continue };
         match out.last_mut() {
             Some(l) if l.subject == s && l.last_period + 1 == p => l.last_period = p,
@@ -465,6 +597,7 @@ fn lessons_on(date: NaiveDate) -> Vec<Lesson> {
                 subject: s,
                 first_period: p,
                 last_period: p,
+                kid,
             }),
         }
     }
@@ -535,12 +668,19 @@ fn grid_entry(l: &Lesson) -> Value {
         "position1": teacher,
         "position2": [{ "current": element("SUBJECT", s.short, s.long, "REGULAR"), "removed": null }],
         "position3": room,
-        "position4": [{ "current": element("CLASS", CLASS_NAME, CLASS_NAME, "REGULAR"), "removed": null }],
+        "position4": [{ "current": element("CLASS", l.kid.class_name, l.kid.class_name, "REGULAR"), "removed": null }],
         "position5": null, "position6": null, "position7": null,
     })
 }
 
-fn timetable_json(start: NaiveDate, end: NaiveDate) -> Value {
+/// `keep` selects lessons for teacher/room timetables; `None` is the whole class
+/// (including all-day events).
+fn timetable_json(
+    start: NaiveDate,
+    end: NaiveDate,
+    kid: &'static Kid,
+    keep: Option<&dyn Fn(&Lesson) -> bool>,
+) -> Value {
     let days: Vec<Value> = days(start, end)
         .map(|d| {
             let back = match holiday_on(d) {
@@ -552,7 +692,7 @@ fn timetable_json(start: NaiveDate, end: NaiveDate) -> Value {
                 None => json!([]),
             };
             // A class trip once in a while as an all-day entry.
-            let day_entries = if d.weekday() == Weekday::Fri && roll(d, 99) < 0.15 && holiday_on(d).is_none() {
+            let day_entries = if keep.is_none() && d.weekday() == Weekday::Fri && roll(d, 99 + kid.seed) < 0.15 && holiday_on(d).is_none() {
                 json!([{
                     "ids": [to_untis_date(d) * 100 + 99], "type": "EVENT", "status": "REGULAR",
                     "color": "ffc078", "name": "Exkursion Naturkundemuseum", "lessonText": "",
@@ -561,7 +701,10 @@ fn timetable_json(start: NaiveDate, end: NaiveDate) -> Value {
             } else {
                 json!([])
             };
-            let lessons = lessons_on(d);
+            let mut lessons = lessons_on(d, kid);
+            if let Some(keep) = keep {
+                lessons.retain(|l| keep(l));
+            }
             json!({
                 "date": d.format("%Y-%m-%d").to_string(),
                 "status": if lessons.is_empty() && holiday_on(d).is_none() { "NO_DATA" } else { "REGULAR" },
@@ -574,18 +717,165 @@ fn timetable_json(start: NaiveDate, end: NaiveDate) -> Value {
     json!({ "format": 1, "days": days, "errors": [] })
 }
 
-fn all_lessons(start: NaiveDate, end: NaiveDate) -> impl Iterator<Item = Lesson> {
-    days(start, end).flat_map(lessons_on)
+fn all_lessons(
+    start: NaiveDate,
+    end: NaiveDate,
+    kid: &'static Kid,
+) -> impl Iterator<Item = Lesson> {
+    days(start, end).flat_map(move |d| lessons_on(d, kid))
+}
+
+/// Teacher actually giving the lesson (after a substitution).
+fn actual_teacher(l: &Lesson) -> &'static str {
+    match l.change() {
+        Change::Substitution((short, _)) => short,
+        _ => l.subj().teacher.0,
+    }
+}
+
+/// Room actually used (after a room change).
+fn actual_room(l: &Lesson) -> &'static str {
+    match l.change() {
+        Change::RoomChange(room) => room,
+        _ => l.subj().room,
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Messages (the inbox list and the detail view share these)
+// ---------------------------------------------------------------------------
+
+struct DemoMessage {
+    id: i64,
+    subject: &'static str,
+    sender: (i64, &'static str),
+    /// Days before today, and time of day.
+    sent: (u64, u32),
+    read: bool,
+    reply: bool,
+    preview: &'static str,
+    body: &'static str,
+    /// Name of the inline (blob) attachment.
+    attachment: Option<&'static str>,
+}
+
+const MESSAGES: [DemoMessage; 3] = [
+    DemoMessage {
+        id: 3,
+        subject: "Exkursion Naturkundemuseum",
+        sender: (11, "Fischer"),
+        sent: (1, 1612),
+        read: false,
+        reply: false,
+        preview: "Liebe Klasse 10b, für die Exkursion am Freitag treffen wir uns um 7:45 Uhr am Haupteingang …",
+        body: "<p>Liebe Klasse 10b,</p>\
+               <p>für die Exkursion am Freitag treffen wir uns um 7:45 Uhr am Haupteingang. \
+               Wir fahren gemeinsam mit dem Bus und sind gegen 13:30 Uhr zurück.</p>\
+               <p>Bitte denkt an festes Schuhwerk, etwas zu trinken und euer Biologieheft. \
+               Der Elternbrief mit allen Details hängt an; bitte bis Mittwoch unterschrieben abgeben.</p>\
+               <p>Viele Grüße<br>F. Fischer</p>",
+        attachment: Some("Elternbrief_Exkursion.pdf"),
+    },
+    DemoMessage {
+        id: 2,
+        subject: "Nachschreibtermin Mathematik",
+        sender: (12, "Schneider"),
+        sent: (4, 945),
+        read: true,
+        reply: false,
+        preview: "Der Nachschreibtermin für die Klassenarbeit findet am Dienstag in der 7. Stunde statt.",
+        body: "<p>Hallo zusammen,</p>\
+               <p>der Nachschreibtermin für die Klassenarbeit findet am Dienstag in der 7. Stunde statt, \
+               Raum 204. Bitte bringt Taschenrechner und Geodreieck mit.</p>\
+               <p>Wer fehlt, braucht ein ärztliches Attest.</p>\
+               <p>Viele Grüße<br>S. Schneider</p>",
+        attachment: None,
+    },
+    DemoMessage {
+        id: 1,
+        subject: "Re: Referat Thema",
+        sender: (13, "Hoffmann"),
+        sent: (9, 1830),
+        read: true,
+        reply: true,
+        preview: "Das Thema passt gut. Bitte denk an die Quellenangaben.",
+        body: "<p>Das Thema passt gut. Bitte denk an die Quellenangaben.</p>\
+               <p>Für das Referat hast du 10 Minuten, danach gibt es Zeit für Fragen. \
+               Schick mir die Folien bitte bis zum Vortag.</p>\
+               <p>Viele Grüße<br>H. Hoffmann</p>",
+        attachment: None,
+    },
+];
+
+/// A minimal one-page PDF (Helvetica, WinAnsi) with a title and a few lines.
+fn demo_pdf(title: &str, lines: &[&str]) -> Vec<u8> {
+    fn esc(s: &str) -> String {
+        s.chars()
+            .map(|c| match c {
+                '(' | ')' | '\\' => format!("\\{c}"),
+                'ä' => "\\344".into(),
+                'ö' => "\\366".into(),
+                'ü' => "\\374".into(),
+                'Ä' => "\\304".into(),
+                'Ö' => "\\326".into(),
+                'Ü' => "\\334".into(),
+                'ß' => "\\337".into(),
+                c if c.is_ascii() && !c.is_ascii_control() => c.to_string(),
+                _ => "?".into(),
+            })
+            .collect()
+    }
+    let mut content = format!(
+        "BT /F1 18 Tf 72 770 Td ({}) Tj /F1 11 Tf 16 TL 0 -12 Td",
+        esc(title)
+    );
+    for l in lines {
+        content += &format!(" ({}) '", esc(l));
+    }
+    content += " ET";
+    let objects = [
+        "<< /Type /Catalog /Pages 2 0 R >>".to_string(),
+        "<< /Type /Pages /Kids [3 0 R] /Count 1 >>".to_string(),
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] \
+         /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>"
+            .to_string(),
+        "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"
+            .to_string(),
+        format!(
+            "<< /Length {} >>\nstream\n{content}\nendstream",
+            content.len()
+        ),
+    ];
+    let mut pdf = String::from("%PDF-1.4\n");
+    let mut offsets = vec![];
+    for (i, o) in objects.iter().enumerate() {
+        offsets.push(pdf.len());
+        pdf += &format!("{} 0 obj\n{o}\nendobj\n", i + 1);
+    }
+    let xref = pdf.len();
+    pdf += &format!("xref\n0 {}\n0000000000 65535 f \n", objects.len() + 1);
+    for o in offsets {
+        pdf += &format!("{o:010} 00000 n \n");
+    }
+    pdf += &format!(
+        "trailer\n<< /Size {} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n",
+        objects.len() + 1
+    );
+    pdf.into_bytes()
 }
 
 // ---------------------------------------------------------------------------
 // Backend
 // ---------------------------------------------------------------------------
 
-/// The demo account. Pretends to be a student.
+/// The demo account: a student ([`Demo::new`]) or a parent with two children
+/// ([`Demo::parent`]).
 pub struct Demo {
     session: Session,
     today: NaiveDate,
+    parent: bool,
+    /// Index into `KIDS` of the student whose data is shown.
+    kid: usize,
 }
 
 impl Default for Demo {
@@ -595,7 +885,7 @@ impl Default for Demo {
 }
 
 impl Demo {
-    /// `today` anchors relative data (news, inbox dates).
+    /// A student account. `today` anchors relative data (news, inbox dates).
     pub fn new(today: NaiveDate) -> Self {
         Self {
             session: Session {
@@ -605,6 +895,37 @@ impl Demo {
                 klasse_id: CLASS_ID,
             },
             today,
+            parent: false,
+            kid: 0,
+        }
+    }
+
+    /// A parent account (person type 12) with two children in different classes, to
+    /// exercise [`Backend::students`] / [`Backend::set_active_student`]. The first child
+    /// is active.
+    pub fn parent(today: NaiveDate) -> Self {
+        Self {
+            session: Session {
+                session_id: "demo".into(),
+                person_type: PARENT,
+                person_id: PARENT_ID,
+                klasse_id: 0,
+            },
+            today,
+            parent: true,
+            kid: 0,
+        }
+    }
+
+    fn kid(&self) -> &'static Kid {
+        &KIDS[self.kid]
+    }
+
+    fn attachment_for(hw_id: i64, subject: usize) -> Value {
+        if subject == 3 {
+            json!([{ "id": hw_id, "name": "Arbeitsblatt_Biologie.pdf", "downloadUrl": format!("demo://homework/{hw_id}") }])
+        } else {
+            json!([])
         }
     }
 }
@@ -627,6 +948,23 @@ impl Backend for Demo {
                 })
             })
             .collect();
+        let (role, person, students) = if self.parent {
+            let kids: Vec<Value> = KIDS
+                .iter()
+                .map(|k| json!({ "id": k.id, "displayName": k.name, "imageUrl": null }))
+                .collect();
+            (
+                "LEGAL_GUARDIAN",
+                json!({ "id": PARENT_ID, "displayName": PARENT_NAME, "imageUrl": null }),
+                kids,
+            )
+        } else {
+            (
+                "STUDENT",
+                json!({ "id": STUDENT_ID, "displayName": STUDENT_NAME, "imageUrl": null }),
+                vec![],
+            )
+        };
         decode(json!({
             "currentSchoolYear": {
                 "id": sy_start.year(),
@@ -636,20 +974,22 @@ impl Backend for Demo {
             "departments": [{ "id": 1, "displayName": "Gymnasium" }],
             "holidays": holidays,
             "permissions": [
-                "TT_VIEW:R:1:ASSIGNED", "TT_VIEW:R:5:ASSIGNED", "TT_VIEW:R:2:ALL", "LESSONTOPIC:R:0:ALL",
-                "CLASSSERVICE:R:0:ASSIGNED", "EXAMINATION:R:0:ASSIGNED", "HOMEWORK:R:0:ALL",
-                "PERFORMANCEASSESSMENT:R:0:ASSIGNED", "STUDABS:R:0:ALL", "CLASSEVENT:R:0:ASSIGNED",
+                "TT_VIEW:R:1:ASSIGNED", "TT_VIEW:R:5:ASSIGNED", "TT_VIEW:R:2:ALL", "TT_VIEW:R:4:ALL",
+                "LESSONTOPIC:R:0:ALL", "CLASSSERVICE:R:0:ASSIGNED", "EXAMINATION:R:0:ASSIGNED",
+                "HOMEWORK:R:0:ALL", "PERFORMANCEASSESSMENT:R:0:ASSIGNED", "STUDABS:R:0:ALL",
+                "CLASSEVENT:R:0:ASSIGNED", "OFFICEHOURS:R:0:ALL",
             ],
             "tenant": { "id": "0", "name": "demo", "displayName": DEMO_SCHOOL },
             "user": {
                 "id": 1, "name": "demo", "email": "", "locale": "de",
-                "roles": ["STUDENT"],
-                "person": { "id": STUDENT_ID, "displayName": STUDENT_NAME, "imageUrl": null },
-                "students": [],
+                "roles": [role],
+                "person": person,
+                "students": students,
                 "permissions": { "views": [
                     "TODAY", "TIMETABLE_NEW_STUDENTS_MY", "TIMETABLE_NEW_CLASSES", "TIMETABLE_TEACHERS",
-                    "STUDENT_EXAMS", "STUDENT_GRADES", "STUDENTABSENCES", "STUDENT_CLASS_SERVICES",
-                    "STUDENT_HOMEWORK", "STUDENT_CLASSREG_ENTRIES", "MESSAGES", "PROFILE",
+                    "TIMETABLE_NEW_ROOMS", "STUDENT_EXAMS", "STUDENT_GRADES", "STUDENTABSENCES",
+                    "STUDENT_CLASS_SERVICES", "STUDENT_HOMEWORK", "STUDENT_CLASSREG_ENTRIES",
+                    "STUDENT_CONTACT_HOURS", "MESSAGES", "PROFILE",
                 ]},
             },
         }))
@@ -668,18 +1008,45 @@ impl Backend for Demo {
         ))
     }
 
-    /// `api/rest/view/v1/timetable/entries`
+    /// `api/rest/view/v1/timetable/entries`. Own/child and class timetables are whole
+    /// classes; teacher, room and subject timetables show the own class's lessons with
+    /// that teacher/room/subject.
     async fn timetable(
         &mut self,
-        _kind: ElementType,
-        _id: i64,
+        kind: ElementType,
+        id: i64,
         start: NaiveDate,
         end: NaiveDate,
     ) -> Result<Timetable> {
-        decode(timetable_json(start, end))
+        let kid = self.kid();
+        let json = match kind {
+            _ if id == self.session.person_id => timetable_json(start, end, kid, None),
+            ElementType::Student => {
+                let k = KIDS.iter().find(|k| k.id == id).unwrap_or(kid);
+                timetable_json(start, end, k, None)
+            }
+            ElementType::Class => match class_kid(id) {
+                Some(k) => timetable_json(start, end, k, None),
+                None => timetable_json(start, end, kid, Some(&|_| false)),
+            },
+            ElementType::Teacher => timetable_json(
+                start,
+                end,
+                kid,
+                Some(&|l| teacher_id(actual_teacher(l)) == id),
+            ),
+            ElementType::Room => {
+                timetable_json(start, end, kid, Some(&|l| room_id(actual_room(l)) == id))
+            }
+            ElementType::Subject => {
+                timetable_json(start, end, kid, Some(&|l| l.subject as i64 == id))
+            }
+        };
+        decode(json)
     }
 
-    /// `api/rest/view/v2/calendar-entry/detail`
+    /// `api/rest/view/v2/calendar-entry/detail` with `homeworkOption=DUE`: like the
+    /// server, homework due and homework given that day both arrive in `homeworks`.
     async fn lesson_detail(
         &mut self,
         _kind: ElementType,
@@ -687,34 +1054,42 @@ impl Backend for Demo {
         start: NaiveDateTime,
         _end: NaiveDateTime,
     ) -> Result<CalendarDetail> {
+        let kid = self.kid();
         let date = start.date();
         let hhmm = to_untis_time(start.time()) as u32;
-        let Some(l) = lessons_on(date).into_iter().find(|l| l.start() == hhmm) else {
+        let Some(l) = lessons_on(date, kid)
+            .into_iter()
+            .find(|l| l.start() == hhmm)
+        else {
             return decode(json!({ "calendarEntries": [] }));
         };
         let s = l.subj();
         let change = l.change();
-        let due: Vec<Value> = all_lessons(date - Days::new(7), date - Days::new(1))
+        let homework = |subject: usize, (id, text, due): (i64, String, NaiveDate)| {
+            json!({
+                "id": id, "text": text, "remark": null, "completed": due < self.today,
+                "dateTime": format!("{}T00:00:00", due - Days::new(7)),
+                "dueDateTime": format!("{due}T23:59:00"),
+                "attachments": Demo::attachment_for(id, subject),
+            })
+        };
+        let mut homeworks: Vec<Value> = all_lessons(date - Days::new(7), date - Days::new(1), kid)
             .filter(|p| p.subject == l.subject)
             .filter_map(|p| p.homework())
             .filter(|(_, _, due)| *due == date)
-            .map(|(id, text, due)| {
-                json!({
-                    "id": id, "text": text, "remark": null, "completed": false,
-                    "dateTime": format!("{}T00:00:00", due - Days::new(7)),
-                    "dueDateTime": format!("{due}T00:00:00"),
-                })
-            })
+            .map(|h| homework(l.subject, h))
             .collect();
+        homeworks.extend(l.homework().map(|h| homework(l.subject, h)));
         let teacher = match change {
             Change::Substitution((short, long)) => json!({
-                "id": 2, "displayName": short, "shortName": short, "longName": long, "status": "SUBSTITUTED",
+                "id": teacher_id(short), "displayName": short, "shortName": short, "longName": long, "status": "SUBSTITUTED",
             }),
             _ => json!({
-                "id": 1, "displayName": s.teacher.0, "shortName": s.teacher.0,
+                "id": teacher_id(s.teacher.0), "displayName": s.teacher.0, "shortName": s.teacher.0,
                 "longName": s.teacher.1, "status": "REGULAR",
             }),
         };
+        let room = actual_room(&l);
         let singles: Vec<Value> = (l.first_period..=l.last_period)
             .map(|p| json!({
                 "id": l.id(p),
@@ -723,7 +1098,7 @@ impl Backend for Demo {
                 "teachingContent": if matches!(change, Change::Cancelled) { Value::Null } else { l.topic().into() },
             }))
             .collect();
-        decode(json!({ "calendarEntries": [{
+        let mut detail: CalendarDetail = decode(json!({ "calendarEntries": [{
             "id": l.id(l.first_period),
             "startDateTime": dt(date, l.start()),
             "endDateTime": dt(date, l.end()),
@@ -732,8 +1107,8 @@ impl Backend for Demo {
             "color": s.color,
             "subject": { "id": l.subject, "displayName": s.short, "shortName": s.short, "longName": s.long },
             "teachers": [teacher],
-            "rooms": [{ "id": 1, "displayName": s.room, "shortName": s.room, "longName": s.room, "status": "REGULAR" }],
-            "klasses": [{ "id": CLASS_ID, "displayName": CLASS_NAME, "shortName": CLASS_NAME, "longName": CLASS_NAME }],
+            "rooms": [{ "id": room_id(room), "displayName": room, "shortName": room, "longName": room, "status": "REGULAR" }],
+            "klasses": [{ "id": kid.class_id, "displayName": kid.class_name, "shortName": kid.class_name, "longName": kid.class_name }],
             "subType": { "id": 1, "displayName": "Unterricht" },
             "teachingContent": if matches!(change, Change::Cancelled) { Value::Null } else { l.topic().into() },
             "lessonInfo": if matches!(change, Change::Exam) { Value::from(format!("Klassenarbeit {}", s.long)) } else { Value::Null },
@@ -743,44 +1118,46 @@ impl Backend for Demo {
                 Change::Cancelled => Value::from("Entfall"),
                 _ => Value::Null,
             },
-            "homeworks": due,
+            "homeworks": homeworks,
             "exam": if matches!(change, Change::Exam) { json!({ "name": format!("Klassenarbeit {}", s.long) }) } else { Value::Null },
             "singleEntries": singles,
             "previousId": null,
             "nextId": null,
-        }]}))
+        }]}))?;
+        detail.split_given_homework();
+        Ok(detail)
     }
 
     /// `api/homeworks/lessons`
     async fn homework(&mut self, start: NaiveDate, end: NaiveDate) -> Result<HomeworkData> {
+        let kid = self.kid();
         let mut homeworks = vec![];
         let mut lessons = vec![];
         let mut records = vec![];
         // Homework is listed if its due date falls within the range.
-        for l in all_lessons(start - Days::new(7), end) {
+        for l in all_lessons(start - Days::new(7), end, kid) {
             let Some((id, text, due)) = l.homework() else {
                 continue;
             };
             if due < start || due > end {
                 continue;
             }
-            let lesson_id = l.subject as i64 + 1;
+            let lesson_id = l.lesson_id();
             homeworks.push(json!({
                 "id": id, "lessonId": lesson_id, "date": to_untis_date(l.date),
                 "dueDate": to_untis_date(due), "text": text, "remark": "",
-                "completed": due < self.today, "attachments": [],
+                "completed": due < self.today, "attachments": Demo::attachment_for(id, l.subject),
             }));
-            records.push(
-                json!({ "homeworkId": id, "teacherId": lesson_id, "elementIds": [STUDENT_ID] }),
-            );
+            records
+                .push(json!({ "homeworkId": id, "teacherId": lesson_id, "elementIds": [kid.id] }));
         }
         for (i, s) in SUBJECTS.iter().enumerate() {
-            lessons.push(json!({ "id": i + 1, "subject": s.short, "lessonType": "Unterricht" }));
+            lessons.push(json!({ "id": kid.slot * 100 + i as i64 + 1, "subject": s.short, "lessonType": "Unterricht" }));
         }
         let teachers: Vec<Value> = SUBJECTS
             .iter()
             .enumerate()
-            .map(|(i, s)| json!({ "id": i + 1, "name": s.teacher.0 }))
+            .map(|(i, s)| json!({ "id": kid.slot * 100 + i as i64 + 1, "name": s.teacher.0 }))
             .collect();
         decode_data(json!({ "data": {
             "homeworks": homeworks, "lessons": lessons, "records": records, "teachers": teachers,
@@ -789,7 +1166,8 @@ impl Backend for Demo {
 
     /// `api/exams`
     async fn exams(&mut self, start: NaiveDate, end: NaiveDate) -> Result<Vec<Exam>> {
-        let exams: Vec<Value> = all_lessons(start, end)
+        let kid = self.kid();
+        let exams: Vec<Value> = all_lessons(start, end, kid)
             .filter(|l| l.is_exam())
             .map(|l| {
                 let s = l.subj();
@@ -797,8 +1175,8 @@ impl Backend for Demo {
                     "id": l.id(l.first_period),
                     "examType": "KA",
                     "name": format!("{} Klassenarbeit", s.short),
-                    "studentClass": [CLASS_NAME],
-                    "assignedStudents": [{ "klasse": { "id": CLASS_ID, "name": CLASS_NAME }, "displayName": STUDENT_NAME, "id": STUDENT_ID }],
+                    "studentClass": [kid.class_name],
+                    "assignedStudents": [{ "klasse": { "id": kid.class_id, "name": kid.class_name }, "displayName": kid.name, "id": kid.id }],
                     "examDate": to_untis_date(l.date),
                     "startTime": l.start(),
                     "endTime": l.end(),
@@ -816,11 +1194,12 @@ impl Backend for Demo {
 
     /// `api/classreg/absences/students`
     async fn absences(&mut self, start: NaiveDate, end: NaiveDate) -> Result<AbsenceData> {
+        let kid = self.kid();
         let absences: Vec<Value> = days(start, end.min(self.today))
-            .filter(|d| !lessons_on(*d).is_empty() && roll(*d, 501) < 0.04)
+            .filter(|d| !lessons_on(*d, kid).is_empty() && roll(*d, 501 + kid.seed) < 0.04)
             .enumerate()
             .map(|(i, d)| {
-                let ls = lessons_on(d);
+                let ls = lessons_on(d, kid);
                 let whole_day = roll(d, 502) < 0.6;
                 let (from, to) = if whole_day {
                     (ls[0].start(), ls.last().unwrap().end())
@@ -841,7 +1220,7 @@ impl Backend for Demo {
                     "lastUpdate": d.and_time(t(800)).and_utc().timestamp_millis(),
                     "createdUser": SUBJECTS[ls[0].subject].teacher.0, "updatedUser": "",
                     "reasonId": 0, "reason": if whole_day { "Krankheit" } else { "Arzttermin" },
-                    "text": "", "interruptions": [], "canEdit": false, "studentName": STUDENT_NAME,
+                    "text": "", "interruptions": [], "canEdit": false, "studentName": kid.name,
                     "excuseStatus": status, "isExcused": excused,
                     "excuse": null,
                 })
@@ -859,28 +1238,29 @@ impl Backend for Demo {
         start: NaiveDate,
         end: NaiveDate,
     ) -> Result<Vec<ClassRegEvent>> {
+        let kid = self.kid();
         let mut rows = vec![];
         for d in days(start, end.min(self.today)) {
-            let ls = lessons_on(d);
+            let ls = lessons_on(d, kid);
             if ls.is_empty() {
                 continue;
             }
             let l = &ls[(roll(d, 601) * ls.len() as f64) as usize % ls.len()];
             let s = l.subj();
-            if roll(d, 602) < 0.07 {
+            if roll(d, 602 + kid.seed) < 0.07 {
                 let (reason, text) = pick(CLASSREG_REASONS, d, 603);
                 rows.push(json!({
                     "id": rows.len() + 1, "createDate": to_untis_date(d), "createTime": l.end(),
-                    "creatorName": s.teacher.0, "elemType": "STUDENT", "elementName": "Alex",
+                    "creatorName": s.teacher.0, "elemType": "STUDENT", "elementName": kid.first,
                     "categoryName": null, "eventReasonName": reason, "subjectName": s.short,
                     "text": text, "canConfirm": false, "confirmedByUserName": null, "confirmedByDateTime": null,
                 }));
             }
-            if roll(d, 604) < 0.04 {
+            if roll(d, 604 + kid.seed) < 0.04 {
                 let (cat, text) = pick(CLASS_EVENTS, d, 605);
                 rows.push(json!({
                     "id": rows.len() + 1, "createDate": to_untis_date(d), "createTime": l.start(),
-                    "creatorName": s.teacher.0, "elemType": "CLASS", "elementName": CLASS_NAME,
+                    "creatorName": s.teacher.0, "elemType": "CLASS", "elementName": kid.class_name,
                     "categoryName": cat, "eventReasonName": null, "subjectName": s.short,
                     "text": text, "canConfirm": false, "confirmedByUserName": null, "confirmedByDateTime": null,
                 }));
@@ -892,36 +1272,42 @@ impl Backend for Demo {
 
     /// `api/classreg/classservices`
     async fn class_services(&mut self, start: NaiveDate, end: NaiveDate) -> Result<Vec<ClassRole>> {
+        let kid = self.kid();
         let (sy_start, sy_end) = school_year(start);
         let mut roles = vec![];
-        let person = |i: usize| CLASSMATES[i % CLASSMATES.len()];
+        // The last classmate is the student themself.
+        let person = |i: usize| match CLASSMATES[i % CLASSMATES.len()] {
+            (_, long) if i % CLASSMATES.len() == 5 => (kid.first, long),
+            p => p,
+        };
+        let klasse = json!({ "id": kid.class_id, "name": kid.class_name });
         for (i, label) in [(0, "Klassensprecher"), (1, "Stellv. Klassensprecher")] {
-            let (fore, long) = person(i);
+            let (fore, long) = person(i + kid.slot as usize);
             roles.push(json!({
                 "id": roles.len() + 1, "personId": 2000 + i, "foreName": fore, "longName": long,
-                "duty": { "id": i + 1, "label": label }, "klasse": { "id": CLASS_ID, "name": CLASS_NAME },
+                "duty": { "id": i + 1, "label": label }, "klasse": klasse,
                 "startDate": to_untis_date(sy_start), "endDate": to_untis_date(sy_end), "text": "",
             }));
         }
         // Weekly rotating duties.
         let mut week = start - Days::new(start.weekday().num_days_from_monday() as u64);
         while week <= end {
-            let n = week.iso_week().week() as usize;
+            let n = week.iso_week().week() as usize + kid.slot as usize;
             for (k, label) in [(0, "Tafeldienst"), (1, "Ordnungsdienst")] {
                 let idx = (n * 2 + k) % CLASSMATES.len();
                 let (fore, long) = person(idx);
                 roles.push(json!({
                     "id": roles.len() + 1,
-                    "personId": if idx == 5 { STUDENT_ID } else { 2000 + idx as i64 },
+                    "personId": if idx == 5 { kid.id } else { 2000 + idx as i64 },
                     "foreName": fore, "longName": long,
-                    "duty": { "id": 3 + k, "label": label }, "klasse": { "id": CLASS_ID, "name": CLASS_NAME },
+                    "duty": { "id": 3 + k, "label": label }, "klasse": klasse,
                     "startDate": to_untis_date(week), "endDate": to_untis_date(week + Days::new(4)), "text": "",
                 }));
             }
             week = week + Days::new(7);
         }
         let data: ClassServiceData = decode_data(json!({ "data": {
-            "classRoles": roles, "personKlasseMap": { STUDENT_ID.to_string(): CLASS_ID },
+            "classRoles": roles, "personKlasseMap": { kid.id.to_string(): kid.class_id },
         }}))?;
         Ok(data.class_roles)
     }
@@ -939,7 +1325,8 @@ impl Backend for Demo {
             ("3-", 3.3),
             ("4", 4.0),
         ];
-        let rows: Vec<Value> = all_lessons(start, end.min(self.today))
+        let kid = self.kid();
+        let rows: Vec<Value> = all_lessons(start, end.min(self.today), kid)
             .filter(|l| l.is_exam() || (l.subject != 10 && roll(l.date, l.salt() + 700) < 0.03))
             .enumerate()
             .map(|(i, l)| {
@@ -947,7 +1334,7 @@ impl Backend for Demo {
                 let (name, value) = *pick(&MARKS, l.date, l.salt() + 701);
                 let (ty, long) = if l.is_exam() { ("KA", "Klassenarbeit") } else { ("SM", "Sonstige Mitarbeit") };
                 json!({
-                    "subject": s.short, "personId": STUDENT_ID,
+                    "subject": s.short, "personId": kid.id,
                     "grade": {
                         "id": i + 1, "date": to_untis_date(l.date + Days::new(10)), "text": "",
                         "mark": { "id": i + 1, "name": name, "markValue": (value * 100.0) as i64, "markDisplayValue": value },
@@ -978,35 +1365,279 @@ impl Backend for Demo {
 
     /// `api/rest/view/v1/messages`
     async fn inbox(&mut self) -> Result<Inbox> {
-        let at = |days_ago: u64, hhmm: u32| {
-            (self.today - Days::new(days_ago))
-                .and_time(t(hhmm))
-                .format("%Y-%m-%dT%H:%M:%SZ")
-                .to_string()
+        let msgs: Vec<Value> = MESSAGES
+            .iter()
+            .map(|m| {
+                json!({
+                    "id": m.id, "subject": m.subject, "isMessageRead": m.read,
+                    "contentPreview": m.preview, "hasAttachments": m.attachment.is_some(),
+                    "isReply": m.reply, "isReplyAllowed": true, "allowMessageDeletion": true,
+                    "sender": { "userId": m.sender.0, "displayName": m.sender.1, "imageUrl": "", "className": "" },
+                    "sentDateTime": self.sent_at(m),
+                })
+            })
+            .collect();
+        decode(json!({ "incomingMessages": msgs }))
+    }
+
+    /// `api/rest/view/v1/timetable/{menu,filter}`: four other classes, the subject and
+    /// substitute teachers, and rooms (the demo allows rooms). Parents also get the children.
+    async fn timetable_elements(&mut self) -> Result<Vec<TimetableElement>> {
+        let kid = self.kid();
+        let r = |id: i64, short: &str, long: &str| json!({ "id": id, "displayName": short, "shortName": short, "longName": long });
+        let mut out = vec![];
+        if self.parent {
+            let students: TimetableFilter = decode(json!({
+                "resourceType": "STUDENT", "preSelected": r(kid.id, kid.name, kid.name),
+                "students": KIDS.iter().map(|k| json!({
+                    "student": r(k.id, k.name, k.name), "imageUrl": null, "assignmentGroups": [],
+                    "classes": [{ "class": r(k.class_id, k.class_name, k.class_name),
+                                  "dateRange": { "start": school_year(self.today).0.to_string(),
+                                                 "end": school_year(self.today).1.to_string() },
+                                  "department": null }],
+                })).collect::<Vec<_>>(),
+            }))?;
+            out.extend(students.students.iter().map(|s| {
+                TimetableElement {
+                    kind: ElementType::Student,
+                    id: s.student.id,
+                    short_name: s.student.display_name.clone(),
+                    long_name: s.student.long_name.clone(),
+                    extra: s
+                        .class_on(self.today)
+                        .map(|c| c.display_name.clone())
+                        .unwrap_or_default(),
+                }
+            }));
+        }
+        let classes: TimetableFilter = decode(json!({
+            "resourceType": "CLASS", "preSelected": r(kid.class_id, kid.class_name, kid.class_name),
+            "classes": CLASSES.iter().map(|(id, name, teacher)| {
+                let t = &SUBJECTS[*teacher].teacher;
+                json!({ "class": r(*id, name, name), "classTeacher1": r(teacher_id(t.0), t.0, t.1),
+                        "classTeacher2": null, "department": null })
+            }).chain([json!({ "class": r(599, "---", "---") })]).collect::<Vec<_>>(),
+        }))?;
+        let mut teachers: Vec<(&str, &str)> = SUBJECTS.iter().map(|s| s.teacher).collect();
+        teachers.extend(SUBSTITUTES);
+        teachers.sort();
+        teachers.dedup();
+        let teachers: TimetableFilter = decode(json!({
+            "resourceType": "TEACHER",
+            "teachers": teachers.iter().map(|(short, long)| json!({
+                "teacher": r(teacher_id(short), short, long), "departments": [], "imageUrl": null,
+            })).collect::<Vec<_>>(),
+        }))?;
+        let rooms: TimetableFilter = decode(json!({
+            "resourceType": "ROOM",
+            "rooms": ROOMS.iter().map(|(short, long)| json!({
+                "room": r(room_id(short), short, long),
+                "capacity": if *short == "TH" || *short == "Aula" { 120 } else { 30 },
+                "building": if *short == "TH" { r(2, "Sporthalle", "Sporthalle") } else { r(1, "Hauptgebäude", "Hauptgebäude") },
+            })).collect::<Vec<_>>(),
+        }))?;
+        for f in [classes, teachers, rooms] {
+            out.extend(f.elements(kid.class_id));
+        }
+        Ok(out)
+    }
+
+    /// `api/public/officehours/hours`: weekly office hours of six teachers in the week
+    /// of `date` (none in holidays), plus one "by appointment".
+    async fn office_hours(&mut self, date: NaiveDate) -> Result<Vec<OfficeHour>> {
+        const HOURS: [(usize, u64, u32, u32, &str); 6] = [
+            (0, 0, 1140, 1225, "Sprechzimmer 1"),
+            (1, 1, 1330, 1415, "Sprechzimmer 1"),
+            (2, 2, 940, 1025, "Sprechzimmer 2"),
+            (3, 3, 1240, 1325, "BIO1"),
+            (6, 1, 1500, 1545, "Sprechzimmer 2"),
+            (11, 4, 1045, 1130, "PC1"),
+        ];
+        let settings: OfficeHourSettings = decode_data(json!({ "data": {
+            "allowRegistration": true, "anonymous": false, "customText": "",
+            "noAppointmentMsg": "Nach Vereinbarung!", "schoolPhone": "0123 456789",
+            "showEmail": true, "showPhone": false, "showRoom": true, "showRegistrationStatus": true,
+        }}))?;
+        let monday = date - Days::new(date.weekday().num_days_from_monday() as u64);
+        let mail = |long: &str| {
+            let l = long
+                .to_lowercase()
+                .replace('ü', "ue")
+                .replace('ö', "oe")
+                .replace('ä', "ae");
+            format!("{l}@demo-gymnasium.example")
         };
-        decode(json!({ "incomingMessages": [
-            {
-                "id": 3, "subject": "Exkursion Naturkundemuseum", "isMessageRead": false,
-                "contentPreview": "Liebe Klasse 10b, für die Exkursion am Freitag treffen wir uns um 7:45 Uhr am Haupteingang …",
-                "hasAttachments": true, "isReply": false, "isReplyAllowed": true, "allowMessageDeletion": true,
-                "sender": { "userId": 11, "displayName": "Fischer", "imageUrl": "", "className": "" },
-                "sentDateTime": at(1, 1612),
-            },
-            {
-                "id": 2, "subject": "Nachschreibtermin Mathematik", "isMessageRead": true,
-                "contentPreview": "Der Nachschreibtermin für die Klassenarbeit findet am Dienstag in der 7. Stunde statt.",
-                "hasAttachments": false, "isReply": false, "isReplyAllowed": true, "allowMessageDeletion": true,
-                "sender": { "userId": 12, "displayName": "Schneider", "imageUrl": "", "className": "" },
-                "sentDateTime": at(4, 945),
-            },
-            {
-                "id": 1, "subject": "Re: Referat Thema", "isMessageRead": true,
-                "contentPreview": "Das Thema passt gut. Bitte denk an die Quellenangaben.",
-                "hasAttachments": false, "isReply": true, "isReplyAllowed": true, "allowMessageDeletion": true,
-                "sender": { "userId": 13, "displayName": "Hoffmann", "imageUrl": "", "className": "" },
-                "sentDateTime": at(9, 1830),
-            },
-        ]}))
+        let mut rows: Vec<Value> =
+            HOURS
+                .iter()
+                .filter_map(|(subj, wd, from, to, room)| {
+                    let d = monday + Days::new(*wd);
+                    let (short, long) = SUBJECTS[*subj].teacher;
+                    holiday_on(d).is_none().then(|| json!({
+                    "teacher": short, "teacherFullName": long, "teacherId": teacher_id(short),
+                    "date": to_untis_date(d), "startTime": from, "endTime": to, "hour": null,
+                    "rooms": [room], "email": mail(long), "phone": "", "photoId": null,
+                    "available": roll(d, *subj as u64 + 900) > 0.3, "registered": false,
+                }))
+                })
+                .collect();
+        let (short, long) = SUBJECTS[10].teacher;
+        rows.push(json!({
+            "teacher": short, "teacherFullName": long, "teacherId": teacher_id(short),
+            "date": null, "startTime": null, "endTime": null, "rooms": null,
+            "email": mail(long), "phone": "", "textByNoAppointment": "Nach Vereinbarung per E-Mail",
+        }));
+        let rows: Vec<OfficeHourWire> = decode_data(json!({ "data": rows }))?;
+        Ok(rows.into_iter().map(|r| r.into_model(&settings)).collect())
+    }
+
+    /// `api/rest/view/v1/messages/{id}`; message 3 has an inline PDF.
+    async fn message(&mut self, id: i64) -> Result<MessageDetail> {
+        let Some(m) = MESSAGES.iter().find(|m| m.id == id) else {
+            return Err(Error::Status {
+                status: reqwest::StatusCode::NOT_FOUND,
+                path: format!("/WebUntis/api/rest/view/v1/messages/{id}"),
+                body: String::new(),
+            });
+        };
+        let wire: MessageWire = decode(json!({
+            "id": m.id, "subject": m.subject, "content": m.body,
+            "sender": { "userId": m.sender.0, "displayName": m.sender.1, "imageUrl": "", "className": "" },
+            "sentDateTime": self.sent_at(m),
+            "attachments": [], "storageAttachments": [],
+            "blobAttachment": m.attachment.map(|name| json!({ "name": name })),
+            "isReplyAllowed": true, "history": [],
+        }))?;
+        Ok(wire.into())
+    }
+
+    /// Topics of past lessons, assembled like the live client: period topics
+    /// (`classreg/lesson-topics/period/…` format) mapped onto the timetable.
+    async fn lesson_topics(
+        &mut self,
+        start: NaiveDate,
+        end: NaiveDate,
+    ) -> Result<Vec<LessonTopic>> {
+        let kid = self.kid();
+        let tt: Timetable = decode(timetable_json(start, end, kid, None))?;
+        let periods: Vec<Value> = all_lessons(start, end.min(self.today), kid)
+            .flat_map(|l| {
+                let topic = (!matches!(l.change(), Change::Cancelled))
+                    .then(|| json!({ "id": l.id(l.first_period), "text": l.topic(), "attachments": [] }));
+                (l.first_period..=l.last_period)
+                    .map(|p| json!({
+                        "period": { "id": l.id(p), "lsId": l.lesson_id(),
+                                    "dtRange": { "start": dt(l.date, GRID[p].1), "end": dt(l.date, GRID[p].2) } },
+                        "topic": topic,
+                    }))
+                    .collect::<Vec<_>>()
+            })
+            .collect();
+        let pt: PeriodTopics = decode(json!({ "periodTopics": periods }))?;
+        let topics: HashMap<i64, String> = pt
+            .period_topics
+            .into_iter()
+            .map(|p| (p.period.id, p.topic.map(|t| t.text).unwrap_or_default()))
+            .collect();
+        Ok(wire::topics_for_entries(&tt.days, &topics, start, end))
+    }
+
+    /// A generated PDF (or text file for non-PDF names).
+    async fn download(&mut self, attachment: &Attachment) -> Result<Vec<u8>> {
+        let name = attachment.name.as_str();
+        Ok(match &attachment.source {
+            AttachmentSource::MessageBlob { message_id } => {
+                let subject = MESSAGES
+                    .iter()
+                    .find(|m| m.id == *message_id)
+                    .map_or("Elternbrief", |m| m.subject);
+                demo_pdf(
+                    subject,
+                    &[
+                        "Liebe Eltern,",
+                        "",
+                        "am Freitag besucht die Klasse 10b das Naturkundemuseum.",
+                        "Treffpunkt: 7:45 Uhr am Haupteingang. Rückkehr gegen 13:30 Uhr.",
+                        "Kosten: 8 Euro (Eintritt und Bus).",
+                        "",
+                        "Bitte geben Sie den Abschnitt bis Mittwoch unterschrieben zurück.",
+                        "",
+                        "Mit freundlichen Grüßen, F. Fischer",
+                        "",
+                        "(Demo-Dokument, alle Angaben erfunden.)",
+                    ],
+                )
+            }
+            _ if name.to_lowercase().ends_with(".pdf") => demo_pdf(
+                name.trim_end_matches(".pdf"),
+                &[
+                    "1. Lies den Text im Buch auf S. 112.",
+                    "2. Beschrifte die Abbildung.",
+                    "3. Fasse die wichtigsten Punkte in fünf Sätzen zusammen.",
+                    "",
+                    "(Demo-Dokument, alle Angaben erfunden.)",
+                ],
+            ),
+            _ => format!("{name}\n\nDemo-Datei, alle Angaben erfunden.\n").into_bytes(),
+        })
+    }
+
+    /// `api/rest/view/v2/timetable/availableRooms`: rooms not used by the own class in
+    /// the interval and not (pseudo-randomly) taken by another class.
+    async fn free_rooms(
+        &mut self,
+        start: NaiveDateTime,
+        end: NaiveDateTime,
+    ) -> Result<Vec<TimetableElement>> {
+        let kid = self.kid();
+        let date = start.date();
+        let overlaps =
+            |from: u32, to: u32| date.and_time(t(from)) < end && start < date.and_time(t(to));
+        let lessons = lessons_on(date, kid);
+        let busy_own: Vec<&str> = lessons
+            .iter()
+            .filter(|l| !matches!(l.change(), Change::Cancelled) && overlaps(l.start(), l.end()))
+            .map(actual_room)
+            .collect();
+        let school_hours = !lessons.is_empty() && overlaps(GRID[0].1, GRID[7].2);
+        let rooms: Vec<Value> = ROOMS
+            .iter()
+            .enumerate()
+            .filter(|(i, (short, _))| {
+                !busy_own.contains(short)
+                    && !(school_hours && roll(date, 950 + *i as u64 + to_untis_time(start.time()) as u64) < 0.35)
+            })
+            .map(|(_, (short, long))| json!({ "id": room_id(short), "name": short, "displayName": short, "longName": long }))
+            .collect();
+        let rooms: Vec<AvailableRoom> = decode(Value::Array(rooms))?;
+        Ok(rooms.into_iter().map(Into::into).collect())
+    }
+
+    fn students(&self) -> Vec<StudentRef> {
+        if !self.parent {
+            return vec![];
+        }
+        KIDS.iter()
+            .map(|k| StudentRef {
+                id: k.id,
+                name: k.name.into(),
+            })
+            .collect()
+    }
+
+    fn set_active_student(&mut self, id: i64) {
+        if let (true, Some(i)) = (self.parent, KIDS.iter().position(|k| k.id == id)) {
+            self.kid = i;
+        }
+    }
+}
+
+impl Demo {
+    fn sent_at(&self, m: &DemoMessage) -> String {
+        (self.today - Days::new(m.sent.0))
+            .and_time(t(m.sent.1))
+            .format("%Y-%m-%dT%H:%M:%SZ")
+            .to_string()
     }
 }
 
@@ -1021,9 +1652,13 @@ mod tests {
             .block_on(f)
     }
 
+    fn today() -> NaiveDate {
+        NaiveDate::from_ymd_opt(2026, 12, 2).unwrap()
+    }
+
     #[test]
     fn every_view_decodes_and_has_data() {
-        let today = NaiveDate::from_ymd_opt(2026, 12, 2).unwrap();
+        let today = today();
         let mut demo = Demo::new(today);
         let (ys, _) = school_year(today);
         let week = today - Days::new(2);
@@ -1062,14 +1697,248 @@ mod tests {
             assert!(!demo.grades(ys, today).await.unwrap().is_empty());
             assert!(!demo.news(today).await.unwrap().messages_of_day.is_empty());
             assert_eq!(demo.inbox().await.unwrap().incoming_messages.len(), 3);
+            assert!(demo.students().is_empty());
         });
     }
 
     #[test]
     fn christmas_is_a_holiday() {
         let d = NaiveDate::from_ymd_opt(2026, 12, 28).unwrap();
-        assert!(lessons_on(d).is_empty());
-        let tt: Timetable = decode(timetable_json(d, d)).unwrap();
+        assert!(lessons_on(d, &KIDS[0]).is_empty());
+        let tt: Timetable = decode(timetable_json(d, d, &KIDS[0], None)).unwrap();
         assert_eq!(tt.days[0].back_entries[0].kind, "HOLIDAY");
+    }
+
+    #[test]
+    fn timetable_elements_and_their_timetables() {
+        let mut demo = Demo::new(today());
+        let week = today() - Days::new(2);
+        block(async {
+            let els = demo.timetable_elements().await.unwrap();
+            assert_eq!(
+                (els[0].kind, els[0].short_name.as_str()),
+                (ElementType::Class, "10b")
+            );
+            assert!(
+                !els.iter().any(|e| e.short_name == "---"),
+                "placeholder dropped"
+            );
+            let teacher = els
+                .iter()
+                .find(|e| e.kind == ElementType::Teacher && e.short_name == "Sch")
+                .unwrap();
+            assert_eq!(teacher.long_name, "Schneider");
+            let room = els.iter().find(|e| e.kind == ElementType::Room).unwrap();
+            assert!(!room.extra.is_empty());
+
+            let tt = demo
+                .timetable(ElementType::Teacher, teacher.id, week, week + Days::new(4))
+                .await
+                .unwrap();
+            let entries: Vec<_> = tt.days.iter().flat_map(|d| &d.grid_entries).collect();
+            assert!(!entries.is_empty());
+            assert!(
+                entries
+                    .iter()
+                    .all(|e| e.elements("SUBJECT")[0].short_name == "M"
+                        || e.elements("TEACHER")[0].short_name == "Sch")
+            );
+
+            let other = els.iter().find(|e| e.short_name == "10a").unwrap();
+            let tt = demo
+                .timetable(ElementType::Class, other.id, week, week + Days::new(4))
+                .await
+                .unwrap();
+            let e = &tt.days[0].grid_entries[0];
+            assert_eq!(e.elements("CLASS")[0].short_name, "10a");
+        });
+    }
+
+    #[test]
+    fn homework_given_is_split_from_due() {
+        let mut demo = Demo::new(today());
+        block(async {
+            let ys = today() - Days::new(60);
+            let mut given = 0;
+            for l in all_lessons(ys, today(), &KIDS[0]) {
+                let start = l.date.and_time(t(l.start()));
+                let end = l.date.and_time(t(l.end()));
+                let d = demo
+                    .lesson_detail(ElementType::Student, STUDENT_ID, start, end)
+                    .await
+                    .unwrap();
+                let e = &d.calendar_entries[0];
+                for h in &e.homeworks_given {
+                    assert_eq!(h.date_time.unwrap().date(), l.date);
+                    given += 1;
+                }
+                for h in &e.homeworks {
+                    assert_eq!(h.due_date_time.unwrap().date(), l.date);
+                }
+                assert_eq!(e.homeworks_given.len(), l.homework().is_some() as usize);
+            }
+            assert!(given > 0);
+        });
+    }
+
+    #[test]
+    fn messages_topics_rooms_office_hours_download() {
+        let mut demo = Demo::new(today());
+        block(async {
+            let inbox = demo.inbox().await.unwrap();
+            for m in &inbox.incoming_messages {
+                let d = demo.message(m.id).await.unwrap();
+                assert_eq!(d.subject, m.subject);
+                assert_eq!(d.sent, m.sent_date_time);
+                assert_eq!(!d.attachments.is_empty(), m.has_attachments);
+                assert!(d.body.len() > m.content_preview.len());
+            }
+            assert!(demo.message(99).await.is_err());
+
+            let msg = demo.message(3).await.unwrap();
+            let pdf = demo.download(&msg.attachments[0]).await.unwrap();
+            assert!(pdf.starts_with(b"%PDF-1.4") && pdf.ends_with(b"%%EOF\n"));
+            // The xref offset must point at the xref table.
+            let text = String::from_utf8_lossy(&pdf);
+            let at: usize = text
+                .rsplit("startxref\n")
+                .next()
+                .unwrap()
+                .lines()
+                .next()
+                .unwrap()
+                .parse()
+                .unwrap();
+            assert!(text[at..].starts_with("xref"));
+
+            let hw = demo
+                .homework(today() - Days::new(120), today())
+                .await
+                .unwrap();
+            let att = hw
+                .homeworks
+                .iter()
+                .flat_map(|h| &h.attachments)
+                .next()
+                .unwrap();
+            assert!(demo.download(att).await.unwrap().starts_with(b"%PDF"));
+
+            let from = today() - Days::new(120);
+            let topics = demo.lesson_topics(from, today()).await.unwrap();
+            assert!(topics.len() > 100);
+            assert!(topics.iter().all(|t| t.date >= from && t.date <= today()));
+            assert!(
+                topics
+                    .windows(2)
+                    .all(|w| (w[0].date, w[0].start) <= (w[1].date, w[1].start))
+            );
+            let d = topics
+                .iter()
+                .find(|t| t.subject == "D" && t.date.weekday() == Weekday::Mon)
+                .unwrap();
+            assert_eq!(
+                (d.start, d.end),
+                (t(800), t(935)),
+                "double period is one topic"
+            );
+
+            // Monday 2026-11-30, period 3 (M in 204): 204 is busy.
+            let mon = NaiveDate::from_ymd_opt(2026, 11, 30).unwrap();
+            let free = demo
+                .free_rooms(mon.and_time(t(955)), mon.and_time(t(1040)))
+                .await
+                .unwrap();
+            assert!(!free.is_empty());
+            assert!(!free.iter().any(|r| r.short_name == "204"));
+            let evening = demo
+                .free_rooms(mon.and_time(t(1800)), mon.and_time(t(1900)))
+                .await
+                .unwrap();
+            assert_eq!(evening.len(), ROOMS.len());
+
+            let hours = demo.office_hours(today()).await.unwrap();
+            assert_eq!(hours.len(), 7);
+            assert!(
+                hours
+                    .iter()
+                    .any(|h| h.date.is_none() && h.text.contains("Vereinbarung"))
+            );
+            assert!(
+                hours
+                    .iter()
+                    .filter(|h| h.date.is_some())
+                    .all(|h| h.weekday >= 1 && h.weekday <= 5)
+            );
+        });
+    }
+
+    #[test]
+    fn parent_mode_switches_children() {
+        let mut demo = Demo::parent(today());
+        let week = today() - Days::new(2);
+        block(async {
+            let app = demo.app_data().await.unwrap();
+            assert_eq!(app.user.as_ref().unwrap().students.len(), 2);
+            let kids = demo.students();
+            assert_eq!(kids.len(), 2);
+            let me = demo.session().unwrap().clone();
+            assert_eq!(me.person_type, PARENT);
+
+            let class_of = |tt: &Timetable| {
+                tt.days[0].grid_entries[0].elements("CLASS")[0]
+                    .short_name
+                    .clone()
+            };
+            let tt = demo
+                .timetable(ElementType::Student, me.person_id, week, week)
+                .await
+                .unwrap();
+            assert_eq!(class_of(&tt), "10b");
+            let grades_a = demo
+                .grades(today() - Days::new(120), today())
+                .await
+                .unwrap();
+            assert!(grades_a.iter().all(|g| g.person_id == kids[0].id));
+
+            demo.set_active_student(kids[1].id);
+            let tt = demo
+                .timetable(ElementType::Student, me.person_id, week, week)
+                .await
+                .unwrap();
+            assert_eq!(class_of(&tt), "7a");
+            let hw = demo
+                .homework(today() - Days::new(60), today())
+                .await
+                .unwrap();
+            assert!(hw.records.iter().all(|r| r.element_ids == [kids[1].id]));
+            let exams = demo.exams(today() - Days::new(120), today()).await.unwrap();
+            assert!(exams.iter().all(|e| e.student_class == ["7a"]));
+            assert!(
+                !demo
+                    .lesson_topics(today() - Days::new(30), today())
+                    .await
+                    .unwrap()
+                    .is_empty()
+            );
+
+            let els = demo.timetable_elements().await.unwrap();
+            assert_eq!(els[0].kind, ElementType::Student);
+            assert_eq!(els[1].extra, "7a");
+            assert_eq!(
+                els.iter()
+                    .find(|e| e.kind == ElementType::Class)
+                    .unwrap()
+                    .short_name,
+                "7a"
+            );
+
+            // Unknown ids are ignored.
+            demo.set_active_student(4242);
+            let tt = demo
+                .timetable(ElementType::Student, me.person_id, week, week)
+                .await
+                .unwrap();
+            assert_eq!(class_of(&tt), "7a");
+        });
     }
 }

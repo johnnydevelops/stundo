@@ -463,6 +463,30 @@ pub struct DetailHomework {
     pub date_time: Option<NaiveDateTime>,
     #[serde(with = "de::opt_flex_datetime")]
     pub due_date_time: Option<NaiveDateTime>,
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub attachments: Vec<Attachment>,
+}
+
+impl CalendarDetail {
+    /// With `homeworkOption=DUE` the server returns, in `homeworks`, both the homework
+    /// due on the lesson's day *and* the homework given that day. This sorts them:
+    /// given on the lesson's day → `homeworks_given`; due that day (or neither, to
+    /// lose nothing) → `homeworks`. Homework given and due the same day is in both.
+    pub fn split_given_homework(&mut self) {
+        for e in &mut self.calendar_entries {
+            let day = e.start_date_time.date();
+            for hw in std::mem::take(&mut e.homeworks) {
+                let given = hw.date_time.map(|d| d.date()) == Some(day);
+                let due = hw.due_date_time.map(|d| d.date()) == Some(day) || !given;
+                if given && !e.homeworks_given.iter().any(|h| h.id == hw.id) {
+                    e.homeworks_given.push(hw.clone());
+                }
+                if due {
+                    e.homeworks.push(hw);
+                }
+            }
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -535,14 +559,37 @@ pub struct HomeworkRecord {
     pub element_ids: Vec<i64>,
 }
 
+/// A file attached to homework, a lesson topic or a message. Pass it to
+/// [`Backend::download`](crate::Backend::download) to fetch the bytes.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Attachment {
-    #[serde(default, deserialize_with = "de::null_default")]
+    /// Numeric id; 0 if the server uses a non-numeric key (see `source`).
+    #[serde(default, deserialize_with = "de::flex_i64")]
     pub id: i64,
     #[serde(default, deserialize_with = "de::null_default")]
     pub name: String,
+    /// Download link. The web client calls it `downloadUrl`; it may be relative to the
+    /// server or point to external storage.
+    #[serde(alias = "downloadUrl")]
     pub url: Option<String>,
+    /// How [`Backend::download`](crate::Backend::download) fetches the file. Set by the
+    /// client; absent on the wire, where it defaults to [`AttachmentSource::Url`].
+    #[serde(default)]
+    pub source: AttachmentSource,
+}
+
+/// Where an [`Attachment`]'s bytes come from.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum AttachmentSource {
+    /// Plain GET of `url` (homework and lesson-topic attachments, OneDrive links).
+    #[default]
+    Url,
+    /// The single inline file of a message: `messages/{message_id}/attachment`.
+    MessageBlob { message_id: i64 },
+    /// A message file in cloud storage: `messages/{key}/attachmentstorageurl` hands out
+    /// a short-lived signed URL.
+    MessageStorage { key: String },
 }
 
 impl HomeworkData {

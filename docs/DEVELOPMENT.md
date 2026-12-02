@@ -122,6 +122,52 @@ account, so only use it in the Simulator), `STUNDO_TEST_NOTIFY=<seconds>` schedu
 notification, and `STUNDO_TEST_EXPORT=1` runs the calendar export (with
 `STUNDO_SCREEN=settings`).
 
+## Desktop
+
+The desktop app (Windows, Linux, macOS) is the binary in `app/src/main.rs`. It installs the
+desktop `Platform` from `app/src/desktop/`:
+
+- Login: sealed with AES-256-GCM; the 32-byte key is kept in the OS credential store
+  (Windows Credential Manager, macOS Keychain, Secret Service on Linux; service
+  `dev.johnnydevelops.stundo`, user `account-key`). Without a credential store (e.g. Linux
+  without GNOME Keyring/KWallet) the accounts file is kept unencrypted, with a warning in the
+  log. `STUNDO_NO_KEYRING=1` forces that fallback.
+- Reminders and change notifications: native notifications, scheduled in-process, so only
+  while the app runs. Background sync checks for changes every N minutes while it runs.
+- Files and links open with the system handler (`xdg-open`, `open`, `explorer.exe`); exports
+  go to the Downloads folder.
+- Rendering: OpenGL (femtovg); Slint falls back to its software renderer when OpenGL fails
+  to initialize, and `STUNDO_RENDERER=software` forces it (VMs, remote desktops, Wine).
+- Data folder: `~/.local/share/stundo` (Linux), `~/Library/Application Support/dev.johnnydevelops.Stundo`
+  (macOS), `%APPDATA%\johnnydevelops\Stundo\data` (Windows); `UNTISX_DATA_DIR` overrides it.
+
+```
+scripts/desktop.sh run          # cargo run --features demo
+scripts/desktop.sh linux        # dist/linux: .tar.gz, .deb (cargo-deb), .AppImage
+scripts/desktop.sh windows      # dist/windows: portable .zip, cross-built with cargo-xwin
+scripts/desktop.sh macos        # dist/macos: .dmg, built on the Mac over SSH
+```
+
+- Linux needs `cargo install cargo-deb`; appimagetool is downloaded to
+  `~/.cache/stundo-build-tools`. The binary links against the build machine's glibc, so build
+  release packages on the oldest distribution you want to support.
+- Windows needs `cargo install cargo-xwin`, `rustup target add x86_64-pc-windows-msvc` and
+  `llvm-rc` (package `llvm`). The icon and version info come from `packaging/windows/`
+  (compiled with llvm-rc and passed to the linker). Release builds have no console window;
+  debug builds keep it for logs. The exe is not code-signed, so SmartScreen warns on first
+  start.
+- macOS: `macos` rsyncs the tree to `MAC_HOST:MAC_DIR` (default `johnny@johnnys-mpb14:dev/stundo-mac`)
+  and runs `scripts/desktop.sh macos-local` there: universal binary (arm64 + x86_64),
+  `Stundo.app` (bundle id `dev.johnnydevelops.stundo.mac`), codesign, DMG. Set
+  `MAC_KEYCHAIN_PASSWORD` to unlock the login keychain in the same SSH session. It signs with
+  a "Developer ID Application" identity if one exists (else "Apple Development", which only
+  runs on your own Macs); with `NOTARY_PROFILE` (`xcrun notarytool store-credentials`) the
+  DMG is notarized and stapled.
+
+Developer builds (`--features demo`) have a test hook: `STUNDO_TEST_NOTIFY=10 scripts/desktop.sh run`
+shows a notification through the desktop platform 10 seconds after start. `RUST_LOG=info`
+shows what the platform does (key store, notifications, background checks).
+
 ## Translations
 
 UI strings use Slint's `@tr()` and gettext catalogs in

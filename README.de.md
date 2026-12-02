@@ -15,6 +15,11 @@
   <a href="README.md"><img alt="English" src="https://img.shields.io/badge/read%20me-English-black"></a>
 </p>
 
+<p align="center">
+  <!-- Point this at https://apps.apple.com/app/id<app id> once the app is live. -->
+  <a href="#download"><img src="assets/badges/app-store.svg" alt="Im App Store laden" height="48"></a>
+</p>
+
 ---
 
 Stundo zeigt alles, was deine Schule in WebUntis einträgt (Stundenplan, Vertretungen,

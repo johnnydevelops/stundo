@@ -117,6 +117,8 @@ tr_strings!(
     too_many_schools,
     no_schools,
     invalid_qr,
+    sso_access_disabled,
+    sso_unsupported,
     no_homework,
     no_more_lessons,
     due_count,

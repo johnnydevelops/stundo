@@ -62,6 +62,9 @@ object Bridge {
     /** Completes `scanQr(request)`; `text` is null when cancelled or failed. */
     @JvmStatic external fun nativeQrResult(request: Long, text: String?)
 
+    /** Completes `ssoLogin(request)`: `ok:<link>`, `err:<code>`, or null if closed. */
+    @JvmStatic external fun nativeSsoResult(request: Long, result: String?)
+
     /** Debug hook: exercises the Rust -> Kotlin direction (see natives.rs). */
     @JvmStatic external fun nativeSelfTest(action: String): String
 
@@ -116,6 +119,17 @@ object Bridge {
                 finish(null)
             }
         }
+    }
+
+    /** Opens [SsoActivity] for the Microsoft 365 sign-in; see `Platform::sso_login`. */
+    @JvmStatic fun ssoLogin(request: Long, startUrl: String, prefix: String, script: String): Boolean {
+        val intent = Intent(app, SsoActivity::class.java)
+            .putExtra(SsoActivity.EXTRA_REQUEST, request)
+            .putExtra(SsoActivity.EXTRA_URL, startUrl)
+            .putExtra(SsoActivity.EXTRA_PREFIX, prefix)
+            .putExtra(SsoActivity.EXTRA_SCRIPT, script)
+        start(intent)
+        return true
     }
 
     @JvmStatic fun openFile(path: String, mime: String) {

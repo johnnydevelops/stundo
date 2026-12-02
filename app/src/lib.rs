@@ -71,6 +71,8 @@ struct UiState {
     account: Option<Account>,
     schools: Vec<SchoolInfo>,
     chosen: Option<SchoolInfo>,
+    /// Sign-in options of `chosen` (Microsoft 365), once detected.
+    sso: Option<untis_core::SsoInfo>,
     search_gen: u64,
     monday: Option<NaiveDate>,
     week_entries: Vec<TimetableEntry>,
@@ -1251,6 +1253,7 @@ pub fn run(data_dir: PathBuf, lang: &str) {
                 app.set_chosen_address(ss(&school.address));
                 app.set_login_error(ss(""));
                 app.set_screen(Screen::Login);
+                features::detect_sso(ui, &school);
                 st(|s| s.chosen = Some(school));
             }
         });
@@ -1395,7 +1398,7 @@ pub fn run(data_dir: PathBuf, lang: &str) {
     );
 
     // Resume a saved session: show cached data right away, log in lazily.
-    if features::screenshot_mode(&ui) {
+    if features::screenshot_mode(&ui) || features::sso_test(&ui) {
         // Developer screenshot mode took over.
     } else if let Some(account) = store().load_account() {
         enter_main(&ui, account);

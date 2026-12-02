@@ -5,6 +5,7 @@
 mod keychain;
 mod notify;
 mod platform;
+mod sso;
 
 pub use platform::IosPlatform;
 
@@ -42,6 +43,14 @@ fn debug_hooks() {
             &format!("Scheduled {secs} s ahead"),
         );
         log::info!("test notification scheduled for {at}");
+    }
+    // `STUNDO_SSO_TEST_CLOSE=cancel|swipe`: closes the Microsoft sign-in sheet 12 s
+    // after start-up (use with `STUNDO_SSO_TEST` and `STUNDO_SSO_TEST_OPEN=1`).
+    if let Ok(how) = std::env::var("STUNDO_SSO_TEST_CLOSE") {
+        std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_secs(12));
+            let _ = slint::invoke_from_event_loop(move || sso::test_close(how == "swipe"));
+        });
     }
     if std::env::var("STUNDO_TEST_EXPORT").is_ok_and(|v| v == "1") {
         std::thread::spawn(|| {

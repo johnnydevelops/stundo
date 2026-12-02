@@ -40,6 +40,12 @@ export global App {
     in-out property <string> qr-link;
     in property <string> login-error;
     in property <bool> login-busy;
+    // Microsoft 365 sign-in offered by the chosen school; it may hide the password form.
+    in property <bool> sso-available;
+    in property <bool> sso-hide-password;
+    // Shown instead when this device has no embedded web view.
+    in property <string> sso-hint;
+    callback login-sso();
 
     // Home
     in property <string> home-weekday;

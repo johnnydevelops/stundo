@@ -42,6 +42,10 @@ pub fn wire(ui: &AppWindow) {
         }));
     });
 
+    app.on_login_sso(|| {
+        with_ui_now(start_sso);
+    });
+
     // --- accounts / children ---
     app.on_select_account(|i| {
         with_ui_now(|ui| {
@@ -1041,6 +1045,149 @@ fn export_calendar() {
             }
         });
     });
+}
+
+// ---------------------------------------------------------------------------
+// Sign in with Microsoft 365
+// ---------------------------------------------------------------------------
+
+/// Checks in the background whether the chosen school offers Microsoft 365 sign-in.
+pub fn detect_sso(ui: &AppWindow, school: &SchoolInfo) {
+    let app = ui.global::<App>();
+    app.set_sso_available(false);
+    app.set_sso_hide_password(false);
+    app.set_sso_hint(ss(""));
+    st(|s| s.sso = None);
+    let (server, name) = (school.server.clone(), school.login_name.clone());
+    runtime().spawn(async move {
+        let info = untis_core::sso_info(&server, &name).await;
+        if let Err(e) = &info {
+            log::info!("SSO detection failed: {e}");
+        }
+        on_ui(move |ui| {
+            let Ok(info) = info else { return };
+            // Still the same school?
+            if st(|s| s.chosen.as_ref().map(|c| c.login_name.clone())) != Some(name) {
+                return;
+            }
+            log::info!(
+                "SSO: office365={} hide_password={}",
+                info.office365,
+                info.hide_password_login
+            );
+            let app = ui.global::<App>();
+            app.set_sso_available(info.office365);
+            app.set_sso_hide_password(info.office365 && info.hide_password_login);
+            st(|s| s.sso = Some(info));
+        });
+    });
+}
+
+fn start_sso(ui: &AppWindow) {
+    let app = ui.global::<App>();
+    let Some((school, info)) = st(|s| Some((s.chosen.clone()?, s.sso.clone()?))) else {
+        return;
+    };
+    let start = untis_core::SsoInfo::school_url(&school.server, &school.login_name);
+    let prefix = format!("https://{}/WebUntis/", school.server);
+    let login = serde_json::to_string(&info.login_url(&school.server)).unwrap_or_default();
+    let mut script = platform::SSO_SCRIPT.replace("__LOGIN__", &login);
+    if cfg!(feature = "demo") && dev_setting("STUNDO_SSO_FAKE", "debug.stundo.sso_fake").is_some() {
+        // Developer hook: answer at once with a fake link, to test the bridge and the
+        // QR login path without a Microsoft account.
+        log::info!("SSO: developer fake result enabled");
+        script = script.replace(
+            "/*FAKE*/",
+            "send('ok:untis://setschool?url=invalid.example&school=fake&user=fake&key=JBSWY3DPEHPK3PXP'); return;",
+        );
+    }
+    app.set_login_error(ss(""));
+    app.set_sso_hint(ss(""));
+    let school_name = school.display_name.clone();
+    let started = platform::get().sso_login(
+        start,
+        prefix,
+        script,
+        Box::new(move |result| {
+            log::info!(
+                "SSO result: {}",
+                match &result {
+                    Ok(_) => "credentials",
+                    Err(e) => e.as_str(),
+                }
+            );
+            on_ui(move |ui| finish_sso(ui, result, school_name));
+        }),
+    );
+    if started {
+        app.set_login_busy(true);
+    } else {
+        app.set_sso_hint(ss(&tr(ui).sso_unsupported));
+    }
+}
+
+fn finish_sso(ui: &AppWindow, result: Result<String, String>, school_name: String) {
+    let app = ui.global::<App>();
+    let tr = tr(ui);
+    let error = match result {
+        Ok(link) => match QrLogin::parse(&link) {
+            Ok(q) => {
+                sign_in(Account::Secret {
+                    server: q.server,
+                    school_name,
+                    school: q.school,
+                    user: q.user,
+                    secret: q.secret,
+                });
+                return;
+            }
+            Err(_) => tr.invalid_qr,
+        },
+        Err(code) => match code.as_str() {
+            "cancelled" => String::new(),
+            "access-disabled" => tr.sso_access_disabled,
+            _ => tr.network_error,
+        },
+    };
+    app.set_login_busy(false);
+    app.set_login_error(ss(error));
+}
+
+/// Developer builds only, for checking the sign-in on devices without typing:
+/// `STUNDO_SSO_TEST=<server>|<school login name>` opens that school's login page;
+/// `STUNDO_SSO_TEST_OPEN=1` then taps "Sign in with Microsoft 365" once detection is in.
+pub fn sso_test(ui: &AppWindow) -> bool {
+    if !cfg!(feature = "demo") {
+        return false;
+    }
+    let Some(v) = dev_setting("STUNDO_SSO_TEST", "debug.stundo.sso_test") else {
+        return false;
+    };
+    let Some((server, school)) = v.split_once('|') else {
+        return false;
+    };
+    let info = SchoolInfo {
+        server: server.into(),
+        login_name: school.into(),
+        display_name: school.into(),
+        address: server.into(),
+        school_id: 0,
+    };
+    let app = ui.global::<App>();
+    app.set_chosen_school(ss(school));
+    app.set_chosen_address(ss(server));
+    app.set_screen(Screen::Login);
+    detect_sso(ui, &info);
+    st(|s| s.chosen = Some(info));
+    if dev_setting("STUNDO_SSO_TEST_OPEN", "debug.stundo.sso_test_open").is_some() {
+        let weak = ui.as_weak();
+        slint::Timer::single_shot(std::time::Duration::from_secs(4), move || {
+            if let Some(ui) = weak.upgrade() {
+                ui.global::<App>().invoke_login_sso();
+            }
+        });
+    }
+    true
 }
 
 // ---------------------------------------------------------------------------

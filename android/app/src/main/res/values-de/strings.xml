@@ -16,4 +16,6 @@
     <string name="no_app">Keine App zum Öffnen gefunden</string>
     <string name="widget_preview_subject">Mathematik</string>
     <string name="widget_preview_detail">206 · Hr</string>
+    <string name="sso_title">Mit Microsoft 365 anmelden</string>
+    <string name="close">Schließen</string>
 </resources>

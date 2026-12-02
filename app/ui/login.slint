@@ -112,6 +112,54 @@ export component SchoolSearchPage inherits VerticalLayout {
     }
 }
 
+// The Microsoft four squares, drawn (no logo file).
+component MicrosoftMark inherits Rectangle {
+    width: 20px;
+    height: 20px;
+    Rectangle { x: 0; y: 0; width: 9px; height: 9px; background: #f25022; }
+    Rectangle { x: 11px; y: 0; width: 9px; height: 9px; background: #7fba00; }
+    Rectangle { x: 0; y: 11px; width: 9px; height: 9px; background: #00a4ef; }
+    Rectangle { x: 11px; y: 11px; width: 9px; height: 9px; background: #ffb900; }
+}
+
+component MicrosoftButton inherits Rectangle {
+    in property <bool> busy;
+    callback clicked();
+    accessible-role: button;
+    accessible-label: label.text;
+    accessible-action-default => { root.clicked(); }
+    height: 48px;
+    border-radius: Theme.radius;
+    border-width: 1px;
+    border-color: Theme.border;
+    background: ta.pressed ? Theme.surface-2 : Theme.surface;
+    HorizontalLayout {
+        alignment: center;
+        spacing: 12px;
+        if root.busy: Spinner {
+            y: (parent.height - 20px) / 2;
+            width: 20px;
+            height: 20px;
+            indeterminate: true;
+        }
+        if !root.busy: VerticalLayout {
+            alignment: center;
+            MicrosoftMark { }
+        }
+        label := Text {
+            text: @tr("Sign in with Microsoft 365");
+            color: Theme.text;
+            font-size: Theme.font-body;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+    }
+    ta := TouchArea {
+        enabled: !root.busy;
+        clicked => { root.clicked(); }
+    }
+}
+
 export component LoginPage inherits VerticalLayout {
     in property <string> school-name;
     in property <string> school-address;
@@ -119,8 +167,13 @@ export component LoginPage inherits VerticalLayout {
     in property <bool> busy;
     in-out property <string> username;
     in-out property <string> password;
+    in property <bool> sso-available;
+    in property <bool> sso-hide-password;
+    in property <string> sso-hint;
     callback login();
     callback back();
+    callback login-sso();
+    callback qr-login();
 
     padding: Theme.pad;
     padding-top: 4px;
@@ -148,26 +201,48 @@ export component LoginPage inherits VerticalLayout {
             wrap: word-wrap;
         }
     }
-    user := TextField {
-        placeholder: @tr("Username");
-        text <=> root.username;
-        accepted => { pass.focus(); }
+    if root.sso-available: MicrosoftButton {
+        busy: root.busy && root.sso-hide-password;
+        clicked => { root.login-sso(); }
     }
-    pass := TextField {
-        placeholder: @tr("Password");
-        password: true;
-        text <=> root.password;
-        accepted => { root.login(); }
+    if root.sso-hint != "": Banner {
+        text: root.sso-hint;
+        tone: Tone.info;
+    }
+    if root.sso-available && !root.sso-hide-password: Text {
+        text: @tr("or with your WebUntis login");
+        color: Theme.text-3;
+        font-size: 13px;
+        horizontal-alignment: center;
+    }
+    if !root.sso-hide-password: VerticalLayout {
+        spacing: 14px;
+        user := TextField {
+            placeholder: @tr("Username");
+            text <=> root.username;
+            accepted => { pass.focus(); }
+        }
+        pass := TextField {
+            placeholder: @tr("Password");
+            password: true;
+            text <=> root.password;
+            accepted => { root.login(); }
+        }
     }
     if root.error != "": Banner {
         text: root.error;
         tone: Tone.bad;
     }
-    PrimaryButton {
+    if !root.sso-hide-password: PrimaryButton {
         text: @tr("Sign in");
         busy: root.busy;
         enabled: root.username != "" && root.password != "";
         clicked => { root.login(); }
+    }
+    if root.sso-hide-password: PrimaryButton {
+        text: @tr("QR code link");
+        secondary: true;
+        clicked => { root.qr-login(); }
     }
     Text {
         text: @tr("Your login is stored only on this device and sent only to your school's WebUntis server.");

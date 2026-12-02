@@ -11,7 +11,7 @@ use jni::{
     sys::{jlong, jstring},
 };
 
-use super::platform::finish_scan;
+use super::platform::{finish_scan, finish_sso};
 
 fn guarded<R>(what: &str, fallback: R, f: impl FnOnce() -> R) -> R {
     match catch_unwind(AssertUnwindSafe(f)) {
@@ -93,6 +93,19 @@ pub extern "system" fn Java_dev_johnnydevelops_stundo_Bridge_nativeQrResult(
         );
         finish_scan(request, text);
     })
+}
+
+/// `Bridge.nativeSsoResult(request: Long, result: String?)`: `ok:<link>`, `err:<code>`,
+/// or null when the user closed the sign-in page. Never logs the link.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_dev_johnnydevelops_stundo_Bridge_nativeSsoResult(
+    mut env: JNIEnv,
+    _class: JClass,
+    request: jlong,
+    result: JString,
+) {
+    let result = to_rust(&mut env, &result);
+    guarded("nativeSsoResult", (), || finish_sso(request, result))
 }
 
 /// `Bridge.nativeSelfTest(action: String): String`, used by the debug-only

@@ -12,7 +12,7 @@ use std::{
 use jni::objects::{JByteArray, JValue};
 
 use super::with_bridge;
-use crate::platform::{Platform, ScanCallback};
+use crate::platform::{Platform, ScanCallback, SsoCallback};
 
 pub struct AndroidPlatform;
 
@@ -30,6 +30,29 @@ pub(super) fn finish_scan(id: i64, text: Option<String>) {
         Some(done) => done(text),
         None => log::warn!("QR result for unknown request {id}"),
     }
+}
+
+/// Microsoft 365 logins in flight, by request id; completed by `Bridge.nativeSsoResult`.
+static SSO: Mutex<Option<HashMap<i64, SsoCallback>>> = Mutex::new(None);
+
+/// Finishes a login started by [`AndroidPlatform::sso_login`]. `result` is what the
+/// page posted (`ok:<link>` / `err:<code>`), or `None` when the user closed the page.
+pub(super) fn finish_sso(id: i64, result: Option<String>) {
+    let done = SSO
+        .lock()
+        .ok()
+        .and_then(|mut m| m.as_mut().and_then(|m| m.remove(&id)));
+    let Some(done) = done else {
+        log::warn!("SSO result for unknown request {id}");
+        return;
+    };
+    done(match result.as_deref() {
+        None => Err("cancelled".into()),
+        Some(r) => match r.strip_prefix("ok:") {
+            Some(link) => Ok(link.to_string()),
+            None => Err(r.strip_prefix("err:").unwrap_or("network").to_string()),
+        },
+    });
 }
 
 fn bytes_call(method: &'static str, data: &[u8]) -> Option<Vec<u8>> {
@@ -89,6 +112,36 @@ impl Platform for AndroidPlatform {
         if started.is_none() {
             finish_scan(id, None);
         }
+    }
+
+    fn sso_login(
+        &self,
+        start_url: String,
+        school_url_prefix: String,
+        script: String,
+        done: SsoCallback,
+    ) -> bool {
+        let id = NEXT_SCAN.fetch_add(1, Ordering::Relaxed);
+        if let Ok(mut m) = SSO.lock() {
+            m.get_or_insert_with(HashMap::new).insert(id, done);
+        }
+        let started = with_bridge("ssoLogin", |env, c| {
+            let a = env.new_string(&start_url)?;
+            let b = env.new_string(&school_url_prefix)?;
+            let s = env.new_string(&script)?;
+            env.call_static_method(
+                c,
+                "ssoLogin",
+                "(JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z",
+                &[JValue::Long(id), (&a).into(), (&b).into(), (&s).into()],
+            )?
+            .z()
+        })
+        .unwrap_or(false);
+        if !started && let Ok(mut m) = SSO.lock() {
+            m.as_mut().map(|m| m.remove(&id));
+        }
+        started
     }
 
     fn open_file(&self, path: &Path, mime: &str) {

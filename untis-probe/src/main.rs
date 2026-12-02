@@ -3,6 +3,7 @@
 //! ```text
 //! untis-probe schools <query>
 //! untis-probe login
+//! untis-probe sso                              # sign-in options (Microsoft 365)
 //! untis-probe rpc <method> [json-params]
 //! untis-probe get <path> [key=value ...]       # cookie session
 //! untis-probe bearer <path> [key=value ...]    # JWT bearer
@@ -46,6 +47,14 @@ async fn main() -> Result<()> {
     let out: Value = match cmd.as_str() {
         "schools" => serde_json::to_value(untis_core::search_schools(&args[1..].join(" ")).await?)?,
         "login" => serde_json::to_value(client().await?.session())?,
+        "sso" => {
+            let i = untis_core::sso_info(&env("UNTIS_SERVER")?, &env("UNTIS_SCHOOL")?).await?;
+            serde_json::json!({
+                "office365": i.office365,
+                "office365LoginUrl": i.office365_login_url,
+                "hidePasswordLogin": i.hide_password_login,
+            })
+        }
         "rpc" => {
             let params = match args.get(2) {
                 Some(p) => serde_json::from_str(p)?,

@@ -101,24 +101,24 @@ msgstr "Abmelden"
 msgid "Grade calculator"
 msgstr "Notenrechner"
 
-#: /home/johnny/Documents/untisX/app/ui/app.slint:875
+#: /home/johnny/Documents/untisX/app/ui/app.slint:876
 msgid "This lesson"
 msgstr "Diese Stunde"
 
-#: /home/johnny/Documents/untisX/app/ui/app.slint:875
+#: /home/johnny/Documents/untisX/app/ui/app.slint:876
 msgid "Pending"
 msgstr "Offen"
 
-#: /home/johnny/Documents/untisX/app/ui/app.slint:902
-#: /home/johnny/Documents/untisX/app/ui/app.slint:902
+#: /home/johnny/Documents/untisX/app/ui/app.slint:903
+#: /home/johnny/Documents/untisX/app/ui/app.slint:903
 msgid "No homework"
 msgstr "Keine Hausaufgaben"
 
-#: /home/johnny/Documents/untisX/app/ui/app.slint:908
+#: /home/johnny/Documents/untisX/app/ui/app.slint:909
 msgid "There is no homework for this lesson"
 msgstr "Für diese Stunde gibt es keine Hausaufgaben"
 
-#: /home/johnny/Documents/untisX/app/ui/app.slint:908
+#: /home/johnny/Documents/untisX/app/ui/app.slint:909
 msgid "There is no open homework for this subject"
 msgstr "In diesem Fach sind keine Hausaufgaben offen"
 
@@ -131,6 +131,7 @@ msgid "School name or city"
 msgstr "Schulname oder Ort"
 
 #: /home/johnny/Documents/untisX/app/ui/login.slint:92
+#: /home/johnny/Documents/untisX/app/ui/login.slint:92
 msgid "QR code link"
 msgstr "QR-Code-Link"
 
@@ -142,32 +143,40 @@ msgstr "Demo ausprobieren"
 msgid "Parent demo"
 msgstr "Demo für Eltern"
 
-#: /home/johnny/Documents/untisX/app/ui/login.slint:152
+#: /home/johnny/Documents/untisX/app/ui/login.slint:150
+msgid "Sign in with Microsoft 365"
+msgstr "Mit Microsoft 365 anmelden"
+
+#: /home/johnny/Documents/untisX/app/ui/login.slint:213
+msgid "or with your WebUntis login"
+msgstr "oder mit deinem WebUntis-Login"
+
+#: /home/johnny/Documents/untisX/app/ui/login.slint:221
 msgid "Username"
 msgstr "Benutzername"
 
-#: /home/johnny/Documents/untisX/app/ui/login.slint:157
+#: /home/johnny/Documents/untisX/app/ui/login.slint:226
 msgid "Password"
 msgstr "Passwort"
 
-#: /home/johnny/Documents/untisX/app/ui/login.slint:167
-#: /home/johnny/Documents/untisX/app/ui/login.slint:167
+#: /home/johnny/Documents/untisX/app/ui/login.slint:237
+#: /home/johnny/Documents/untisX/app/ui/login.slint:237
 msgid "Sign in"
 msgstr "Anmelden"
 
-#: /home/johnny/Documents/untisX/app/ui/login.slint:173
+#: /home/johnny/Documents/untisX/app/ui/login.slint:248
 msgid "Your login is stored only on this device and sent only to your school's WebUntis server."
 msgstr "Deine Zugangsdaten werden nur auf diesem Gerät gespeichert und nur an den WebUntis-Server deiner Schule gesendet."
 
-#: /home/johnny/Documents/untisX/app/ui/login.slint:209
+#: /home/johnny/Documents/untisX/app/ui/login.slint:284
 msgid "Sign in with a QR code link"
 msgstr "Mit QR-Code-Link anmelden"
 
-#: /home/johnny/Documents/untisX/app/ui/login.slint:218
+#: /home/johnny/Documents/untisX/app/ui/login.slint:293
 msgid "In WebUntis, open your profile, go to the sharing tab and display the QR code for Untis Mobile. Scan it with any QR scanner app and paste the untis:// link here."
 msgstr "Öffne in WebUntis dein Profil, wechsle zu „Freigaben“ und lass dir den QR-Code für Untis Mobile anzeigen. Scanne ihn mit einer beliebigen QR-Scanner-App und füge den untis://-Link hier ein."
 
-#: /home/johnny/Documents/untisX/app/ui/login.slint:224
+#: /home/johnny/Documents/untisX/app/ui/login.slint:299
 msgid "Scan QR code"
 msgstr "QR-Code scannen"
 
@@ -812,14 +821,22 @@ msgid "No school found."
 msgstr "Keine Schule gefunden."
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:160
+msgid "Your school hasn't enabled app access. Ask your school's WebUntis administrator."
+msgstr "Deine Schule hat den App-Zugang nicht freigeschaltet. Frag die WebUntis-Administration deiner Schule."
+
+#: /home/johnny/Documents/untisX/app/ui/strings.slint:161
+msgid "Sign in on the WebUntis website with Microsoft, open Profile → Sharing → Untis Mobile → Show, and paste the link under \"QR code link\"."
+msgstr "Melde dich auf der WebUntis-Website mit Microsoft an, öffne Profil → Freigaben → Untis Mobile → Anzeigen und füge den Link unter \"QR-Code-Link\" ein."
+
+#: /home/johnny/Documents/untisX/app/ui/strings.slint:162
 msgid "That doesn't look like a WebUntis QR link."
 msgstr "Das sieht nicht wie ein WebUntis-QR-Link aus."
 
-#: /home/johnny/Documents/untisX/app/ui/strings.slint:162
+#: /home/johnny/Documents/untisX/app/ui/strings.slint:164
 msgid "Due this lesson"
 msgstr "Fällig in dieser Stunde"
 
-#: /home/johnny/Documents/untisX/app/ui/strings.slint:163
+#: /home/johnny/Documents/untisX/app/ui/strings.slint:165
 msgid "Given this lesson"
 msgstr "In dieser Stunde aufgegeben"
 

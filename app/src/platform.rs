@@ -9,6 +9,50 @@ use std::sync::OnceLock;
 /// Called with the scanned text, or `None` if scanning was cancelled/unavailable.
 pub type ScanCallback = Box<dyn FnOnce(Option<String>) + Send + 'static>;
 
+/// Result of [`Platform::sso_login`]: the `untis://setschool?…` link, or an error code
+/// (`cancelled`, `access-disabled`, `network`).
+pub type SsoCallback = Box<dyn FnOnce(Result<String, String>) + Send + 'static>;
+
+/// Runs inside the web view on every page of the school's server under `/WebUntis/`
+/// (except `/oauth2/`). Without a session it starts the Microsoft login (once); with one
+/// it reads, or creates, the Untis Mobile app credentials and posts `ok:<qrText>` or
+/// `err:<code>` to the native bridge (Android `StundoSso.result`, iOS
+/// `webkit.messageHandlers.stundo`). Existing credentials are never deactivated.
+/// Idempotent per page and per web-view session. `__LOGIN__` is replaced with the
+/// JSON-quoted login URL.
+pub const SSO_SCRIPT: &str = r#"(function(){
+if (window.__stundoSso) return; window.__stundoSso = true;
+var ss = window.sessionStorage;
+function send(s){
+  if (window.StundoSso) window.StundoSso.result(s);
+  else if (window.webkit && webkit.messageHandlers && webkit.messageHandlers.stundo) webkit.messageHandlers.stundo.postMessage(s);
+}
+if (ss.getItem('stundoSsoDone')) return;
+function json(r){ return r.text().then(function(t){ try { return JSON.parse(t); } catch(e) { return null; } }); }
+function finish(c){
+  if (c && c.key && c.qrText) { ss.setItem('stundoSsoDone','1'); send('ok:' + c.qrText); return true; }
+  return false;
+}
+/*FAKE*/
+fetch('/WebUntis/api/profile/access', {credentials:'include', headers:{'Accept':'application/json'}})
+.then(json).then(function(j){
+  var d = j && j.data;
+  if (!d) {
+    // No session yet: start the Microsoft login once; afterwards let the user finish.
+    if (!ss.getItem('stundoSsoStarted')) { ss.setItem('stundoSsoStarted','1'); location.href = __LOGIN__; }
+    return;
+  }
+  if (finish(d.appCredentials)) return;
+  if (!d.canEditAppCredentials) { ss.setItem('stundoSsoDone','1'); send('err:access-disabled'); return; }
+  return fetch('/WebUntis/api/profile/access/app', {method:'POST', credentials:'include',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body: JSON.stringify({activate:true})})
+    .then(json).then(function(j){
+      if (!finish(j && j.data && j.data.appCredentials)) { ss.setItem('stundoSsoDone','1'); send('err:access-disabled'); }
+    });
+}).catch(function(){ send('err:network'); });
+})();"#;
+
 pub trait Platform: Send + Sync {
     /// Encrypts `data` with a key the OS keeps (Android Keystore, iOS Keychain).
     /// Returns `None` if no secure storage is available; the caller then stores
@@ -21,6 +65,23 @@ pub trait Platform: Send + Sync {
     fn can_scan_qr(&self) -> bool;
     /// Opens a QR scanner; `done` runs on an arbitrary thread.
     fn scan_qr(&self, done: ScanCallback);
+
+    /// Signs in with Microsoft 365 in an embedded web view: opens `start_url` (the
+    /// school's WebUntis page), runs `script` after every page load whose URL starts
+    /// with `school_url_prefix` (but is not under `/oauth2/`) and hands what the script
+    /// posts to `done` (on any thread), stripped of the `ok:`/`err:` prefix. Closing the
+    /// web view reports `Err("cancelled")`. Returns false if there is no web view here;
+    /// `done` is then never called.
+    fn sso_login(
+        &self,
+        start_url: String,
+        school_url_prefix: String,
+        script: String,
+        done: SsoCallback,
+    ) -> bool {
+        let _ = (start_url, school_url_prefix, script, done);
+        false
+    }
 
     /// Opens a file with the system's default app (PDF viewer, image viewer, …).
     fn open_file(&self, path: &Path, mime: &str);

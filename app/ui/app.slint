@@ -1126,6 +1126,11 @@ export component AppWindow inherits Window {
                 password <=> App.password;
                 login => { App.login(); }
                 back => { App.screen = Screen.search; }
+                sso-available: App.sso-available;
+                sso-hide-password: App.sso-hide-password;
+                sso-hint: App.sso-hint;
+                login-sso => { App.login-sso(); }
+                qr-login => { App.screen = Screen.qr; }
             }
             if App.screen == Screen.qr: QrLoginPage {
                 can-scan: App.can-scan;

@@ -37,6 +37,13 @@
             </intent-filter>
         </activity>
 
+        <!-- Sign in with Microsoft 365: the school's WebUntis login in a WebView. -->
+        <activity
+            android:name=".SsoActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|keyboard|screenLayout|density|uiMode|fontScale|layoutDirection|locale"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"

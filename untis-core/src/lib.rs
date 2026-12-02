@@ -12,6 +12,7 @@ pub mod de;
 pub mod demo;
 pub mod models;
 pub mod qr;
+pub mod sso;
 mod wire;
 
 use std::sync::Arc;
@@ -28,6 +29,7 @@ pub use backend::{Backend, Client};
 pub use demo::Demo;
 pub use models::*;
 pub use qr::QrLogin;
+pub use sso::{SsoInfo, sso_info};
 
 const USER_AGENT: &str = "Stundo/0.1 (unofficial WebUntis client)";
 const SCHOOL_SEARCH_URL: &str = "https://mobile.webuntis.com/ms/schoolquery2";

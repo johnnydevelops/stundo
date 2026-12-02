@@ -3,19 +3,93 @@ import { Theme, Tone } from "theme.slint";
 import { DayHeader, Period, Lesson, LessonState, ListState } from "types.slint";
 import { Icon, IconButton, Banner } from "widgets.slint";
 
+// One line of a cell; replacements (substitute teacher, new room) get a teal chip
+// like in the official app.
+component CellLine inherits Rectangle {
+    in property <string> text;
+    in property <bool> added;
+    in property <bool> bold;
+    in property <color> fg;
+    in property <length> size: 12px;
+    height: t.preferred-height;
+    if root.added: Rectangle {
+        x: 0;
+        y: 0;
+        width: min(parent.width, t.preferred-width + 6px);
+        height: parent.height;
+        border-radius: 3px;
+        background: Theme.changed;
+    }
+    t := Text {
+        x: root.added ? 3px : 0px;
+        y: 0;
+        width: parent.width - self.x;
+        text: root.text;
+        color: root.added ? Theme.on-changed : root.fg;
+        font-size: root.size;
+        font-weight: root.bold ? 700 : 400;
+        overflow: elide;
+    }
+}
+
+// Corner markers: homework (house) and info.
+component Markers inherits HorizontalLayout {
+    in property <bool> homework;
+    in property <bool> info;
+    in property <color> fg;
+    in property <color> bg;
+    height: 16px;
+    spacing: 3px;
+    if root.homework: Rectangle {
+        width: 16px;
+        height: 16px;
+        border-radius: 3px;
+        background: root.fg.with-alpha(0.85);
+        Icon {
+            x: 3px;
+            y: 3px;
+            source: @image-url("icons/house.svg");
+            tint: root.bg;
+            width: 10px;
+            height: 10px;
+        }
+    }
+    if root.info: Rectangle {
+        width: 16px;
+        height: 16px;
+        border-radius: 8px;
+        background: root.fg.with-alpha(0.85);
+        Text {
+            x: 0;
+            y: 0;
+            width: 16px;
+            height: 16px;
+            text: "i";
+            color: root.bg;
+            font-size: 11px;
+            font-weight: 800;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+}
+
 component LessonCell inherits Rectangle {
     in property <Lesson> lesson;
     in property <bool> past;
+    in property <bool> wide;   // day view: show long names and notes
     callback clicked();
     property <bool> cancelled: lesson.state == LessonState.cancelled;
     property <bool> changed: lesson.state == LessonState.changed;
     property <bool> exam: lesson.state == LessonState.exam;
     property <color> fg: cancelled ? Theme.text-3 : past ? Theme.lesson-past-text : Theme.lesson-text;
+    property <color> bg: (past || cancelled) ? Theme.lesson-past : Theme.lesson;
     property <bool> narrow: self.width < 38px;
 
     border-radius: 6px;
     clip: true;
-    background: ta.pressed ? Theme.surface-2 : (past || cancelled) ? Theme.lesson-past : Theme.lesson;
+    background: ta.pressed ? bg.mix(Theme.text, 0.82) : bg;
+    animate background { duration: 120ms; }
     border-width: exam || changed ? 2px : 0px;
     border-color: exam ? Theme.warn : Theme.changed;
 
@@ -29,81 +103,234 @@ component LessonCell inherits Rectangle {
         background: root.cancelled ? Theme.text-3 : root.lesson.color;
         opacity: root.past ? 0.7 : 1;
     }
-    if !root.narrow: VerticalLayout {
+    if !root.narrow && !root.wide: VerticalLayout {
         x: 12px;
         width: root.width - 14px;
         padding-top: 4px;
-        spacing: 0px;
+        spacing: 1px;
         alignment: start;
-        Text {
+        CellLine {
             text: root.lesson.line1;
-            color: root.lesson.line1-changed ? Theme.changed : root.fg;
-            font-size: 12.5px;
-            font-weight: 700;
-            overflow: elide;
+            added: root.lesson.line1-added;
+            bold: true;
+            size: 12.5px;
+            fg: root.fg;
         }
-        if root.height > 30px: Text {
+        if root.height > 30px: CellLine {
             text: root.lesson.line2;
+            added: root.lesson.line2-added;
+            fg: root.fg;
+        }
+        if root.height > 46px: CellLine {
+            text: root.lesson.line3;
+            added: root.lesson.line3-added;
+            fg: root.fg;
+        }
+    }
+    if root.wide: VerticalLayout {
+        x: 16px;
+        width: root.width - 24px;
+        padding-top: 5px;
+        spacing: 1px;
+        alignment: start;
+        HorizontalLayout {
+            spacing: 8px;
+            Text {
+                text: root.lesson.title;
+                color: root.fg;
+                font-size: 15px;
+                font-weight: 700;
+                overflow: elide;
+            }
+            Text {
+                text: root.lesson.time-text;
+                color: root.fg.with-alpha(0.7);
+                font-size: 12px;
+                horizontal-alignment: right;
+                vertical-alignment: center;
+            }
+        }
+        if root.height > 34px && root.lesson.teacher-old != "": StyledText {
+            text: @markdown("~~\{root.lesson.teacher-old}~~ | \{root.lesson.teacher}");
+            default-color: root.fg;
+            default-font-size: 13px;
+            max-lines: 1;
+        }
+        if root.height > 34px && root.lesson.teacher-old == "": Text {
+            text: root.lesson.teacher;
             color: root.fg;
-            font-size: 12px;
+            font-size: 13px;
             overflow: elide;
         }
-        if root.height > 46px: Text {
-            text: root.lesson.line3;
-            color: root.lesson.line3-changed ? Theme.changed : root.fg;
+        if root.height > 50px && root.lesson.room-old != "": StyledText {
+            text: @markdown("~~\{root.lesson.room-old}~~ | \{root.lesson.room}");
+            default-color: root.fg;
+            default-font-size: 13px;
+            max-lines: 1;
+        }
+        if root.height > 50px && root.lesson.room-old == "": Text {
+            text: root.lesson.room;
+            color: root.fg;
+            font-size: 13px;
+            overflow: elide;
+        }
+        if root.height > 68px && root.lesson.note != "": Text {
+            text: root.lesson.note;
+            color: root.fg.with-alpha(0.75);
             font-size: 12px;
             overflow: elide;
         }
     }
     // Cancelled: strike through the first line.
     if root.cancelled && !root.narrow: Rectangle {
-        x: 11px;
-        y: 12px;
-        width: root.width - 16px;
+        x: root.wide ? 15px : 11px;
+        y: root.wide ? 15px : 12px;
+        width: root.width - (root.wide ? 22px : 16px);
         height: 1.5px;
         background: Theme.bad;
     }
-    // corner markers: homework (house) and info, inset from the border
-    HorizontalLayout {
+    Markers {
         x: root.width - self.preferred-width - 5px;
         y: root.height - 21px;
-        height: 16px;
-        spacing: 3px;
-        if root.lesson.homework: Rectangle {
-            width: 16px;
-            height: 16px;
-            border-radius: 3px;
-            background: root.fg.with-alpha(0.85);
-            Icon {
-                x: 3px;
-                y: 3px;
-                source: @image-url("icons/house.svg");
-                tint: (root.past || root.cancelled) ? Theme.lesson-past : Theme.lesson;
-                width: 10px;
-                height: 10px;
-            }
-        }
-        if root.lesson.info: Rectangle {
-            width: 16px;
-            height: 16px;
-            border-radius: 8px;
-            background: root.fg.with-alpha(0.85);
-            Text {
-                x: 0;
-                y: 0;
-                width: 16px;
-                height: 16px;
-                text: "i";
-                color: (root.past || root.cancelled) ? Theme.lesson-past : Theme.lesson;
-                font-size: 11px;
-                font-weight: 800;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-        }
+        homework: root.lesson.homework;
+        info: root.lesson.info;
+        fg: root.fg;
+        bg: root.bg;
     }
     ta := TouchArea {
         clicked => { root.clicked(); }
+    }
+}
+
+// One panel of day columns (holidays, lessons, now line) for a week, or a single day
+// of it in day view. The week view draws three of these side by side (previous,
+// current, next) so the neighbour is already visible while swiping.
+component DayColumns inherits Rectangle {
+    in property <[DayHeader]> days;
+    in property <[Lesson]> lessons;
+    in property <bool> day-mode;
+    in property <int> sel-day;
+    in property <int> cmp;          // -1 past week, 0 this week, 1 future week
+    in property <int> today-index;
+    in property <int> now-minute;
+    in property <int> grid-start;
+    in property <int> grid-end;
+    in property <length> ppm;
+    in property <length> col-w;
+    in property <bool> interactive;
+    callback open-lesson(int);
+
+    pure function is-past(l: Lesson) -> bool {
+        if root.cmp != 0 { return root.cmp < 0; }
+        return l.day < root.today-index || (l.day == root.today-index && l.end <= root.now-minute);
+    }
+    pure function col-x(day: int) -> length {
+        return root.day-mode ? 0px : day * root.col-w;
+    }
+    pure function visible-day(day: int) -> bool {
+        return !root.day-mode || day == root.sel-day;
+    }
+
+    for d[i] in root.days: Rectangle {
+        visible: d.holiday != "" && root.visible-day(i);
+        x: root.col-x(i) + 1px;
+        width: root.col-w - 2px;
+        y: 0;
+        height: root.height;
+        background: Theme.holiday;
+        VerticalLayout {
+            alignment: center;
+            spacing: 6px;
+            HorizontalLayout {
+                alignment: center;
+                Icon {
+                    source: @image-url("icons/lock.svg");
+                    tint: #1a1f2b;
+                    width: 16px;
+                    height: 16px;
+                }
+            }
+            Text {
+                text: d.holiday;
+                color: #1a1f2b;
+                font-size: 13px;
+                font-weight: 700;
+                wrap: word-wrap;
+                horizontal-alignment: center;
+            }
+            Text {
+                text: d.date;
+                color: #1a1f2b;
+                font-size: 12px;
+                horizontal-alignment: center;
+            }
+        }
+    }
+
+    for l in root.lessons: LessonCell {
+        visible: root.visible-day(l.day);
+        lesson: l;
+        past: root.is-past(l);
+        wide: root.day-mode;
+        x: root.col-x(l.day) + l.x * root.col-w + 1.5px;
+        width: l.w * root.col-w - 3px;
+        y: (l.start - root.grid-start) * root.ppm + 1.5px;
+        height: max(16px, (l.end - l.start) * root.ppm - 3px);
+        clicked => {
+            if root.interactive { root.open-lesson(l.key); }
+        }
+    }
+
+    // current time line
+    if root.cmp == 0 && root.now-minute >= root.grid-start && root.now-minute <= root.grid-end
+        && root.today-index >= 0 && (!root.day-mode || root.sel-day == root.today-index): Rectangle {
+        y: (root.now-minute - root.grid-start) * root.ppm - 1px;
+        height: 2px;
+        x: 0;
+        width: root.day-mode ? root.col-w : root.days.length * root.col-w;
+        background: Theme.now-line;
+    }
+}
+
+// Weekday + date headers for one week; tap a day to open it.
+component HeaderStrip inherits Rectangle {
+    in property <[DayHeader]> days;
+    in property <bool> day-mode;
+    in property <int> sel-day;
+    callback select-day(int);
+    property <length> hw: self.width / max(1, root.days.length);
+    for d[i] in root.days: Rectangle {
+        x: i * root.hw;
+        width: root.hw;
+        property <bool> selected: root.day-mode && i == root.sel-day;
+        Rectangle {
+            x: 3px;
+            y: 3px;
+            width: parent.width - 6px;
+            height: parent.height - 6px;
+            border-radius: 10px;
+            background: parent.selected ? (d.today ? Theme.accent : Theme.surface-2) : (dta.pressed ? Theme.surface : Theme.surface.with-alpha(0));
+            animate background { duration: 150ms; }
+        }
+        VerticalLayout {
+            alignment: center;
+            Text {
+                text: d.weekday;
+                color: root.day-mode && i == root.sel-day && d.today ? Theme.on-accent : d.today ? Theme.accent : Theme.text-2;
+                font-size: 13px;
+                horizontal-alignment: center;
+            }
+            Text {
+                text: d.date;
+                color: root.day-mode && i == root.sel-day && d.today ? Theme.on-accent : d.today ? Theme.accent : Theme.text;
+                font-size: 17px;
+                font-weight: 700;
+                horizontal-alignment: center;
+            }
+        }
+        dta := TouchArea {
+            clicked => { root.select-day(i); }
+        }
     }
 }
 
@@ -114,6 +341,15 @@ export component WeekView inherits Rectangle {
     in property <[DayHeader]> days;
     in property <[Period]> periods;
     in property <[Lesson]> lessons;
+    // Neighbouring weeks, shown while swiping.
+    in property <[DayHeader]> prev-days;
+    in property <[Lesson]> prev-lessons;
+    in property <int> prev-cmp: -1;
+    in property <int> prev-today-index: -1;
+    in property <[DayHeader]> next-days;
+    in property <[Lesson]> next-lessons;
+    in property <int> next-cmp: 1;
+    in property <int> next-today-index: -1;
     in property <int> grid-start: 480;
     in property <int> grid-end: 960;
     // Current minute of the day, and today's column (-1 if not this week).
@@ -123,23 +359,71 @@ export component WeekView inherits Rectangle {
     in property <int> week-cmp: 0;
     in property <string> now-text;
     in property <ListState> state;
-    callback prev-week();
-    callback next-week();
-    callback this-week();
+    in property <bool> day-mode;
+    in property <int> sel-day;
+    callback prev();
+    callback next();
+    callback go-today();
+    callback select-day(int);
+    callback toggle-mode();
     callback open-lesson(int);
 
     property <length> time-col: 46px;
     property <int> ndays: max(1, days.length);
-    property <length> col-w: (self.width - time-col - 2px) / ndays;
-    background: Theme.bg;
+    property <length> area-w: self.width - time-col - 2px;
+    property <length> col-w: day-mode ? area-w : area-w / ndays;
 
-    pure function is-past(l: Lesson) -> bool {
-        if root.week-cmp != 0 { return root.week-cmp < 0; }
-        return l.day < root.today-index || (l.day == root.today-index && l.end <= root.now-minute);
+    // Day view neighbours: the adjacent day of this week, or the edge day of the
+    // neighbouring week.
+    property <bool> prev-in-week: root.day-mode && root.sel-day > 0;
+    property <bool> next-in-week: root.day-mode && root.sel-day < root.ndays - 1;
+
+    // --- slide animation -------------------------------------------------
+    // Three panels (previous, current, next) move together with the finger. On
+    // release the strip settles on the neighbour; then the data switches and the
+    // offset resets, which is invisible because both show the same content.
+    property <length> drag: swipe.swiping ? swipe.current-position.x - swipe.pressed-position.x : 0px;
+    property <length> slide;
+    property <duration> slide-ms: 0ms;
+    animate slide {
+        duration: root.slide-ms;
+        easing: cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    property <int> pending;
+    property <length> shift: drag + slide;
+
+    // Settle from offset `from` onto the neighbour in direction `dir` (0 = back).
+    public function go(dir: int, from: length) {
+        root.pending = dir;
+        root.slide-ms = 0ms;
+        root.slide = from;
+        t-start.running = true;
+    }
+    t-start := Timer {
+        interval: 1ms;
+        running: false;
+        triggered => {
+            self.running = false;
+            root.slide-ms = 240ms;
+            root.slide = -root.pending * root.area-w;
+            if root.pending != 0 { t-swap.running = true; }
+        }
+    }
+    t-swap := Timer {
+        interval: 250ms;
+        running: false;
+        triggered => {
+            self.running = false;
+            if root.pending > 0 { root.next(); } else { root.prev(); }
+            root.slide-ms = 0ms;
+            root.slide = 0px;
+        }
     }
 
+    background: Theme.bg;
+
     VerticalLayout {
-        // Title row: account + week navigation
+        // Title row: account + view mode + navigation
         HorizontalLayout {
             height: 52px;
             padding-left: 14px;
@@ -154,26 +438,32 @@ export component WeekView inherits Rectangle {
             }
             IconButton {
                 y: (parent.height - self.height) / 2;
-                icon: @image-url("icons/back.svg");
+                icon: root.day-mode ? @image-url("icons/view-week.svg") : @image-url("icons/view-day.svg");
                 tint: Theme.text-2;
-                clicked => { root.prev-week(); }
+                clicked => { root.toggle-mode(); }
             }
             IconButton {
                 y: (parent.height - self.height) / 2;
-                icon: @image-url("icons/calendar-blank.svg");
-                tint: root.week-cmp == 0 ? Theme.text-3 : Theme.accent;
-                clicked => { root.this-week(); }
+                icon: @image-url("icons/today-dot.svg");
+                tint: Theme.accent;
+                clicked => { root.go-today(); }
+            }
+            IconButton {
+                y: (parent.height - self.height) / 2;
+                icon: @image-url("icons/back.svg");
+                tint: Theme.text-2;
+                clicked => { root.go(-1, 0px); }
             }
             IconButton {
                 y: (parent.height - self.height) / 2;
                 icon: @image-url("icons/forward.svg");
                 tint: Theme.text-2;
-                clicked => { root.next-week(); }
+                clicked => { root.go(1, 0px); }
             }
         }
-        // Day headers
+        // Day headers: tap one to open that day (or switch day in day view).
         Rectangle {
-            height: 50px;
+            height: 52px;
             VerticalLayout {
                 x: 0;
                 width: root.time-col;
@@ -192,22 +482,63 @@ export component WeekView inherits Rectangle {
                     horizontal-alignment: center;
                 }
             }
-            for d[i] in root.days: VerticalLayout {
-                x: root.time-col + i * root.col-w;
-                width: root.col-w;
-                alignment: center;
-                Text {
-                    text: d.weekday;
-                    color: d.today ? Theme.accent : Theme.text-2;
-                    font-size: 13px;
-                    horizontal-alignment: center;
-                }
-                Text {
-                    text: d.date;
-                    color: d.today ? Theme.accent : Theme.text;
-                    font-size: 17px;
+            Rectangle {
+                x: root.time-col;
+                width: root.area-w;
+                clip: true;
+                // Day view: just the selected day, sliding with the lessons.
+                if root.day-mode: Text {
+                    x: root.shift - root.area-w;
+                    width: root.area-w;
+                    height: parent.height;
+                    text: root.prev-in-week ? root.days[root.sel-day - 1].long : root.prev-days[root.prev-days.length - 1].long;
+                    color: Theme.text;
+                    font-size: 19px;
                     font-weight: 700;
                     horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                if root.day-mode: Text {
+                    x: root.shift;
+                    width: root.area-w;
+                    height: parent.height;
+                    text: root.days[root.sel-day].long;
+                    color: root.days[root.sel-day].today ? Theme.accent : Theme.text;
+                    font-size: 19px;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                if root.day-mode: Text {
+                    x: root.shift + root.area-w;
+                    width: root.area-w;
+                    height: parent.height;
+                    text: root.next-in-week ? root.days[root.sel-day + 1].long : root.next-days[0].long;
+                    color: Theme.text;
+                    font-size: 19px;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                // Week view: the weekday strip, sliding with the grid.
+                if !root.day-mode: HeaderStrip {
+                    x: root.shift - root.area-w;
+                    width: root.area-w;
+                    height: parent.height;
+                    days: root.prev-days;
+                }
+                if !root.day-mode: HeaderStrip {
+                    x: root.shift;
+                    width: root.area-w;
+                    height: parent.height;
+                    days: root.days;
+                    select-day(i) => { root.select-day(i); }
+                }
+                if !root.day-mode: HeaderStrip {
+                    x: root.shift + root.area-w;
+                    width: root.area-w;
+                    height: parent.height;
+                    days: root.next-days;
                 }
             }
         }
@@ -223,26 +554,33 @@ export component WeekView inherits Rectangle {
         // Grid
         grid-area := Rectangle {
             property <int> span: max(1, root.grid-end - root.grid-start);
-            // Fit the day on screen when possible, scroll otherwise.
-            property <length> ppm: max(1.15px, (self.height - 20px) / span);
+            // Fit the day on screen when there is room; otherwise scroll vertically
+            // (like the official app) so three-line cells stay readable.
+            property <length> ppm: max(1.3px, (self.height - 20px) / span);
             background: Theme.bg;
 
             swipe := SwipeGestureHandler {
                 handle-swipe-left: true;
                 handle-swipe-right: true;
                 swiped => {
-                    if self.current-position.x > self.pressed-position.x {
-                        root.prev-week();
+                    // A short flick snaps back; otherwise settle on the neighbour.
+                    if abs(self.current-position.x - self.pressed-position.x) < root.area-w / 6 {
+                        root.go(0, self.current-position.x - self.pressed-position.x);
                     } else {
-                        root.next-week();
+                        root.go(
+                            self.current-position.x > self.pressed-position.x ? -1 : 1,
+                            self.current-position.x - self.pressed-position.x);
                     }
+                }
+                cancelled => {
+                    root.go(0, self.current-position.x - self.pressed-position.x);
                 }
 
                 Flickable {
                     content-height: grid-area.span * grid-area.ppm + 20px;
                     content-width: self.width;
 
-                    // period boundaries + times
+                    // period boundaries + times (fixed, not sliding)
                     for p in root.periods: Rectangle {
                         y: (p.start - root.grid-start) * grid-area.ppm;
                         height: (p.end - p.start) * grid-area.ppm;
@@ -275,62 +613,70 @@ export component WeekView inherits Rectangle {
                         }
                     }
 
-                    // holiday columns
-                    for d[i] in root.days: Rectangle {
-                        visible: d.holiday != "";
-                        x: root.time-col + i * root.col-w + 1px;
-                        width: root.col-w - 2px;
+                    // sliding strip: previous | current | next
+                    Rectangle {
+                        x: root.time-col;
                         y: 0;
+                        width: root.area-w;
                         height: grid-area.span * grid-area.ppm;
-                        background: Theme.holiday;
-                        VerticalLayout {
-                            alignment: center;
-                            spacing: 6px;
-                            HorizontalLayout {
-                                alignment: center;
-                                Icon {
-                                    source: @image-url("icons/lock.svg");
-                                    tint: #1a1f2b;
-                                    width: 16px;
-                                    height: 16px;
-                                }
-                            }
-                            Text {
-                                text: d.holiday;
-                                color: #1a1f2b;
-                                font-size: 13px;
-                                font-weight: 700;
-                                wrap: word-wrap;
-                                horizontal-alignment: center;
-                            }
-                            Text {
-                                text: d.date;
-                                color: #1a1f2b;
-                                font-size: 12px;
-                                horizontal-alignment: center;
-                            }
+                        clip: true;
+                        DayColumns {
+                            x: root.shift - root.area-w;
+                            y: 0;
+                            width: root.area-w;
+                            height: parent.height;
+                            days: root.prev-in-week ? root.days : root.prev-days;
+                            lessons: root.prev-in-week ? root.lessons : root.prev-lessons;
+                            day-mode: root.day-mode;
+                            sel-day: root.prev-in-week ? root.sel-day - 1 : root.prev-days.length - 1;
+                            cmp: root.prev-in-week ? root.week-cmp : root.prev-cmp;
+                            today-index: root.prev-in-week ? root.today-index : root.prev-today-index;
+                            now-minute: root.now-minute;
+                            grid-start: root.grid-start;
+                            grid-end: root.grid-end;
+                            ppm: grid-area.ppm;
+                            col-w: root.col-w;
+                        }
+                        DayColumns {
+                            x: root.shift;
+                            y: 0;
+                            width: root.area-w;
+                            height: parent.height;
+                            days: root.days;
+                            lessons: root.lessons;
+                            day-mode: root.day-mode;
+                            sel-day: root.sel-day;
+                            cmp: root.week-cmp;
+                            today-index: root.today-index;
+                            now-minute: root.now-minute;
+                            grid-start: root.grid-start;
+                            grid-end: root.grid-end;
+                            ppm: grid-area.ppm;
+                            col-w: root.col-w;
+                            interactive: true;
+                            open-lesson(k) => { root.open-lesson(k); }
+                        }
+                        DayColumns {
+                            x: root.shift + root.area-w;
+                            y: 0;
+                            width: root.area-w;
+                            height: parent.height;
+                            days: root.next-in-week ? root.days : root.next-days;
+                            lessons: root.next-in-week ? root.lessons : root.next-lessons;
+                            day-mode: root.day-mode;
+                            sel-day: root.next-in-week ? root.sel-day + 1 : 0;
+                            cmp: root.next-in-week ? root.week-cmp : root.next-cmp;
+                            today-index: root.next-in-week ? root.today-index : root.next-today-index;
+                            now-minute: root.now-minute;
+                            grid-start: root.grid-start;
+                            grid-end: root.grid-end;
+                            ppm: grid-area.ppm;
+                            col-w: root.col-w;
                         }
                     }
-
-                    for l in root.lessons: LessonCell {
-                        lesson: l;
-                        past: root.is-past(l);
-                        x: root.time-col + l.day * root.col-w + l.x * root.col-w + 1.5px;
-                        width: l.w * root.col-w - 3px;
-                        y: (l.start - root.grid-start) * grid-area.ppm + 1.5px;
-                        height: max(16px, (l.end - l.start) * grid-area.ppm - 3px);
-                        clicked => { root.open-lesson(l.key); }
-                    }
-
-                    // current time
-                    if root.week-cmp == 0 && root.now-minute >= root.grid-start && root.now-minute <= root.grid-end: Rectangle {
-                        y: (root.now-minute - root.grid-start) * grid-area.ppm - 1px;
-                        height: 2px;
-                        x: root.time-col;
-                        width: parent.width - root.time-col;
-                        background: Theme.now-line;
-                    }
-                    if root.week-cmp == 0 && root.now-minute >= root.grid-start && root.now-minute <= root.grid-end: Rectangle {
+                    // current time label in the time column
+                    if root.week-cmp == 0 && root.now-minute >= root.grid-start && root.now-minute <= root.grid-end
+                        && (!root.day-mode || root.sel-day == root.today-index): Rectangle {
                         y: (root.now-minute - root.grid-start) * grid-area.ppm - 9px;
                         x: 2px;
                         width: root.time-col - 4px;
@@ -350,6 +696,8 @@ export component WeekView inherits Rectangle {
             }
 
             if root.state.loading && root.lessons.length == 0: Spinner {
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 3;
                 indeterminate: true;
                 width: 32px;
                 height: 32px;

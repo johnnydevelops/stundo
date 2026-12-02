@@ -18,7 +18,7 @@ use std::{
 
 use chrono::{Datelike, Days, Local, NaiveDate};
 use serde::{Deserialize, Serialize};
-use slint::{ComponentHandle, Weak};
+use slint::{ComponentHandle, Model as _, Weak};
 use tokio::sync::Mutex;
 use untis_core::{
     AbsenceData, AppData, Backend, CalendarDetail, ClassRegEvent, ClassRole, Client, Demo,
@@ -476,7 +476,11 @@ fn apply_week(ui: &AppWindow, monday: NaiveDate, tt: &Timetable) {
     let week = monday.iso_week().week();
     app.set_week_label(ss(tr.week_label.replace("%n", &week.to_string())));
     app.set_month_label(ss(&tr.months[(monday + Days::new(3)).month0() as usize]));
+    let ndays = vm.days.len() as i32;
     app.set_days(model(vm.days));
+    if app.get_sel_day() >= ndays {
+        app.set_sel_day(ndays - 1);
+    }
     app.set_periods(model(vm.periods));
     app.set_lessons(model(vm.lessons));
     app.set_grid_start(vm.grid_start);
@@ -484,6 +488,68 @@ fn apply_week(ui: &AppWindow, monday: NaiveDate, tt: &Timetable) {
     app.set_today_index(vm.today_index);
     update_now(ui);
     st(|s| s.week_entries = vm.entries);
+    apply_neighbor(ui, monday, -1);
+    apply_neighbor(ui, monday, 1);
+}
+
+/// Fills the previous/next week panels (shown while swiping) from the cache.
+fn apply_neighbor(ui: &AppWindow, current: NaiveDate, offset: i64) {
+    let monday = if offset < 0 {
+        current - Days::new(7)
+    } else {
+        current + Days::new(7)
+    };
+    let tt = store()
+        .cache_get::<Timetable>(&week_key(monday))
+        .map(|(t, _)| t)
+        .unwrap_or_default();
+    let tr = tr(ui);
+    let grid = st(|s| s.timegrid.clone());
+    let vm = views::week_vm(&tt, &grid, monday, today(), &tr);
+    let app = ui.global::<App>();
+    if offset < 0 {
+        app.set_prev_days(model(vm.days));
+        app.set_prev_lessons(model(vm.lessons));
+        app.set_prev_cmp(week_cmp(monday));
+        app.set_prev_today_index(vm.today_index);
+    } else {
+        app.set_next_days(model(vm.days));
+        app.set_next_lessons(model(vm.lessons));
+        app.set_next_cmp(week_cmp(monday));
+        app.set_next_today_index(vm.today_index);
+    }
+}
+
+/// Loads a neighbouring week into the cache in the background so swiping shows it.
+fn prefetch_week(monday: NaiveDate) {
+    if store().cache_get::<Timetable>(&week_key(monday)).is_some() {
+        return;
+    }
+    let end = monday + Days::new(6);
+    runtime().spawn(async move {
+        let handle = client();
+        let mut guard = handle.lock().await;
+        let result = match ensure(&mut guard).await {
+            Ok(c) => {
+                let (kind, id) = own_element(c);
+                c.timetable(kind, id, monday, end).await
+            }
+            Err(e) => Err(e),
+        };
+        drop(guard);
+        if let Ok(tt) = result {
+            store().cache_put(&week_key(monday), &tt);
+            on_ui(move |ui| {
+                if let Some(current) = st(|s| s.monday) {
+                    if current - Days::new(7) == monday {
+                        apply_neighbor(ui, current, -1);
+                    } else if current + Days::new(7) == monday {
+                        apply_neighbor(ui, current, 1);
+                    }
+                }
+            });
+        }
+    });
 }
 
 fn apply_week_from_cache(ui: &AppWindow) {
@@ -521,6 +587,34 @@ fn update_now(ui: &AppWindow) {
 
 use chrono::Timelike;
 
+/// Previous/next week, or previous/next day in day view (crossing week boundaries).
+fn step(dir: i64) {
+    with_ui_now(|ui| {
+        let app = ui.global::<App>();
+        let monday = st(|s| s.monday).unwrap_or_else(|| monday_of(today()));
+        if !app.get_day_mode() {
+            load_week(if dir < 0 {
+                monday - Days::new(7)
+            } else {
+                monday + Days::new(7)
+            });
+            return;
+        }
+        let ndays = app.get_days().row_count().max(1) as i32;
+        let day = app.get_sel_day() + dir as i32;
+        if day < 0 {
+            // Last day of the previous week; clamped once its days are known.
+            app.set_sel_day(i32::MAX);
+            load_week(monday - Days::new(7));
+        } else if day >= ndays {
+            app.set_sel_day(0);
+            load_week(monday + Days::new(7));
+        } else {
+            app.set_sel_day(day);
+        }
+    });
+}
+
 fn load_week(monday: NaiveDate) {
     st(|s| s.monday = Some(monday));
     // Clear the grid while switching to a week without cache.
@@ -537,6 +631,8 @@ fn load_week(monday: NaiveDate) {
         }
     });
     let end = monday + Days::new(6);
+    prefetch_week(monday - Days::new(7));
+    prefetch_week(monday + Days::new(7));
     load!(
         Timetable,
         week_key(monday),
@@ -989,15 +1085,42 @@ pub fn run(data_dir: PathBuf, lang: &str) {
     app.on_refresh(|| {
         with_ui_now(|ui| show_view(current_view(ui), true));
     });
-    app.on_prev_week(|| {
-        let m = st(|s| s.monday).unwrap_or_else(|| monday_of(today()));
-        load_week(m - Days::new(7));
+    app.on_prev_week(|| step(-1));
+    app.on_next_week(|| step(1));
+    app.on_this_week(|| {
+        with_ui_now(|ui| {
+            let app = ui.global::<App>();
+            let t = today();
+            let wd = t.weekday().num_days_from_monday() as i32;
+            if app.get_day_mode() && wd >= 5 {
+                // Weekend in day view: show next Monday.
+                app.set_sel_day(0);
+                load_week(monday_of(t) + Days::new(7));
+            } else {
+                app.set_sel_day(wd.min(4));
+                load_week(monday_of(t));
+            }
+        });
     });
-    app.on_next_week(|| {
-        let m = st(|s| s.monday).unwrap_or_else(|| monday_of(today()));
-        load_week(m + Days::new(7));
+    app.on_select_day(|i| {
+        with_ui_now(|ui| {
+            let app = ui.global::<App>();
+            app.set_sel_day(i);
+            app.set_day_mode(true);
+        });
     });
-    app.on_this_week(|| load_week(monday_of(today())));
+    app.on_toggle_mode(|| {
+        with_ui_now(|ui| {
+            let app = ui.global::<App>();
+            if app.get_day_mode() {
+                app.set_day_mode(false);
+            } else {
+                let t = app.get_today_index();
+                app.set_sel_day(if t >= 0 { t } else { 0 });
+                app.set_day_mode(true);
+            }
+        });
+    });
     app.on_open_lesson(|k| {
         with_ui_now(|ui| {
             if let Some(e) = st(|s| s.week_entries.get(k as usize).cloned()) {
@@ -1036,6 +1159,50 @@ pub fn run(data_dir: PathBuf, lang: &str) {
     ui.run().expect("run event loop");
 }
 
+/// Without a frame-rate vote, Android's adaptive refresh rate guesses one per moment
+/// (often 60 Hz). Vote for the display's maximum on our window; the system ignores the
+/// vote while the app is idle (no frames posted), so this costs nothing when static.
+///
+/// `ANativeWindow_setFrameRate` exists from API 30 while we support API 26, so it is
+/// looked up at runtime instead of linked.
+#[cfg(target_os = "android")]
+fn request_high_refresh_rate(app: slint::android::AndroidApp) {
+    type SetFrameRate = unsafe extern "C" fn(*mut std::ffi::c_void, f32, i8) -> i32;
+    // SAFETY: plain dlopen/dlsym on a system library; the symbol has the documented
+    // signature `int32_t ANativeWindow_setFrameRate(ANativeWindow*, float, int8_t)`.
+    let set_frame_rate: Option<SetFrameRate> = unsafe {
+        let lib = libc::dlopen(c"libandroid.so".as_ptr(), libc::RTLD_NOW);
+        let sym = if lib.is_null() {
+            std::ptr::null_mut()
+        } else {
+            libc::dlsym(lib, c"ANativeWindow_setFrameRate".as_ptr())
+        };
+        (!sym.is_null()).then(|| std::mem::transmute::<*mut libc::c_void, SetFrameRate>(sym))
+    };
+    let Some(set_frame_rate) = set_frame_rate else {
+        log::info!("ANativeWindow_setFrameRate unavailable (Android < 11)");
+        return;
+    };
+    std::thread::spawn(move || {
+        let mut last: Option<usize> = None;
+        loop {
+            // The window is recreated on every resume; re-apply when it changes.
+            let current = app.native_window();
+            let ptr = current.as_ref().map(|w| w.ptr().as_ptr() as usize);
+            if ptr != last {
+                if let Some(w) = &current {
+                    // SAFETY: `w` keeps the window alive for the duration of the call.
+                    // 0 = ANATIVEWINDOW_FRAME_RATE_COMPATIBILITY_DEFAULT
+                    let rc = unsafe { set_frame_rate(w.ptr().as_ptr().cast(), 120.0, 0) };
+                    log::info!("requested 120 Hz on new window (rc={rc})");
+                }
+                last = ptr;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(500));
+        }
+    });
+}
+
 #[cfg(target_os = "android")]
 #[unsafe(no_mangle)]
 fn android_main(app: slint::android::AndroidApp) {
@@ -1048,6 +1215,7 @@ fn android_main(app: slint::android::AndroidApp) {
         .internal_data_path()
         .unwrap_or_else(|| PathBuf::from("/data/local/tmp/untisx"));
     let lang = app.config().language().unwrap_or_default();
+    request_high_refresh_rate(app.clone());
     slint::android::init(app).expect("init slint android backend");
     run(data_dir, &lang);
 }

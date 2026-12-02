@@ -21,6 +21,8 @@ macro_rules! tr_strings {
             $(pub $f: String,)*
             pub weekdays: Vec<String>,
             pub months: Vec<String>,
+            pub weekdays_long: Vec<String>,
+            pub months_long: Vec<String>,
         }
 
         impl Tr {
@@ -30,6 +32,8 @@ macro_rules! tr_strings {
                         $($f: s.[<get_ $f>]().to_string(),)*
                         weekdays: s.get_weekdays().iter().map(|x| x.to_string()).collect(),
                         months: s.get_months().iter().map(|x| x.to_string()).collect(),
+                        weekdays_long: s.get_weekdays_long().iter().map(|x| x.to_string()).collect(),
+                        months_long: s.get_months_long().iter().map(|x| x.to_string()).collect(),
                     }
                 }
             }
@@ -40,6 +44,7 @@ macro_rules! tr_strings {
 tr_strings!(
     date_format,
     date_format_short,
+    date_format_long,
     decimal_separator,
     week_label,
     today,
@@ -127,6 +132,17 @@ impl Tr {
         self.date_format
             .replace("%wd", self.weekday(d))
             .replace("%mon", &self.months[d.month0() as usize])
+            .replace("%d", &d.day().to_string())
+    }
+
+    /// "Wednesday, November 25" / "Mittwoch, 25. November"
+    pub fn date_long(&self, d: NaiveDate) -> String {
+        self.date_format_long
+            .replace(
+                "%wd",
+                &self.weekdays_long[d.weekday().num_days_from_monday() as usize],
+            )
+            .replace("%mon", &self.months_long[d.month0() as usize])
             .replace("%d", &d.day().to_string())
     }
 
@@ -351,6 +367,77 @@ fn cell_lines(e: &TimetableEntry) -> (String, String, String, bool) {
     }
 }
 
+/// A replaced element (substitute teacher, new room), shown as a chip like the official app.
+fn added(e: &TimetableEntry, kind: &str) -> bool {
+    !e.removed_elements(kind).is_empty()
+        || e.elements(kind)
+            .iter()
+            .any(|x| matches!(x.status.as_str(), "ADDED" | "SUBSTITUTED"))
+}
+
+/// "Donath (Don)": the full name WebUntis gives students, plus the short code used in
+/// the timetable grid.
+fn full_names(elements: Vec<&untis_core::EntryElement>) -> String {
+    elements
+        .iter()
+        .map(|x| {
+            if x.long_name.is_empty() || x.long_name == x.short_name {
+                x.short_name.clone()
+            } else {
+                format!("{} ({})", x.long_name, x.short_name)
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+fn removed_names(e: &TimetableEntry, kind: &str) -> String {
+    e.removed_elements(kind)
+        .iter()
+        .map(|x| {
+            if x.long_name.is_empty() {
+                x.short_name.as_str()
+            } else {
+                x.long_name.as_str()
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+/// Rooms show their short name (the long one is often just "Klassenraum").
+fn long_or_short_rooms(e: &TimetableEntry) -> String {
+    let rooms = names(e, "ROOM");
+    if rooms.is_empty() {
+        names(e, "CLASS")
+    } else {
+        rooms
+    }
+}
+
+fn cell_note(e: &TimetableEntry) -> String {
+    [
+        e.substitution_text.as_str(),
+        e.lesson_info.as_deref().unwrap_or(""),
+        e.lesson_text.as_str(),
+    ]
+    .iter()
+    .map(|s| s.trim())
+    .find(|s| !s.is_empty())
+    .unwrap_or("")
+    .to_string()
+}
+
+fn span_m(start: i32, end: i32) -> String {
+    format!(
+        "{:02}:{:02}–{:02}:{:02}",
+        start / 60,
+        start % 60,
+        end / 60,
+        end % 60
+    )
+}
+
 pub fn has_homework(e: &TimetableEntry) -> bool {
     e.icons
         .iter()
@@ -466,6 +553,7 @@ pub fn week_vm(
             })
             .unwrap_or_default();
         days.push(DayHeader {
+            long: ss(tr.date_long(date)),
             weekday: ss(tr.weekday(date)),
             date: ss(format!("{}.{}.", date.day(), date.month())),
             today: date == today,
@@ -501,8 +589,20 @@ pub fn week_vm(
                 line1: ss(&l1),
                 line2: ss(&l2),
                 line3: ss(&l3),
-                line1_changed: teacher_first && !e.removed_elements("TEACHER").is_empty(),
-                line3_changed: !e.removed_elements("ROOM").is_empty(),
+                line1_added: if teacher_first {
+                    added(e, "TEACHER")
+                } else {
+                    added(e, "SUBJECT")
+                },
+                line2_added: teacher_first && added(e, "SUBJECT"),
+                line3_added: added(e, "ROOM") || (names(e, "ROOM").is_empty() && added(e, "CLASS")),
+                time_text: ss(span_m(start, end)),
+                title: ss(subject_long(e)),
+                teacher: ss(long_names(e, "TEACHER")),
+                teacher_old: ss(removed_names(e, "TEACHER")),
+                room: ss(long_or_short_rooms(e)),
+                room_old: ss(removed_names(e, "ROOM")),
+                note: ss(cell_note(e)),
                 color: hex_color(e.color.as_deref()),
                 state: lesson_state(e),
                 homework: has_homework(e),
@@ -584,27 +684,6 @@ fn status_of(e: &TimetableEntry, tr: &Tr) -> (String, Tone) {
             }
         }
         LessonState::Regular => (String::new(), Tone::Neutral),
-    }
-}
-
-/// Element list with replaced ones: "Zimmermann (instead of Müller)".
-fn with_removed(e: &TimetableEntry, kind: &str, tr: &Tr) -> String {
-    let current = long_names(e, kind);
-    let removed: Vec<String> = e
-        .removed_elements(kind)
-        .iter()
-        .map(|x| {
-            if x.long_name.is_empty() {
-                x.short_name.clone()
-            } else {
-                x.long_name.clone()
-            }
-        })
-        .collect();
-    if removed.is_empty() {
-        current
-    } else {
-        format!("{current} ({})", Tr::x(&tr.instead_of, &removed.join(", ")))
     }
 }
 
@@ -754,10 +833,10 @@ pub fn detail_vm(e: &TimetableEntry, detail: Option<&CalendarDetail>, tr: &Tr) -
         subject: ss(subject_long(e)),
         status: ss(status),
         status_tone,
-        room: ss(with_removed(e, "ROOM", tr)),
-        room_changed: !e.removed_elements("ROOM").is_empty(),
-        teacher: ss(with_removed(e, "TEACHER", tr)),
-        teacher_changed: !e.removed_elements("TEACHER").is_empty(),
+        room: ss(long_or_short_rooms(e)),
+        room_old: ss(removed_names(e, "ROOM")),
+        teacher: ss(full_names(e.elements("TEACHER"))),
+        teacher_old: ss(full_names(e.removed_elements("TEACHER"))),
         items: model(items),
     }
 }

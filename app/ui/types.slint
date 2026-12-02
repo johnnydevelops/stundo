@@ -31,6 +31,7 @@ export struct ListState {
 }
 
 export struct DayHeader {
+    long: string,      // "Wednesday, November 25" (day view header)
     weekday: string,
     date: string,
     today: bool,
@@ -56,11 +57,21 @@ export struct Lesson {
     x: float,   // horizontal position / width within the day column, 0..1
     w: float,
     // Cell lines, top to bottom (official layout: teacher, subject, room).
+    // `*-added` marks a replacement (substitute teacher, new room), shown as a chip.
     line1: string,
     line2: string,
     line3: string,
-    line1-changed: bool,
-    line3-changed: bool,
+    line1-added: bool,
+    line2-added: bool,
+    line3-added: bool,
+    // Day view: long names, replaced elements (crossed out) and notes.
+    time-text: string,
+    title: string,
+    teacher: string,
+    teacher-old: string,
+    room: string,
+    room-old: string,
+    note: string,
     color: color,
     state: LessonState,
     homework: bool,
@@ -100,9 +111,10 @@ export struct LessonDetail {
     subject: string,
     status: string,
     status-tone: Tone,
+    // Current elements; `*-old` are the replaced ones, shown crossed out.
     room: string,
-    room-changed: bool,
+    room-old: string,
     teacher: string,
-    teacher-changed: bool,
+    teacher-old: string,
     items: [DetailItem],
 }

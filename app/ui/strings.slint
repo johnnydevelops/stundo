@@ -6,6 +6,16 @@ export global Strings {
     // Date formatting. %wd = weekday, %d = day of month, %mon = month name.
     out property <string> date-format: @tr("%wd, %mon %d");
     out property <string> date-format-short: @tr("%mon %d");
+    // Long form for the day view header, with full weekday and month names.
+    out property <string> date-format-long: @tr("%wd, %mon %d");
+    out property <[string]> weekdays-long: [
+        @tr("Monday"), @tr("Tuesday"), @tr("Wednesday"), @tr("Thursday"), @tr("Friday"),
+        @tr("Saturday"), @tr("Sunday"),
+    ];
+    out property <[string]> months-long: [
+        @tr("January"), @tr("February"), @tr("March"), @tr("April"), @tr("May"), @tr("June"),
+        @tr("July"), @tr("August"), @tr("September"), @tr("October"), @tr("November"), @tr("December"),
+    ];
     out property <string> decimal-separator: @tr("decimal-separator" => ".");
     out property <[string]> weekdays: [@tr("Mon"), @tr("Tue"), @tr("Wed"), @tr("Thu"), @tr("Fri"), @tr("Sat"), @tr("Sun")];
     out property <[string]> months: [

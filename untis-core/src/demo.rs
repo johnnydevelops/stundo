@@ -484,7 +484,7 @@ fn grid_entry(l: &Lesson) -> Value {
     let change = l.change();
     let teacher = match change {
         Change::Substitution((short, long)) => json!([{
-            "current": element("TEACHER", short, long, "SUBSTITUTED"),
+            "current": element("TEACHER", short, long, "ADDED"),
             "removed": element("TEACHER", s.teacher.0, s.teacher.1, "REMOVED"),
         }]),
         _ => {
@@ -493,7 +493,7 @@ fn grid_entry(l: &Lesson) -> Value {
     };
     let room = match change {
         Change::RoomChange(new) => json!([{
-            "current": element("ROOM", new, "Ausweichraum", "SUBSTITUTED"),
+            "current": element("ROOM", new, "Ausweichraum", "ADDED"),
             "removed": element("ROOM", s.room, s.room, "REMOVED"),
         }]),
         _ => json!([{ "current": element("ROOM", s.room, s.room, "REGULAR"), "removed": null }]),

@@ -52,12 +52,22 @@ export global App {
     in property <[DayHeader]> days;
     in property <[Period]> periods;
     in property <[Lesson]> lessons;
+    in property <[DayHeader]> prev-days;
+    in property <[Lesson]> prev-lessons;
+    in property <int> prev-cmp: -1;
+    in property <int> prev-today-index: -1;
+    in property <[DayHeader]> next-days;
+    in property <[Lesson]> next-lessons;
+    in property <int> next-cmp: 1;
+    in property <int> next-today-index: -1;
     in property <int> grid-start: 480;
     in property <int> grid-end: 960;
     in property <int> now-minute: 0;
     in property <string> now-text;
     in property <int> today-index: -1;
     in property <int> week-cmp: 0;
+    in-out property <bool> day-mode;
+    in-out property <int> sel-day;
     in property <string> day-of-month;
     in property <ListState> timetable-state;
 
@@ -96,6 +106,8 @@ export global App {
     callback prev-week();
     callback next-week();
     callback this-week();
+    callback select-day(int);
+    callback toggle-mode();
     callback open-lesson(int);
     callback row-clicked(ListKind, int);
 }
@@ -113,7 +125,8 @@ component GroupItem inherits Rectangle {
     in property <bool> clickable: true;
     callback clicked();
     height: 62px;
-    background: ta.pressed && root.clickable ? Theme.surface-2 : transparent;
+    background: ta.pressed && root.clickable ? Theme.surface-2 : Theme.surface-2.with-alpha(0);
+    animate background { duration: 120ms; }
     HorizontalLayout {
         padding-left: 18px;
         padding-right: 14px;
@@ -259,7 +272,8 @@ component TodayCard inherits Rectangle {
                 font-weight: 700;
             }
             if App.home-lessons.length == 0 && App.today-state.loading: HorizontalLayout {
-                alignment: start;
+                alignment: center;
+                padding: 12px;
                 Spinner {
                     width: 22px;
                     height: 22px;
@@ -284,7 +298,8 @@ component TodayCard inherits Rectangle {
                 }
                 Rectangle {
                     height: max(58px, lines.preferred-height);
-                    background: ta.pressed ? Theme.surface-2 : transparent;
+                    background: ta.pressed ? Theme.surface-2 : Theme.surface-2.with-alpha(0);
+                    animate background { duration: 120ms; }
                     border-radius: 6px;
                     Rectangle {
                         x: 2px;
@@ -357,6 +372,10 @@ component TodayCard inherits Rectangle {
 }
 
 component HomePage inherits ScrollView {
+    property <float> fade: 0;
+    animate fade { duration: 180ms; }
+    init => { self.fade = 1; }
+    opacity: fade;
     VerticalLayout {
         alignment: start;
         padding: Theme.pad;
@@ -460,6 +479,10 @@ component HomePage inherits ScrollView {
 // ---------------------------------------------------------------------------
 
 component ProfilePage inherits ScrollView {
+    property <float> fade: 0;
+    animate fade { duration: 180ms; }
+    init => { self.fade = 1; }
+    opacity: fade;
     VerticalLayout {
         alignment: start;
         padding: Theme.pad;
@@ -566,7 +589,7 @@ component ProfilePage inherits ScrollView {
 // Lesson detail
 // ---------------------------------------------------------------------------
 
-component DetailPage inherits VerticalLayout {
+component DetailBody inherits VerticalLayout {
     Rectangle {
         background: Theme.surface;
         height: 64px;
@@ -636,15 +659,26 @@ component DetailPage inherits VerticalLayout {
                     }
                 }
             }
-            if App.detail.room != "": Text {
+            // Replaced elements are crossed out, like the official app: "~~Don~~ | Tx"
+            if App.detail.room-old != "": StyledText {
+                text: @markdown("~~\{App.detail.room-old}~~ | \{App.detail.room}");
+                default-color: Theme.text;
+                default-font-size: 17px;
+            }
+            if App.detail.room-old == "" && App.detail.room != "": Text {
                 text: App.detail.room;
-                color: App.detail.room-changed ? Theme.changed : Theme.text;
+                color: Theme.text;
                 font-size: 17px;
                 wrap: word-wrap;
             }
-            if App.detail.teacher != "": Text {
+            if App.detail.teacher-old != "": StyledText {
+                text: @markdown("~~\{App.detail.teacher-old}~~ | \{App.detail.teacher}");
+                default-color: Theme.text;
+                default-font-size: 17px;
+            }
+            if App.detail.teacher-old == "" && App.detail.teacher != "": Text {
                 text: App.detail.teacher;
-                color: App.detail.teacher-changed ? Theme.changed : Theme.text;
+                color: Theme.text;
                 font-size: 17px;
                 wrap: word-wrap;
             }
@@ -698,7 +732,7 @@ component DetailPage inherits VerticalLayout {
 // Lists
 // ---------------------------------------------------------------------------
 
-component ListScreen inherits VerticalLayout {
+component ListBody inherits VerticalLayout {
     in property <ListKind> kind;
     property <string> title: kind == ListKind.homework ? @tr("Homework")
         : kind == ListKind.classreg ? @tr("Class register")
@@ -739,6 +773,42 @@ component ListScreen inherits VerticalLayout {
     }
 }
 
+// Pages pushed on top of the main screen slide in from the right and fade in.
+component PushedPage inherits Rectangle {
+    property <length> enter: 56px;
+    property <float> fade: 0;
+    animate enter { duration: 240ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
+    animate fade { duration: 200ms; }
+    init => {
+        self.enter = 0px;
+        self.fade = 1;
+    }
+    opacity: fade;
+    Rectangle {
+        x: root.enter;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        @children
+    }
+}
+
+component DetailPage inherits PushedPage {
+    DetailBody {
+        width: parent.width;
+        height: parent.height;
+    }
+}
+
+component ListScreen inherits PushedPage {
+    in property <ListKind> kind;
+    ListBody {
+        width: parent.width;
+        height: parent.height;
+        kind: root.kind;
+    }
+}
+
 component MainScreen inherits VerticalLayout {
     Rectangle {
         vertical-stretch: 1;
@@ -755,6 +825,14 @@ component MainScreen inherits VerticalLayout {
             days: App.days;
             periods: App.periods;
             lessons: App.lessons;
+            prev-days: App.prev-days;
+            prev-lessons: App.prev-lessons;
+            prev-cmp: App.prev-cmp;
+            prev-today-index: App.prev-today-index;
+            next-days: App.next-days;
+            next-lessons: App.next-lessons;
+            next-cmp: App.next-cmp;
+            next-today-index: App.next-today-index;
             grid-start: App.grid-start;
             grid-end: App.grid-end;
             now-minute: App.now-minute;
@@ -762,9 +840,13 @@ component MainScreen inherits VerticalLayout {
             today-index: App.today-index;
             week-cmp: App.week-cmp;
             state: App.timetable-state;
-            prev-week => { App.prev-week(); }
-            next-week => { App.next-week(); }
-            this-week => { App.this-week(); }
+            day-mode: App.day-mode;
+            sel-day: App.sel-day;
+            prev => { App.prev-week(); }
+            next => { App.next-week(); }
+            go-today => { App.this-week(); }
+            select-day(i) => { App.select-day(i); }
+            toggle-mode => { App.toggle-mode(); }
             open-lesson(k) => { App.open-lesson(k); }
         }
         if App.tab == 2: ProfilePage {

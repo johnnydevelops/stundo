@@ -30,7 +30,9 @@ export global Theme {
     out property <color> warn: dark ? #f0a030 : #c77700;
     out property <color> bad: dark ? #f06a6e : #d7373c;
     out property <color> info: dark ? #6d9dff : #3d63f0;
-    out property <color> changed: dark ? #b28cff : #7b4fd6;
+    // Substitutions / changes, like the official app: teal outline + teal chip.
+    out property <color> changed: dark ? #2ec4a0 : #128a6f;
+    out property <color> on-changed: #08251e;
 
     out property <length> radius: 14px;
     out property <length> radius-small: 8px;

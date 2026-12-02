@@ -18,7 +18,8 @@ export component IconButton inherits Rectangle {
     width: 44px;
     height: 44px;
     border-radius: 22px;
-    background: ta.pressed ? Theme.surface-2 : transparent;
+    background: ta.pressed ? Theme.surface-2 : Theme.surface-2.with-alpha(0);
+    animate background { duration: 100ms; }
     opacity: enabled ? 1 : 0.35;
     Icon {
         source: root.icon;
@@ -174,6 +175,7 @@ component NavItem inherits Rectangle {
     in property <bool> active;
     callback clicked();
     property <color> c: root.active ? Theme.text : Theme.text-3;
+    animate c { duration: 150ms; }
     VerticalLayout {
         alignment: center;
         spacing: 3px;
@@ -249,18 +251,22 @@ export component RowItem inherits VerticalLayout {
     padding-left: Theme.pad;
     padding-right: Theme.pad;
     padding-bottom: 8px;
-    if root.item.section != "": Text {
-        text: root.item.section;
-        color: Theme.text-2;
-        font-size: 13px;
-        font-weight: 700;
-        height: self.preferred-height + 18px;
-        vertical-alignment: bottom;
-        wrap: word-wrap;
+    if root.item.section != "": VerticalLayout {
+        padding-top: 16px;
+        padding-bottom: 8px;
+        padding-left: 4px;
+        Text {
+            text: root.item.section;
+            color: Theme.text-2;
+            font-size: 14px;
+            font-weight: 700;
+            wrap: word-wrap;
+        }
     }
     Rectangle {
         border-radius: Theme.radius;
         background: ta.pressed && root.item.action >= 0 ? Theme.surface-2 : Theme.surface;
+        animate background { duration: 120ms; }
         opacity: root.item.muted ? 0.6 : 1;
         clip: true;
         HorizontalLayout {
@@ -378,12 +384,16 @@ export component ListPage inherits VerticalLayout {
             tone: Tone.bad;
         }
     }
-    if root.rows.length == 0 && root.state.loading: VerticalLayout {
+    if root.rows.length == 0 && root.state.loading: HorizontalLayout {
         alignment: center;
-        Spinner {
-            indeterminate: true;
-            width: 32px;
-            height: 32px;
+        padding-top: 48px;
+        VerticalLayout {
+            alignment: start;
+            Spinner {
+                indeterminate: true;
+                width: 32px;
+                height: 32px;
+            }
         }
     }
     if root.rows.length == 0 && !root.state.loading && root.state.error == "": EmptyState {

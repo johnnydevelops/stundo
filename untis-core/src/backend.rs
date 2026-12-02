@@ -49,19 +49,26 @@ pub trait Backend {
     // --- Batch 2. Defaults return `Error::Unsupported` until implemented. ---
 
     /// Classes, teachers, rooms (and for parents: children) whose timetable the user
-    /// may open, own class first.
+    /// may open, own class first. Order: students (parents only), classes, teachers,
+    /// rooms. Kinds the account may not open are simply missing (a student usually gets
+    /// only the own class and all teachers; rooms need extra rights).
     async fn timetable_elements(&mut self) -> Result<Vec<TimetableElement>> {
         Err(Error::Unsupported)
     }
-    /// Office hours (Sprechstunden) around a date.
+    /// Office hours (Sprechstunden) of the week containing `date`. An empty list is
+    /// normal (many schools publish none). Entries without a time (start = end = 00:00)
+    /// are "by appointment", explained in `text`.
     async fn office_hours(&mut self, _date: NaiveDate) -> Result<Vec<OfficeHour>> {
         Err(Error::Unsupported)
     }
-    /// One full inbox message including attachments.
+    /// One full inbox message including attachments. `Unsupported` if the role may not
+    /// read messages.
     async fn message(&mut self, _id: i64) -> Result<MessageDetail> {
         Err(Error::Unsupported)
     }
-    /// Lehrstoff of the user's own lessons in a range, for the per-subject history.
+    /// Lehrstoff of the user's own lessons in a range, for the per-subject history,
+    /// sorted by time. Live this costs many requests (≈ 60 and 4 s for four months), so
+    /// call it in the background and cache the result.
     async fn lesson_topics(
         &mut self,
         _start: NaiveDate,
@@ -73,7 +80,8 @@ pub trait Backend {
     async fn download(&mut self, _attachment: &Attachment) -> Result<Vec<u8>> {
         Err(Error::Unsupported)
     }
-    /// Rooms that are free for the whole given interval (if room timetables are visible).
+    /// Rooms that are free for the whole given interval (school-local times). Works even
+    /// where room timetables are not visible; `Unsupported` if the server refuses.
     async fn free_rooms(
         &mut self,
         _start: NaiveDateTime,
@@ -81,11 +89,15 @@ pub trait Backend {
     ) -> Result<Vec<TimetableElement>> {
         Err(Error::Unsupported)
     }
-    /// Parent accounts: the children that can be shown (empty for other roles).
+    /// Parent accounts: the children that can be shown (empty for other roles). Live,
+    /// this is filled by [`app_data`](Self::app_data); call that first.
     fn students(&self) -> Vec<StudentRef> {
         Vec::new()
     }
-    /// Parent accounts: switches whose data the student-specific calls return.
+    /// Parent accounts: switches whose data the student-specific calls return
+    /// (timetable/lesson detail of the session's own person, homework, exams, absences,
+    /// Klassenbuch, class services, grades, lesson topics). The first child is active
+    /// initially; ids that are not children are ignored.
     fn set_active_student(&mut self, _id: i64) {}
 }
 

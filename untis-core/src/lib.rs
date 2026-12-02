@@ -12,6 +12,7 @@ pub mod de;
 pub mod demo;
 pub mod models;
 pub mod qr;
+mod wire;
 
 use std::sync::Arc;
 
@@ -63,6 +64,12 @@ pub type Result<T> = std::result::Result<T, Error>;
 /// Builds a reqwest client with rustls + ring and the bundled Mozilla root store, so it
 /// behaves identically on Linux, Android and iOS without platform TLS glue.
 pub fn http_client(jar: Arc<Jar>) -> Result<HttpClient> {
+    build_http(jar, false)
+}
+
+/// `follow_redirects` is only for downloads from external storage; API calls must see
+/// redirects, because that is how an expired session shows up.
+fn build_http(jar: Arc<Jar>, follow_redirects: bool) -> Result<HttpClient> {
     let roots = rustls::RootCertStore {
         roots: webpki_roots::TLS_SERVER_ROOTS.to_vec(),
     };
@@ -79,7 +86,11 @@ pub fn http_client(jar: Arc<Jar>) -> Result<HttpClient> {
         .user_agent(USER_AGENT)
         .gzip(true)
         // Expired sessions answer with a redirect to the login page; surface it.
-        .redirect(reqwest::redirect::Policy::none())
+        .redirect(if follow_redirects {
+            reqwest::redirect::Policy::limited(5)
+        } else {
+            reqwest::redirect::Policy::none()
+        })
         .build()?)
 }
 
@@ -142,6 +153,9 @@ pub struct Untis {
     session: Option<Session>,
     jwt: Option<String>,
     credentials: Option<Credentials>,
+    /// Parent accounts: the children (filled by `app_data`) and the one being shown.
+    pub(crate) children: Vec<StudentRef>,
+    pub(crate) active_student: Option<i64>,
 }
 
 impl Untis {
@@ -169,6 +183,8 @@ impl Untis {
             session: None,
             jwt: None,
             credentials: None,
+            children: Vec::new(),
+            active_student: None,
         })
     }
 
@@ -223,6 +239,8 @@ impl Untis {
         self.session = None;
         self.jwt = None;
         self.credentials = None;
+        self.children.clear();
+        self.active_student = None;
         Ok(())
     }
 
@@ -327,6 +345,117 @@ impl Untis {
         unreachable!()
     }
 
+    /// GETs several bearer endpoints, at most `limit` in flight at once, and returns the
+    /// results in request order. Requests that hit an expired token or session are
+    /// retried one by one through [`get_bearer`](Self::get_bearer), which refreshes the
+    /// token or logs in again.
+    pub(crate) async fn get_bearer_many<T: DeserializeOwned>(
+        &mut self,
+        requests: &[(String, Vec<(String, String)>)],
+        limit: usize,
+    ) -> Vec<Result<T>> {
+        let mut out = Vec::with_capacity(requests.len());
+        for chunk in requests.chunks(limit.max(1)) {
+            let results: Vec<Result<T>> = match self.token(false).await {
+                Ok(token) if self.session.is_some() => {
+                    let this = &*self;
+                    join_all(chunk.iter().map(|(p, q)| this.bearer_with(&token, p, q))).await
+                }
+                _ => chunk.iter().map(|_| Err(Error::SessionExpired)).collect(),
+            };
+            for ((path, query), r) in chunk.iter().zip(results) {
+                let stale = match &r {
+                    Err(Error::SessionExpired) => true,
+                    Err(Error::Status { status, .. }) => *status == StatusCode::UNAUTHORIZED,
+                    _ => false,
+                };
+                out.push(if stale {
+                    self.get_bearer(path, query).await
+                } else {
+                    r
+                });
+            }
+        }
+        out
+    }
+
+    async fn bearer_with<T: DeserializeOwned, Q: Serialize + ?Sized>(
+        &self,
+        token: &str,
+        path: &str,
+        query: &Q,
+    ) -> Result<T> {
+        let res = self
+            .http
+            .get(self.url(path)?)
+            .query(query)
+            .bearer_auth(token)
+            .send()
+            .await?;
+        Self::decode(path, res).await
+    }
+
+    /// Resolves an attachment link: absolute URLs as they are, `/…` against the server,
+    /// anything else against `/WebUntis/`.
+    pub(crate) fn resolve_link(&self, link: &str) -> Result<Url> {
+        if link.starts_with('/') {
+            return self.url(link);
+        }
+        match Url::parse(link) {
+            Ok(u) => Ok(u),
+            Err(_) => Ok(self.base.join("WebUntis/")?.join(link)?),
+        }
+    }
+
+    /// Downloads a file. URLs on the school's server get the session cookie and bearer
+    /// token (with re-login); other hosts only get `headers`. A redirect to another host
+    /// (file storage) is followed; one on the same host means the session expired.
+    pub(crate) async fn download_bytes(
+        &mut self,
+        url: Url,
+        headers: &[(String, String)],
+    ) -> Result<Vec<u8>> {
+        if url.host_str() != self.base.host_str() {
+            return external_bytes(url, headers).await;
+        }
+        self.ensure_session()?;
+        match self.download_once(&url, headers).await {
+            Err(Error::SessionExpired) if self.credentials.is_some() => {
+                self.relogin().await?;
+                self.download_once(&url, headers).await
+            }
+            r => r,
+        }
+    }
+
+    async fn download_once(&mut self, url: &Url, headers: &[(String, String)]) -> Result<Vec<u8>> {
+        for attempt in 0..2 {
+            let token = self.token(attempt > 0).await?;
+            let mut req = self.http.get(url.clone()).bearer_auth(token);
+            for (k, v) in headers {
+                req = req.header(k.as_str(), v.as_str());
+            }
+            let res = req.send().await?;
+            let status = res.status();
+            if status == StatusCode::UNAUTHORIZED && attempt == 0 {
+                continue;
+            }
+            if status.is_redirection() {
+                let target = res
+                    .headers()
+                    .get(reqwest::header::LOCATION)
+                    .and_then(|v| v.to_str().ok())
+                    .and_then(|l| url.join(l).ok());
+                return match target {
+                    Some(t) if t.host_str() != self.base.host_str() => external_bytes(t, &[]).await,
+                    _ => Err(Error::SessionExpired),
+                };
+            }
+            return body_bytes(url.path(), res).await;
+        }
+        unreachable!()
+    }
+
     async fn token(&mut self, refresh: bool) -> Result<String> {
         if refresh || self.jwt.is_none() {
             let path = "/WebUntis/api/token/new";
@@ -423,4 +552,59 @@ fn truncate(mut s: String) -> String {
         s.push('…');
     }
     s
+}
+
+/// GET from a host other than the school's server (signed storage URLs, OneDrive):
+/// no cookies, no token, redirects followed.
+async fn external_bytes(url: Url, headers: &[(String, String)]) -> Result<Vec<u8>> {
+    let client = build_http(Arc::new(Jar::default()), true)?;
+    let path = url.path().to_string();
+    let mut req = client.get(url);
+    for (k, v) in headers {
+        req = req.header(k.as_str(), v.as_str());
+    }
+    body_bytes(&path, req.send().await?).await
+}
+
+async fn body_bytes(path: &str, res: reqwest::Response) -> Result<Vec<u8>> {
+    let status = res.status();
+    if !status.is_success() {
+        return Err(Error::Status {
+            status,
+            path: path.into(),
+            body: truncate(res.text().await.unwrap_or_default()),
+        });
+    }
+    Ok(res.bytes().await?.to_vec())
+}
+
+/// Polls all futures concurrently on the current task (no spawning, so it works on any
+/// executor) and returns their outputs in order.
+pub(crate) async fn join_all<F: std::future::Future>(
+    futures: impl IntoIterator<Item = F>,
+) -> Vec<F::Output> {
+    use std::task::Poll;
+    let mut futures: Vec<_> = futures.into_iter().map(Box::pin).collect();
+    let mut outputs: Vec<Option<F::Output>> = futures.iter().map(|_| None).collect();
+    std::future::poll_fn(|cx| {
+        let mut pending = false;
+        for (f, out) in futures.iter_mut().zip(outputs.iter_mut()) {
+            if out.is_none() {
+                match f.as_mut().poll(cx) {
+                    Poll::Ready(v) => *out = Some(v),
+                    Poll::Pending => pending = true,
+                }
+            }
+        }
+        if pending {
+            Poll::Pending
+        } else {
+            Poll::Ready(())
+        }
+    })
+    .await;
+    outputs
+        .into_iter()
+        .map(|o| o.expect("polled to completion"))
+        .collect()
 }

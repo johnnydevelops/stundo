@@ -329,6 +329,12 @@ export component RowItem inherits VerticalLayout {
         animate background { duration: 120ms; }
         opacity: root.item.muted ? 0.6 : 1;
         clip: true;
+        // Whole-card tap first, so controls inside the card (the homework checkbox)
+        // sit above it and get their own taps.
+        ta := TouchArea {
+            enabled: root.item.action >= 0;
+            clicked => { root.clicked(root.item.action); }
+        }
         HorizontalLayout {
             if root.item.accent.alpha > 0: Rectangle {
                 width: 4px;
@@ -403,10 +409,6 @@ export component RowItem inherits VerticalLayout {
                     wrap: word-wrap;
                 }
             }
-        }
-        ta := TouchArea {
-            enabled: root.item.action >= 0;
-            clicked => { root.clicked(root.item.action); }
         }
     }
 }

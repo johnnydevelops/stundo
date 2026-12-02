@@ -137,7 +137,7 @@ pub fn wire(ui: &AppWindow) {
     // --- lists ---
     app.on_row_toggled(|kind, action, value| {
         if kind == ListKind::Homework {
-            store().set_homework_done(action as i64, value);
+            store().set_homework_done(homework_id(action), value);
             with_ui_now(|ui| {
                 refresh_homework(ui);
                 if let Some(hw) = st(|s| s.homework.clone()) {
@@ -271,7 +271,7 @@ pub fn row_clicked(ui: &AppWindow, kind: ListKind, action: i32) -> bool {
                 s.homework.as_ref().and_then(|h| {
                     h.homeworks
                         .iter()
-                        .find(|x| x.id == action as i64)
+                        .find(|x| x.id == homework_id(action))
                         .and_then(|x| x.attachments.first().cloned())
                 })
             });
@@ -580,6 +580,30 @@ pub fn refresh_lesson_homework(ui: &AppWindow) {
         error: ss(""),
         note: ss(""),
     });
+}
+
+/// Rows carry ids in Slint's 32-bit `int`, but homework ids are 64-bit: map a row's
+/// action back to the full id of a known homework (homework list or open lesson).
+fn homework_id(action: i32) -> i64 {
+    st(|s| {
+        let list = s
+            .homework
+            .iter()
+            .flat_map(|h| h.homeworks.iter().map(|x| x.id));
+        let lesson = s
+            .lesson
+            .iter()
+            .filter_map(|(_, d)| d.as_ref())
+            .flat_map(|d| d.calendar_entries.iter())
+            .flat_map(|c| {
+                c.homeworks
+                    .iter()
+                    .chain(c.homeworks_given.iter())
+                    .map(|x| x.id)
+            });
+        list.chain(lesson).find(|id| *id as i32 == action)
+    })
+    .unwrap_or(action as i64)
 }
 
 pub fn refresh_homework(ui: &AppWindow) {

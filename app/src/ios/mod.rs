@@ -5,6 +5,7 @@
 mod keychain;
 mod notify;
 mod platform;
+mod sso;
 
 pub use platform::IosPlatform;
 

@@ -13,7 +13,7 @@ use objc2_ui_kit::{
 };
 
 use super::{keychain, notify};
-use crate::platform::{Platform, ScanCallback};
+use crate::platform::{Platform, ScanCallback, SsoCallback};
 
 pub struct IosPlatform;
 
@@ -115,6 +115,24 @@ impl Platform for IosPlatform {
 
     fn scan_qr(&self, done: ScanCallback) {
         done(None)
+    }
+
+    fn sso_login(
+        &self,
+        start_url: String,
+        school_url_prefix: String,
+        script: String,
+        done: SsoCallback,
+    ) -> bool {
+        // Called from the UI, which runs on the main thread on iOS.
+        let Some(mtm) = MainThreadMarker::new() else {
+            return false;
+        };
+        let Some(vc) = top_controller(mtm) else {
+            log::warn!("no view controller to present the sign-in from");
+            return false;
+        };
+        super::sso::present(mtm, vc, start_url, school_url_prefix, script, done)
     }
 
     fn open_file(&self, path: &Path, _mime: &str) {

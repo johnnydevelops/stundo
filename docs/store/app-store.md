@@ -1,0 +1,126 @@
+# App Store listing
+
+Copy these into App Store Connect. Character limits are Apple's.
+
+## Both languages
+
+| Field | Value |
+|---|---|
+| Bundle ID | `dev.johnnydevelops.stundo` |
+| SKU | `stundo` |
+| Primary category | Education |
+| Secondary category | Productivity |
+| Price | Free |
+| Privacy Policy URL | https://github.com/johnnydevelops/stundo/blob/main/PRIVACY.md |
+| Support URL | https://github.com/johnnydevelops/stundo/issues |
+| Marketing URL | https://github.com/johnnydevelops/stundo |
+| Copyright | 2026 João Schmitz |
+| App Privacy | Data Not Collected |
+| Age rating | All answers "None" / "No" → 4+ |
+
+## English (U.S.)
+
+**Name** (30): `Stundo: School Timetable`
+
+**Subtitle** (30): `Fast WebUntis timetable app`
+
+**Promotional text** (170):
+Your WebUntis timetable, homework, exams and class register in one fast app. Built in Rust: opens instantly, scrolls at 120 Hz, works offline.
+
+**Keywords** (100, comma-separated, no spaces):
+`webuntis,untis,timetable,school,homework,exams,grades,substitution,schedule,student,class,register`
+
+**Description** (4000):
+```
+Stundo is a fast, beautiful app for your school's WebUntis timetable. It shows everything your school puts into WebUntis, and adds what students have always been missing.
+
+FAST
+Stundo is built in Rust and drawn by the GPU. It opens instantly and scrolls at your display's full 120 Hz.
+
+YOUR TIMETABLE
+• Week and day view, swipe between weeks and days
+• Substitutions, cancellations, room changes and exams at a glance
+• Current-time line, past lessons dimmed, holidays and school events
+• Timetables of classes, teachers and rooms (if your school allows it)
+• Lesson details with lesson topic, homework and notes
+
+SCHOOL LIFE
+• Homework with a checklist and reminders
+• Exams with a countdown and reminders: two weeks, one week, three days or one day before, as you choose
+• Class register entries
+• Grades with averages and a grade calculator: "what do I need on the next test?"
+• Absences with statistics
+• Office hours, messages, school calendar, free rooms
+
+SIGN IN YOUR WAY
+• Username and password, the QR code from your WebUntis profile, or Microsoft 365 (if your school uses it)
+• Several accounts, and parent accounts with switching between children
+
+PRIVATE
+Your login is stored encrypted on your device and is only ever sent to your school's WebUntis server. Stundo has no servers of its own, no ads and no tracking. It's open source (GPL-3.0).
+
+Stundo is an independent app and is not affiliated with Untis GmbH. It can only show what your school makes available to your account in WebUntis.
+```
+
+**What's New** (version 1.0.0): `First release.`
+
+## German
+
+**Name** (30): `Stundo: Stundenplan`
+
+**Subtitle** (30): `Schneller WebUntis-Stundenplan`
+
+**Promotional text** (170):
+Stundenplan, Hausaufgaben, Prüfungen und Klassenbuch aus WebUntis in einer schnellen App. In Rust gebaut: startet sofort, scrollt mit 120 Hz, funktioniert offline.
+
+**Keywords** (100):
+`webuntis,untis,stundenplan,schule,hausaufgaben,prüfungen,noten,vertretung,klassenbuch,schüler`
+
+**Description** (4000):
+```
+Stundo ist eine schnelle, schöne App für den WebUntis-Stundenplan deiner Schule. Sie zeigt alles, was deine Schule in WebUntis einträgt, und bringt mit, was Schülerinnen und Schülern schon immer gefehlt hat.
+
+SCHNELL
+Stundo ist in Rust geschrieben und wird von der Grafikkarte gezeichnet. Die App startet sofort und scrollt mit den vollen 120 Hz deines Displays.
+
+DEIN STUNDENPLAN
+• Wochen- und Tagesansicht, Wischen zwischen Wochen und Tagen
+• Vertretungen, Entfälle, Raumänderungen und Prüfungen auf einen Blick
+• Zeitlinie, vergangene Stunden abgedunkelt, Ferien und Schulveranstaltungen
+• Stundenpläne von Klassen, Lehrkräften und Räumen (wenn deine Schule es erlaubt)
+• Stundendetails mit Lehrstoff, Hausaufgaben und Notizen
+
+SCHULALLTAG
+• Hausaufgaben mit Checkliste und Erinnerungen
+• Prüfungen mit Countdown und Erinnerungen: zwei Wochen, eine Woche, drei Tage oder einen Tag vorher, wie du willst
+• Klassenbucheinträge
+• Noten mit Durchschnitt und Notenrechner: „Welche Note brauche ich in der nächsten Arbeit?“
+• Abwesenheiten mit Statistik
+• Sprechstunden, Nachrichten, Schuljahreskalender, freie Räume
+
+ANMELDEN, WIE DU WILLST
+• Benutzername und Passwort, der QR-Code aus deinem WebUntis-Profil oder Microsoft 365 (wenn deine Schule es nutzt)
+• Mehrere Konten, Elternkonten mit Wechsel zwischen Kindern
+
+PRIVAT
+Deine Anmeldung wird verschlüsselt auf deinem Gerät gespeichert und nur an den WebUntis-Server deiner Schule geschickt. Stundo hat keine eigenen Server, keine Werbung und kein Tracking. Die App ist Open Source (GPL-3.0).
+
+Stundo ist eine unabhängige App und steht in keiner Verbindung zur Untis GmbH. Sie kann nur anzeigen, was deine Schule deinem Konto in WebUntis freigibt.
+```
+
+**Neuerungen** (Version 1.0.0): `Erste Version.`
+
+## App Review information
+
+**Sign-in required:** yes. Leave username/password empty and put this in **Notes**:
+
+```
+Stundo is a client for WebUntis, the timetable system schools use. Using it requires an account at a school, which reviewers don't have, so the app includes a demo school with generated data:
+
+1. On the first screen, type "Stundo Demo" into the school search.
+2. Tap "Try demo" (student) or "Parent demo" (parent account with two children).
+
+The demo shows every feature with made-up data and needs no network connection. Stundo has no servers of its own; with a real account it talks only to the school's WebUntis server.
+```
+
+Contact: your name, email and phone number (only Apple sees them).

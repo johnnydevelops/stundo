@@ -1234,7 +1234,14 @@ pub fn run(data_dir: PathBuf, lang: &str) {
     select_language(lang);
     let app = ui.global::<App>();
 
-    app.on_search(|t| search(t.to_string()));
+    app.on_search(|t| {
+        // App Review / curious users: searching for the demo school reveals the demo
+        // accounts in release builds too (developer builds always show them).
+        if t.trim().eq_ignore_ascii_case("stundo demo") {
+            with_ui_now(|ui| ui.global::<App>().set_show_demo(true));
+        }
+        search(t.to_string())
+    });
     app.on_choose_school(|i| {
         with_ui_now(|ui| {
             let chosen = st(|s| s.schools.get(i as usize).cloned());

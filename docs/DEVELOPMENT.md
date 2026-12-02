@@ -101,9 +101,12 @@ ones). Versions are `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `ios/pr
 raise the build number for every upload.
 
 The `Build Rust` phase (`ios/build-rust.sh`) compiles the static library for the device or
-the simulator; the Debug configuration adds the `demo` feature. Set your team in
-`ios/project.yml` (`DEVELOPMENT_TEAM`). Over SSH, unlock the login keychain in the same
-session before building, or `codesign` fails with `errSecInternalComponent`.
+the simulator; the Debug configuration adds the `demo` feature. The project signs with the
+team of the official builds; to build on your own device, sign with your team and a bundle
+id you own, without editing tracked files:
+`STUNDO_TEAM=<team id> STUNDO_BUNDLE=com.example.stundo scripts/ios.sh debug-device <udid>`.
+When building over SSH, unlock the login keychain in the same session first, or `codesign`
+fails with `errSecInternalComponent`.
 
 The platform layer is `app/src/ios/`: the saved logins are sealed with AES-256-GCM under a
 random key kept in the Keychain (service `dev.johnnydevelops.stundo`, account `account-key`,
@@ -129,6 +132,14 @@ scripts/po.py merge fr      # create/update the French catalog from the sources
 scripts/po.py missing fr    # list untranslated strings
 ```
 
-## Commits
+## Contributing
 
-Use your GitHub noreply address. Release builds and signing keys never go into the repository.
+Issues and pull requests are welcome. Before opening a pull request, run `cargo fmt` and
+`cargo test`, and check that the app still builds for the platforms your change touches.
+New user-facing strings go through `@tr()`; add the German translation if you can (see
+above), otherwise leave it for a maintainer.
+
+Never commit credentials: `.env`, `android/release.keystore` and
+`android/keystore.properties` are gitignored, and debug logs must not print passwords or
+session tokens. Screenshots for issues, docs and store listings should use the demo
+account, not a real school.

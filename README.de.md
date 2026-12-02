@@ -15,6 +15,11 @@
   <a href="README.md"><img alt="English" src="https://img.shields.io/badge/read%20me-English-black"></a>
 </p>
 
+<p align="center">
+  <!-- Point this at https://apps.apple.com/app/id<app id> once the app is live. -->
+  <a href="#download"><img src="assets/badges/app-store.svg" alt="Im App Store laden" height="48"></a>
+</p>
+
 ---
 
 Stundo zeigt alles, was deine Schule in WebUntis einträgt (Stundenplan, Vertretungen,
@@ -75,9 +80,9 @@ Stundo wird gerade entwickelt und ist noch nicht in den App-Stores.
 
 | Plattform | Stand |
 |---|---|
-| Android | Funktioniert. APKs erscheinen auf der Seite [Releases](../../releases) |
-| iOS / iPadOS | Läuft auf Geräten; TestFlight/App Store für v1.0 geplant |
-| Windows, macOS, Linux | In Arbeit für v1.0 |
+| iOS / iPadOS | Kommt mit v1.0 in den App Store |
+| Android | APKs auf der Seite [Releases](../../releases) ab v1.0; Google Play später |
+| Windows, macOS, Linux | Downloads auf der Seite [Releases](../../releases) ab v1.0 |
 
 ## Anmelden
 
@@ -93,8 +98,9 @@ Nein. Stundo ist ein unabhängiges Open-Source-Projekt und steht in keiner Verbi
 GmbH. Es nutzt dieselben Schnittstellen wie die WebUntis-Website in deinem Browser.
 
 **Ist mein Passwort sicher?**
-Es wird mit dem Schlüsselspeicher deines Geräts (Android Keystore) verschlüsselt gespeichert und
-nur per HTTPS an den WebUntis-Server deiner Schule geschickt. Stundo hat keine eigenen Server und
+Es wird mit dem Schlüsselspeicher deines Geräts (Android Keystore, iOS-Schlüsselbund oder die
+Anmeldeinformationsverwaltung deines Computers) verschlüsselt gespeichert und nur per HTTPS an
+den WebUntis-Server deiner Schule geschickt. Stundo hat keine eigenen Server und
 sammelt keine Daten.
 
 **Warum sind manche Bereiche leer?**
@@ -107,8 +113,8 @@ Sehr gern! Übersetzungen sind einfache Textdateien, siehe
 
 ## Für Entwickler
 
-Stundo ist mit Rust und [Slint](https://slint.dev) gebaut, mit kleinen Kotlin- und
-Objective-C-Schichten für Android und iOS. Bauen, Architektur und API-Notizen stehen in
+Stundo ist mit Rust und [Slint](https://slint.dev) gebaut, mit einer kleinen Kotlin-Schicht
+für Android und ein paar Zeilen Objective-C für iOS. Bauen, Architektur und API-Notizen stehen in
 **[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)** (Englisch). Issues und Pull Requests sind
 willkommen.
 

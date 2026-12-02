@@ -4,7 +4,7 @@ import { Strings } from "strings.slint";
 import { Screen, ListKind, School, Row, ListState, DayHeader, Period, Lesson, LessonState, HomeLesson, DetailKind, DetailItem, LessonDetail, ChartBar } from "types.slint";
 import { App } from "state.slint";
 import { DocPage, CalcPage, SettingsPage, PickerPage, Chips } from "pages.slint";
-import { Icon, IconButton, Badge, TopBar, BottomNav, ListPage, Banner, PushedPage, TextField, PrimaryButton } from "widgets.slint";
+import { Icon, IconButton, Badge, TopBar, BottomNav, NavRail, ListPage, Banner, PushedPage, TextField, PrimaryButton } from "widgets.slint";
 import { WeekView } from "timetable.slint";
 import { SchoolSearchPage, LoginPage, QrLoginPage } from "login.slint";
 
@@ -659,7 +659,8 @@ component DetailBody inherits VerticalLayout {
                 text: App.detail-error;
                 tone: Tone.bad;
             }
-            for item in App.detail.items: HorizontalLayout {
+            for item in App.detail.items: Rectangle {
+              HorizontalLayout {
                 padding-top: 12px;
                 padding-bottom: 12px;
                 spacing: 16px;
@@ -681,13 +682,43 @@ component DetailBody inherits VerticalLayout {
                         color: Theme.text;
                         font-size: 17px;
                     }
-                    Text {
+                    alignment: center;
+                    if item.value != "": Text {
                         text: item.value;
                         color: item.tone == Tone.neutral ? Theme.text-2 : Theme.tone-color(item.tone);
                         font-size: 15px;
                         wrap: word-wrap;
                     }
                 }
+                if item.nav: HorizontalLayout {
+                    spacing: 12px;
+                    alignment: end;
+                    Rectangle {
+                        y: (parent.height - self.height) / 2;
+                        width: max(32px, count.preferred-width + 16px);
+                        height: 32px;
+                        border-radius: 16px;
+                        background: Theme.surface-2;
+                        count := Text {
+                            text: item.badge;
+                            color: Theme.text;
+                            font-size: 15px;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+                    Icon {
+                        y: (parent.height - self.height) / 2;
+                        source: @image-url("icons/chevron.svg");
+                        tint: Theme.text-2;
+                        width: 22px;
+                        height: 22px;
+                    }
+                }
+              }
+              if item.nav: TouchArea {
+                  clicked => { App.open-lesson-homework(); }
+              }
             }
         }
     }
@@ -825,9 +856,69 @@ component ListBody inherits VerticalLayout {
 
 component DetailPage inherits PushedPage {
     page: Screen.detail;
+    top-color: Theme.surface;
     DetailBody {
         width: parent.width;
         height: parent.height;
+    }
+}
+
+// The lesson's homework, like the official app: "This lesson" / "Pending" chips.
+component LessonHomeworkPage inherits PushedPage {
+    page: Screen.lessonhw;
+    VerticalLayout {
+        TopBar {
+            title: @tr("Homework");
+            show-back: true;
+            back => { App.close-to(Screen.detail); }
+        }
+        Chips {
+            items: [@tr("This lesson"), @tr("Pending")];
+            selected: App.lesson-hw-tab;
+            chosen(i) => { App.select-lesson-hw-tab(i); }
+        }
+        if App.lesson-hw-rows.length == 0 && !App.lesson-hw-state.loading: VerticalLayout {
+            vertical-stretch: 1;
+            alignment: center;
+            spacing: 10px;
+            padding: 32px;
+            HorizontalLayout {
+                alignment: center;
+                Rectangle {
+                    width: 72px;
+                    height: 72px;
+                    border-radius: 36px;
+                    background: Theme.surface;
+                    Icon {
+                        x: 20px;
+                        y: 20px;
+                        width: 32px;
+                        height: 32px;
+                        source: @image-url("icons/homework.svg");
+                        tint: Theme.text-2;
+                    }
+                }
+            }
+            Text {
+                text: @tr("No homework");
+                color: Theme.text;
+                font-size: 22px;
+                horizontal-alignment: center;
+            }
+            Text {
+                text: App.lesson-hw-tab == 0 ? @tr("There is no homework for this lesson") : @tr("There is no open homework for this subject");
+                color: Theme.text-2;
+                font-size: 15px;
+                horizontal-alignment: center;
+                wrap: word-wrap;
+            }
+        }
+        if App.lesson-hw-rows.length > 0 || App.lesson-hw-state.loading: ListPage {
+            vertical-stretch: 1;
+            rows: App.lesson-hw-rows;
+            state: App.lesson-hw-state;
+            row-toggled(a, v) => { App.row-toggled(ListKind.homework, a, v); }
+        }
     }
 }
 
@@ -841,11 +932,22 @@ component ListScreen inherits PushedPage {
     }
 }
 
-component MainScreen inherits VerticalLayout {
+component MainScreen inherits HorizontalLayout {
+    // Tablet / desktop: navigation rail on the side, reading columns centred.
+    in property <bool> wide;
+    padding-top: App.inset-top;
+    property <length> column: 760px;
+    if root.wide: NavRail {
+        current: App.tab;
+        day-of-month: App.day-of-month;
+        selected(t) => { App.select-tab(t); }
+    }
+    VerticalLayout {
     Rectangle {
         vertical-stretch: 1;
         if App.tab == 0: HomePage {
-            width: parent.width;
+            x: root.wide ? max(0px, (parent.width - root.column) / 2) : 0;
+            width: root.wide ? min(parent.width, root.column) : parent.width;
             height: parent.height;
         }
         if App.tab == 1: WeekView {
@@ -886,14 +988,16 @@ component MainScreen inherits VerticalLayout {
             hit-lesson(d, m, x) => { return App.hit-lesson(d, m, x); }
         }
         if App.tab == 2: ProfilePage {
-            width: parent.width;
+            x: root.wide ? max(0px, (parent.width - root.column) / 2) : 0;
+            width: root.wide ? min(parent.width, root.column) : parent.width;
             height: parent.height;
         }
     }
-    BottomNav {
+    if !root.wide: BottomNav {
         current: App.tab;
         day-of-month: App.day-of-month;
         selected(t) => { App.select-tab(t); }
+    }
     }
 }
 
@@ -906,6 +1010,11 @@ export component AppWindow inherits Window {
 
     // Android: system bars overlap the window; the keyboard covers the bottom.
     property <length> inset-top: self.safe-area-insets.top;
+    // Landscape iPhones: keep content clear of the notch / rounded corners.
+    property <length> inset-left: self.safe-area-insets.left;
+    property <length> inset-right: self.safe-area-insets.right;
+    init => { App.inset-top = self.inset-top; }
+    changed inset-top => { App.inset-top = self.inset-top; }
     // Make room for the on-screen keyboard only where there are text fields: on iOS the
     // reported keyboard height can stay set after the keyboard closed.
     property <bool> has-text-fields: App.screen == Screen.search || App.screen == Screen.login
@@ -920,6 +1029,10 @@ export component AppWindow inherits Window {
         }
         if App.screen == Screen.doc || App.screen == Screen.calc {
             App.close-to(Screen.list);
+            return true;
+        }
+        if App.screen == Screen.lessonhw {
+            App.close-to(Screen.detail);
             return true;
         }
         if App.screen == Screen.detail || App.screen == Screen.list || App.screen == Screen.settings || App.screen == Screen.picker {
@@ -958,6 +1071,12 @@ export component AppWindow inherits Window {
         }
     }
 
+    // Tablet / desktop layout. Phones in landscape stay on the phone layout.
+    property <bool> wide: self.width >= 720px && self.height >= 560px;
+    property <length> panel-w: max(420px, min(560px, self.width * 0.45));
+    property <bool> auth: App.screen == Screen.search || App.screen == Screen.login || App.screen == Screen.qr;
+    property <length> auth-pad: root.wide && root.auth ? max(0px, (self.width - 560px) / 2) : 0px;
+
     forward-focus: fs;
     // Text fields take focus while typing; give it back on navigation so the
     // Android back key keeps reaching us.
@@ -975,8 +1094,18 @@ export component AppWindow inherits Window {
         }
 
         VerticalLayout {
-            padding-top: root.inset-top;
+            // Fixed geometry, so the window's size doesn't depend on this layout's
+            // padding (which depends on the window size: binding loop).
+            x: 0;
+            y: 0;
+            width: root.width;
+            height: root.height;
+            // Sign-in pages are padded here; the main screen and pushed pages
+            // extend behind the status bar themselves.
+            padding-top: root.auth ? root.inset-top : 0px;
             padding-bottom: root.inset-bottom;
+            padding-left: max(root.auth-pad, root.inset-left);
+            padding-right: max(root.auth-pad, root.inset-right);
             if App.screen == Screen.search: SchoolSearchPage {
                 results: App.schools;
                 hint: App.search-hint;
@@ -1013,33 +1142,58 @@ export component AppWindow inherits Window {
             if App.screen != Screen.search && App.screen != Screen.login && App.screen != Screen.qr: Rectangle {
                 vertical-stretch: 1;
                 MainScreen {
+                    x: 0;
+                    y: 0;
                     width: parent.width;
                     height: parent.height;
+                    wide: root.wide;
                 }
-                if App.screen == Screen.list || App.screen == Screen.doc || App.screen == Screen.calc: ListScreen {
-                    width: parent.width;
-                    height: parent.height;
-                    kind: App.list;
+                // On wide windows pushed pages open as a side panel over a dimmed
+                // timetable; tapping the dimmed part goes back.
+                if root.wide && App.screen != Screen.main: Rectangle {
+                    property <float> shade: App.closing && (App.close-target == Screen.main) ? 0 : 0.45;
+                    animate shade { duration: 200ms; }
+                    background: #000000.with-alpha(self.shade);
+                    TouchArea {
+                        clicked => { root.go-back(); }
+                    }
                 }
-                if App.screen == Screen.detail: DetailPage {
-                    width: parent.width;
+                panel := Rectangle {
+                    x: root.wide ? parent.width - root.panel-w : 0;
+                    width: root.wide ? root.panel-w : parent.width;
                     height: parent.height;
-                }
-                if App.screen == Screen.settings: SettingsPage {
-                    width: parent.width;
-                    height: parent.height;
-                }
-                if App.screen == Screen.picker: PickerPage {
-                    width: parent.width;
-                    height: parent.height;
-                }
-                if App.screen == Screen.doc: DocPage {
-                    width: parent.width;
-                    height: parent.height;
-                }
-                if App.screen == Screen.calc: CalcPage {
-                    width: parent.width;
-                    height: parent.height;
+                    background: root.wide && App.screen != Screen.main ? Theme.bg : transparent;
+                    drop-shadow-blur: root.wide && App.screen != Screen.main ? 24px : 0;
+                    drop-shadow-color: #00000080;
+                    if App.screen == Screen.list || App.screen == Screen.doc || App.screen == Screen.calc: ListScreen {
+                        width: parent.width;
+                        height: parent.height;
+                        kind: App.list;
+                    }
+                    if App.screen == Screen.detail || App.screen == Screen.lessonhw: DetailPage {
+                        width: parent.width;
+                        height: parent.height;
+                    }
+                    if App.screen == Screen.lessonhw: LessonHomeworkPage {
+                        width: parent.width;
+                        height: parent.height;
+                    }
+                    if App.screen == Screen.settings: SettingsPage {
+                        width: parent.width;
+                        height: parent.height;
+                    }
+                    if App.screen == Screen.picker: PickerPage {
+                        width: parent.width;
+                        height: parent.height;
+                    }
+                    if App.screen == Screen.doc: DocPage {
+                        width: parent.width;
+                        height: parent.height;
+                    }
+                    if App.screen == Screen.calc: CalcPage {
+                        width: parent.width;
+                        height: parent.height;
+                    }
                 }
             }
         }

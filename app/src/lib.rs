@@ -14,6 +14,9 @@ mod views;
 #[cfg(target_os = "android")]
 pub mod android;
 
+#[cfg(target_os = "ios")]
+mod ios;
+
 use std::{
     cell::RefCell,
     collections::HashSet,
@@ -93,6 +96,8 @@ struct UiState {
     doc_attachments: Vec<untis_core::Attachment>,
     inbox_ids: Vec<i64>,
     children: Vec<untis_core::StudentRef>,
+    /// The lesson shown in the detail page, for its homework sub-page.
+    lesson: Option<(TimetableEntry, Option<CalendarDetail>)>,
 }
 
 /// Element whose timetable the week view shows; `None` = own timetable. Read from
@@ -952,7 +957,7 @@ fn load_news() {
 }
 
 /// Loads a view the first time it is shown (or always with `force`).
-fn show_view(name: &'static str, force: bool) {
+pub(crate) fn show_view(name: &'static str, force: bool) {
     let first = st(|s| s.loaded.insert(name));
     if !first && !force {
         return;
@@ -1164,6 +1169,7 @@ fn open_entry(ui: &AppWindow, entry: TimetableEntry) {
     };
     let app = ui.global::<App>();
     app.set_detail(views::detail_vm(&entry, None, &tr(ui)));
+    st(|s| s.lesson = Some((entry.clone(), None)));
     app.set_detail_error(ss(""));
     app.set_detail_loading(true);
     app.set_screen(Screen::Detail);
@@ -1174,6 +1180,7 @@ fn open_entry(ui: &AppWindow, entry: TimetableEntry) {
     );
     if let Some((cached, _)) = store().cache_get::<CalendarDetail>(&key) {
         app.set_detail(views::detail_vm(&entry, Some(&cached), &tr(ui)));
+        st(|s| s.lesson = Some((entry.clone(), Some(cached))));
     }
     runtime().spawn(async move {
         let handle = client();
@@ -1193,7 +1200,11 @@ fn open_entry(ui: &AppWindow, entry: TimetableEntry) {
             let app = ui.global::<App>();
             app.set_detail_loading(false);
             match result {
-                Ok(detail) => app.set_detail(views::detail_vm(&entry, Some(&detail), &tr(ui))),
+                Ok(detail) => {
+                    app.set_detail(views::detail_vm(&entry, Some(&detail), &tr(ui)));
+                    st(|s| s.lesson = Some((entry.clone(), Some(detail))));
+                    features::refresh_lesson_homework(ui);
+                }
                 Err(e) => app.set_detail_error(ss(error_text(&e, &tr(ui)))),
             }
         });
@@ -1409,6 +1420,7 @@ pub extern "C" fn stundo_ios_main() {
     {
         log::warn!("could not select winit/skia: {e}");
     }
+    ios::install();
     run(data_dir, &lang);
 }
 

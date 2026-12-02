@@ -15,6 +15,11 @@
   <a href="README.de.md"><img alt="Deutsch" src="https://img.shields.io/badge/lies%20mich-Deutsch-black"></a>
 </p>
 
+<p align="center">
+  <!-- Point this at https://apps.apple.com/app/id<app id> once the app is live. -->
+  <a href="#download"><img src="assets/badges/app-store.svg" alt="Download on the App Store" height="48"></a>
+</p>
+
 ---
 
 Stundo shows everything your school puts into WebUntis (timetable, substitutions, homework,
@@ -74,9 +79,9 @@ Stundo is in active development and not in the app stores yet.
 
 | Platform | Status |
 |---|---|
-| Android | Works. APKs will be published on the [Releases](../../releases) page |
-| iOS / iPadOS | Works on devices; TestFlight/App Store planned for v1.0 |
-| Windows, macOS, Linux | In progress for v1.0 |
+| iOS / iPadOS | Coming to the App Store with v1.0 |
+| Android | APKs on the [Releases](../../releases) page with v1.0; Google Play later |
+| Windows, macOS, Linux | Downloads on the [Releases](../../releases) page with v1.0 |
 
 ## Signing in
 
@@ -92,8 +97,9 @@ No. Stundo is an independent open-source project and is not affiliated with Unti
 uses the same interfaces as the WebUntis website in your browser.
 
 **Is my password safe?**
-It's stored encrypted with your device's key store (Android Keystore) and sent only to your
-school's WebUntis server over HTTPS. Stundo has no servers of its own and collects no data.
+It's stored encrypted with your device's key store (Android Keystore, the iOS Keychain or
+your computer's credential manager) and sent only to your school's WebUntis server over
+HTTPS. Stundo has no servers of its own and collects no data.
 
 **Why are some sections empty?**
 Every school decides what students can see. If your school doesn't publish office hours or
@@ -104,8 +110,8 @@ Yes, please! Translations are simple text files; see [docs/DEVELOPMENT.md](docs/
 
 ## For developers
 
-Stundo is built with Rust and [Slint](https://slint.dev), with small Kotlin and
-Objective-C layers for Android and iOS. Building, architecture and API notes are in
+Stundo is built with Rust and [Slint](https://slint.dev), with a small Kotlin layer on
+Android and a few lines of Objective-C on iOS. Building, architecture and API notes are in
 **[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)**. Issues and pull requests are welcome.
 
 ## License

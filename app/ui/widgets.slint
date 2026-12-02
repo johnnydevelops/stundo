@@ -260,6 +260,47 @@ export component BottomNav inherits Rectangle {
     }
 }
 
+// Side navigation for tablets and desktop windows (replaces BottomNav there).
+export component NavRail inherits Rectangle {
+    in property <int> current;
+    in property <string> day-of-month;
+    callback selected(int);
+    background: Theme.bg;
+    width: 88px;
+    VerticalLayout {
+        padding-top: 12px;
+        spacing: 4px;
+        alignment: start;
+        NavItem {
+            height: 68px;
+            icon: @image-url("icons/school.svg");
+            label: @tr("Home");
+            active: root.current == 0;
+            clicked => { root.selected(0); }
+        }
+        NavItem {
+            height: 68px;
+            icon: @image-url("icons/calendar-blank.svg");
+            overlay: root.day-of-month;
+            label: @tr("Timetable");
+            active: root.current == 1;
+            clicked => { root.selected(1); }
+        }
+        NavItem {
+            height: 68px;
+            icon: @image-url("icons/profile.svg");
+            label: @tr("Profile");
+            active: root.current == 2;
+            clicked => { root.selected(2); }
+        }
+    }
+    Rectangle {
+        x: parent.width - 1px;
+        width: 1px;
+        background: Theme.border;
+    }
+}
+
 // One row of a generic list, including its optional section header.
 export component RowItem inherits VerticalLayout {
     in property <Row> item;
@@ -462,26 +503,41 @@ export component ListPage inherits VerticalLayout {
 export component PushedPage inherits Rectangle {
     // Which screen this page is; it animates out when it is the one being closed.
     in property <Screen> page;
+    // Colour behind the status bar: the page's top bar extends up to the screen edge.
+    in property <brush> top-color: Theme.bg;
     background: Theme.bg;
     // Swallow touches so the page underneath doesn't react.
     TouchArea { }
-    property <bool> entered;
     property <bool> leaving: App.closing && App.screen == root.page;
-    property <bool> shown: root.entered && !root.leaving;
-    // Slides in from the right on open and back out on close.
-    property <length> enter: root.shown ? 0px : 56px;
-    property <float> fade: root.shown ? 1 : 0;
+    // Slides in from the right on open and back out on close. Plain assignments (not
+    // bindings) so both directions animate from the current value.
+    property <length> enter: 56px;
+    property <float> fade: 0;
     animate enter { duration: 220ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
     animate fade { duration: 190ms; }
     init => {
-        self.entered = true;
+        self.enter = 0px;
+        self.fade = 1;
+    }
+    changed leaving => {
+        if self.leaving {
+            self.enter = 56px;
+            self.fade = 0;
+        }
     }
     opacity: fade;
     Rectangle {
         x: root.enter;
         y: 0;
         width: root.width;
-        height: root.height;
+        height: App.inset-top;
+        background: root.top-color;
+    }
+    Rectangle {
+        x: root.enter;
+        y: App.inset-top;
+        width: root.width;
+        height: root.height - App.inset-top;
         @children
     }
 }

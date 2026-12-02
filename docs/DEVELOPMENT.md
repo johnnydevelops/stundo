@@ -84,20 +84,43 @@ The launcher icon is generated from `assets/icon/stundo-foreground.svg`:
 Needs a Mac with Xcode, [XcodeGen](https://github.com/yonaskolb/XcodeGen) and
 `rustup target add aarch64-apple-ios aarch64-apple-ios-sim`. The app renders with Skia on
 Metal and adopts the UIScene lifecycle through Slint's `SlintWindowSceneDelegate` (required
-since iOS 27).
+since iOS 27). `scripts/ios.sh` wraps XcodeGen, `xcodebuild` and `devicectl`:
 
 ```
-cd ios && xcodegen                         # creates Stundo.xcodeproj (not committed)
-xcodebuild -project Stundo.xcodeproj -scheme Stundo -configuration Debug \
-  -destination "id=<device-udid>" -derivedDataPath build -allowProvisioningUpdates build
-xcrun devicectl device install app --device <device-udid> build/Build/Products/Debug-iphoneos/Stundo.app
-xcrun devicectl device process launch --device <device-udid> dev.johnnydevelops.stundo
+scripts/ios.sh debug-device <udid>   # Debug build (demo accounts), install, launch
+scripts/ios.sh debug-sim [<udid>]    # the same for the Simulator (default: booted)
+scripts/ios.sh archive               # Release archive: ios/build/Stundo.xcarchive
+scripts/ios.sh export                # App Store .ipa: ios/build/export/Stundo.ipa
 ```
+
+`export` only writes the `.ipa` (`ios/ExportOptions.plist`: method `app-store-connect`,
+destination `export`); upload it with Xcode's Organizer or Transporter. Both `archive` and
+`export` use automatic signing with `-allowProvisioningUpdates`, so the Mac needs an Apple
+Distribution certificate for the team (or an Xcode account allowed to use cloud-managed
+ones). Versions are `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `ios/project.yml`;
+raise the build number for every upload.
 
 The `Build Rust` phase (`ios/build-rust.sh`) compiles the static library for the device or
-the simulator; the Debug configuration adds the `demo` feature. Set your team in
-`ios/project.yml` (`DEVELOPMENT_TEAM`). Over SSH, unlock the login keychain in the same
-session before building, or `codesign` fails with `errSecInternalComponent`.
+the simulator; the Debug configuration adds the `demo` feature. The project signs with the
+team of the official builds; to build on your own device, sign with your team and a bundle
+id you own, without editing tracked files:
+`STUNDO_TEAM=<team id> STUNDO_BUNDLE=com.example.stundo scripts/ios.sh debug-device <udid>`.
+When building over SSH, unlock the login keychain in the same session first, or `codesign`
+fails with `errSecInternalComponent`.
+
+The platform layer is `app/src/ios/`: the saved logins are sealed with AES-256-GCM under a
+random key kept in the Keychain (service `dev.johnnydevelops.stundo`, account `account-key`,
+after first unlock, this device only); reminders are local notifications
+(`UNUserNotificationCenter`, shown as banners in the foreground too); files open in the
+share sheet. Background change checks, the widget and the QR scanner are not on iOS yet.
+`ios/Stundo/PrivacyInfo.xcprivacy` declares no tracking, no collected data, and the
+required-reason APIs the Rust code uses (file timestamps C617.1, boot time 35F9.1).
+
+Debug builds read these environment variables (Simulator: `SIMCTL_CHILD_<name>`):
+`STUNDO_SCREEN=<screen>` opens the demo account on a screen (this replaces the active
+account, so only use it in the Simulator), `STUNDO_TEST_NOTIFY=<seconds>` schedules a test
+notification, and `STUNDO_TEST_EXPORT=1` runs the calendar export (with
+`STUNDO_SCREEN=settings`).
 
 ## Desktop
 
@@ -155,6 +178,14 @@ scripts/po.py merge fr      # create/update the French catalog from the sources
 scripts/po.py missing fr    # list untranslated strings
 ```
 
-## Commits
+## Contributing
 
-Use your GitHub noreply address. Release builds and signing keys never go into the repository.
+Issues and pull requests are welcome. Before opening a pull request, run `cargo fmt` and
+`cargo test`, and check that the app still builds for the platforms your change touches.
+New user-facing strings go through `@tr()`; add the German translation if you can (see
+above), otherwise leave it for a maintainer.
+
+Never commit credentials: `.env`, `android/release.keystore` and
+`android/keystore.properties` are gitignored, and debug logs must not print passwords or
+session tokens. Screenshots for issues, docs and store listings should use the demo
+account, not a real school.

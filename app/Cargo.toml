@@ -30,6 +30,16 @@ untis-core = { path = "../untis-core" }
 [target.'cfg(target_os = "ios")'.dependencies]
 # iOS renders with Skia on Metal (femtovg would need deprecated OpenGL ES).
 slint = { version = "1.19.1", default-features = false, features = ["renderer-skia"] }
+# Platform layer (`src/ios/`): the same objc2 generation as Slint's winit backend.
+objc2 = "0.6.2"
+objc2-foundation = "0.3.2"
+objc2-ui-kit = "0.3.2"
+objc2-user-notifications = "0.3.2"
+objc2-core-foundation = "0.3.2"
+block2 = "0.6.2"
+# Keychain (SecItem*) for the key that seals the saved logins; AES-GCM via ring.
+core-foundation = "0.10.1"
+ring = "0.17.14"
 
 [target.'cfg(not(target_os = "android"))'.dependencies]
 slint = { version = "1.19.1", default-features = false, features = ["backend-winit", "accessibility"] }

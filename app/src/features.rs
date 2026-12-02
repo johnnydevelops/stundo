@@ -25,6 +25,7 @@ pub fn wire(ui: &AppWindow) {
     let app = ui.global::<App>();
     let p = platform::get();
     app.set_can_scan(p.can_scan_qr());
+    app.set_can_notify_changes(p.supports_change_notifications());
     // Demo accounts: developer builds only (debug Rust or the `demo` feature).
     app.set_show_demo(cfg!(feature = "demo") || cfg!(debug_assertions));
     load_settings_into_ui(ui);
@@ -107,6 +108,25 @@ pub fn wire(ui: &AppWindow) {
             st(|s| s.viewing = None);
             ui.global::<App>().set_tt_element_name(ss(""));
             load_week(st(|s| s.monday).unwrap_or_else(|| monday_of(today())));
+        });
+    });
+
+    // --- lesson homework sub-page ---
+    app.on_open_lesson_homework(|| {
+        with_ui_now(|ui| {
+            let app = ui.global::<App>();
+            app.set_lesson_hw_tab(0);
+            refresh_lesson_homework(ui);
+            app.set_screen(Screen::Lessonhw);
+            if st(|s| s.homework.is_none()) {
+                crate::show_view("homework", false);
+            }
+        });
+    });
+    app.on_select_lesson_hw_tab(|i| {
+        with_ui_now(|ui| {
+            ui.global::<App>().set_lesson_hw_tab(i);
+            refresh_lesson_homework(ui);
         });
     });
 
@@ -521,7 +541,45 @@ pub fn exam_title(e: &Exam) -> String {
 // Homework checklist
 // ---------------------------------------------------------------------------
 
+/// Rows of the lesson homework sub-page for the selected chip.
+pub fn refresh_lesson_homework(ui: &AppWindow) {
+    let app = ui.global::<App>();
+    let tr = tr(ui);
+    let done = store().homework_done();
+    let (lesson, hw) = st(|s| (s.lesson.clone(), s.homework.clone()));
+    let Some((entry, detail)) = lesson else {
+        return;
+    };
+    let (rows, loading) = if app.get_lesson_hw_tab() == 0 {
+        (
+            views::lesson_homework_rows(detail.as_ref(), &done, &tr),
+            detail.is_none(),
+        )
+    } else {
+        match &hw {
+            Some(hw) => (
+                views::pending_homework_rows(
+                    hw,
+                    &views::subject_short(&entry),
+                    &done,
+                    today(),
+                    &tr,
+                ),
+                false,
+            ),
+            None => (Vec::new(), true),
+        }
+    };
+    app.set_lesson_hw_rows(model(rows));
+    app.set_lesson_hw_state(ListState {
+        loading,
+        error: ss(""),
+        note: ss(""),
+    });
+}
+
 pub fn refresh_homework(ui: &AppWindow) {
+    refresh_lesson_homework(ui);
     let Some(hw) = st(|s| s.homework.clone()) else {
         return;
     };
@@ -884,8 +942,10 @@ fn refresh_calc(ui: &AppWindow) {
         .map(|a| tr.number(a))
         .unwrap_or_else(|| "–".into())));
     app.set_calc_needed(ss(match (target, r.needed) {
-        (Some(_), Some(n)) if n < 1.0 => tr.target_reached.clone(),
-        (Some(_), Some(n)) if n > 6.0 => tr.target_unreachable.clone(),
+        // German scale: 1 is best. Needing better than a 1 is out of reach; if even a 6
+        // keeps the target, it's already reached.
+        (Some(_), Some(n)) if n > 6.0 => tr.target_reached.clone(),
+        (Some(_), Some(n)) if n < 1.0 => tr.target_unreachable.clone(),
         (Some(_), Some(n)) => Tr::x(&tr.needed_mark, &tr.number(n)),
         _ => String::new(),
     }));
@@ -1020,6 +1080,16 @@ pub fn screenshot_mode(ui: &AppWindow) -> bool {
     let Some(screen) = dev_setting("STUNDO_SCREEN", "debug.stundo.screen") else {
         return false;
     };
+    // Desktop: `STUNDO_SIZE=1366x1024` (logical pixels) to capture tablet layouts.
+    if let Some((w, h)) = dev_setting("STUNDO_SIZE", "debug.stundo.size")
+        .and_then(|v| {
+            v.split_once('x')
+                .map(|(w, h)| (w.parse::<f32>(), h.parse::<f32>()))
+        })
+        .and_then(|(w, h)| Some((w.ok()?, h.ok()?)))
+    {
+        ui.window().set_size(slint::LogicalSize::new(w, h));
+    }
     store().save_account(&Account::Demo);
     enter_main(ui, Account::Demo);
     let weak = ui.as_weak();
@@ -1080,8 +1150,8 @@ pub fn screenshot_mode(ui: &AppWindow) -> bool {
                 "calc" => {
                     app.invoke_open_calc();
                     app.invoke_calc_add(2.0);
-                    app.set_calc_target("2,0".into());
-                    app.invoke_calc_target_changed("2,0".into());
+                    app.set_calc_target("2,5".into());
+                    app.invoke_calc_target_changed("2,5".into());
                 }
                 _ => {}
             }

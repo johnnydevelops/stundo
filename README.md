@@ -45,12 +45,42 @@ cargo run -p stundo                        # desktop window
 
 ### Android
 
-Needs the Android SDK + NDK and `cargo install cargo-apk`, plus
-`rustup target add aarch64-linux-android`. Then:
+The Gradle project in `android/` (Kotlin, launches Slint through `NativeActivity`) builds the
+Rust library with [cargo-ndk](https://github.com/bbqsrc/cargo-ndk) for arm64-v8a and x86_64.
+Needs the Android SDK with NDK 30.0.14904198 (`ANDROID_HOME`, default `~/Android/Sdk`), a JDK
+for Gradle, `cargo install cargo-ndk` and
+`rustup target add aarch64-linux-android x86_64-linux-android`.
 
 ```
-scripts/android.sh          # build, install on the connected device, launch
+scripts/android.sh                  # debug APK (debuggable, `adb shell run-as` works): build, install, launch
+scripts/android.sh release          # signed release APK, not debuggable
+scripts/android.sh [release] build  # only build; `install` builds and installs
+ANDROID_SERIAL=emulator-5556 scripts/android.sh   # pick the device
+RUST_ABIS=x86_64 scripts/android.sh               # faster: one ABI only
 ```
+
+APKs end up in `android/app/build/outputs/apk/<debug|release>/`. Release builds need
+`android/release.keystore` and `android/keystore.properties` (both gitignored, never commit
+them; keep a backup, an app update must be signed with the same key):
+
+```
+storeFile=release.keystore
+storePassword=...
+keyAlias=stundo
+keyPassword=...
+```
+
+Debug builds have test hooks, e.g. run the background check once now, add the widget or
+schedule a test notification (results in `adb logcat -s stundo`):
+
+```
+adb shell am broadcast -n dev.johnnydevelops.stundo/.DebugReceiver --es action check
+adb shell am broadcast -n dev.johnnydevelops.stundo/.DebugReceiver --es action pin-widget
+adb shell am broadcast -n dev.johnnydevelops.stundo/.DebugReceiver --es action notify
+```
+
+The launcher icon is generated from `assets/icon/stundo-foreground.svg`:
+`python3 android/tools/svg2vd.py assets/icon/stundo-foreground.svg android/app/src/main/res`.
 
 ### Translations
 

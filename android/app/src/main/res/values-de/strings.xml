@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Stundo-Stundenplan</string>
+    <string name="widget_description">Deine aktuelle oder nächste Stunde und der Rest des Tages</string>
+    <string name="channel_changes">Stundenplanänderungen</string>
+    <string name="channel_changes_desc">Entfall, Vertretungen und Prüfungen aus der Hintergrundprüfung</string>
+    <string name="channel_reminders">Erinnerungen</string>
+    <string name="channel_reminders_desc">Erinnerungen, die du in Stundo eingestellt hast</string>
+    <string name="now">Jetzt</string>
+    <string name="next">Als Nächstes</string>
+    <string name="today">Heute</string>
+    <string name="tomorrow">Morgen</string>
+    <string name="no_data">Öffne Stundo, um deinen Stundenplan zu laden</string>
+    <string name="no_more_lessons">Heute keine Stunden mehr</string>
+    <string name="more_lessons">+%d weitere</string>
+    <string name="no_app">Keine App zum Öffnen gefunden</string>
+    <string name="widget_preview_subject">Mathematik</string>
+    <string name="widget_preview_detail">206 · Hr</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from assets/icon/stundo-foreground.svg; do not edit by hand. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+  <group android:pivotX="54" android:pivotY="54" android:scaleX="1.725" android:scaleY="1.725">
+    <path android:pathData="M34.5,30h39a3.5,3.5 0,0 1,3.5,3.5v7a3.5,3.5 0,0 1,-3.5,3.5h-39a3.5,3.5 0,0 1,-3.5,-3.5v-7a3.5,3.5 0,0 1,3.5,-3.5zM35.5,33h0a1.5,1.5 0,0 1,1.5,1.5v5a1.5,1.5 0,0 1,-1.5,1.5h-0a1.5,1.5 0,0 1,-1.5,-1.5v-5a1.5,1.5 0,0 1,1.5,-1.5zM42.3,34.5h17.4a1.3,1.3 0,0 1,1.3,1.3v0a1.3,1.3 0,0 1,-1.3,1.3h-17.4a1.3,1.3 0,0 1,-1.3,-1.3v-0a1.3,1.3 0,0 1,1.3,-1.3zM42.1,38.4h9.8a1.1,1.1 0,0 1,1.1,1.1v0a1.1,1.1 0,0 1,-1.1,1.1h-9.8a1.1,1.1 0,0 1,-1.1,-1.1v-0a1.1,1.1 0,0 1,1.1,-1.1z" android:fillColor="#FFFFFFFF" android:fillType="evenOdd"/>
+    <path android:pathData="M34.5,47h39a3.5,3.5 0,0 1,3.5,3.5v7a3.5,3.5 0,0 1,-3.5,3.5h-39a3.5,3.5 0,0 1,-3.5,-3.5v-7a3.5,3.5 0,0 1,3.5,-3.5zM35.5,50h0a1.5,1.5 0,0 1,1.5,1.5v5a1.5,1.5 0,0 1,-1.5,1.5h-0a1.5,1.5 0,0 1,-1.5,-1.5v-5a1.5,1.5 0,0 1,1.5,-1.5zM42.4,51.5h6.2a1.4,1.4 0,0 1,1.4,1.4v2.2a1.4,1.4 0,0 1,-1.4,1.4h-6.2a1.4,1.4 0,0 1,-1.4,-1.4v-2.2a1.4,1.4 0,0 1,1.4,-1.4zM53.2,52.7h10.6a1.2,1.2 0,0 1,1.2,1.2v0a1.2,1.2 0,0 1,-1.2,1.2h-10.6a1.2,1.2 0,0 1,-1.2,-1.2v-0a1.2,1.2 0,0 1,1.2,-1.2z" android:fillColor="#FFFFFFFF" android:fillType="evenOdd"/>
+    <path android:pathData="M34.5,64h39a3.5,3.5 0,0 1,3.5,3.5v7a3.5,3.5 0,0 1,-3.5,3.5h-39a3.5,3.5 0,0 1,-3.5,-3.5v-7a3.5,3.5 0,0 1,3.5,-3.5zM35.5,67h0a1.5,1.5 0,0 1,1.5,1.5v5a1.5,1.5 0,0 1,-1.5,1.5h-0a1.5,1.5 0,0 1,-1.5,-1.5v-5a1.5,1.5 0,0 1,1.5,-1.5zM42.3,68.5h14.4a1.3,1.3 0,0 1,1.3,1.3v0a1.3,1.3 0,0 1,-1.3,1.3h-14.4a1.3,1.3 0,0 1,-1.3,-1.3v-0a1.3,1.3 0,0 1,1.3,-1.3zM42.1,72.4h7.8a1.1,1.1 0,0 1,1.1,1.1v0a1.1,1.1 0,0 1,-1.1,1.1h-7.8a1.1,1.1 0,0 1,-1.1,-1.1v-0a1.1,1.1 0,0 1,1.1,-1.1z" android:fillColor="#FFFFFFFF" android:fillType="evenOdd"/>
+    <path android:pathData="M28.1,61.6h51.8a1.1,1.1 0,0 1,1.1,1.1v0a1.1,1.1 0,0 1,-1.1,1.1h-51.8a1.1,1.1 0,0 1,-1.1,-1.1v-0a1.1,1.1 0,0 1,1.1,-1.1z" android:fillColor="#FFFFFFFF"/>
+    <path android:pathData="M24.5,62.7a3,3 0,1 0,6,0a3,3 0,1 0,-6,0z" android:fillColor="#FFFFFFFF"/>
+  </group>
+</vector>

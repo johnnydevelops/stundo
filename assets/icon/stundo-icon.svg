@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 108 108" width="1024" height="1024">
+  <!-- Full icon (background + foreground) for stores, README and iOS. -->
+  <rect width="108" height="108" fill="#16191C"/>
+  <image href="stundo-foreground.svg" width="108" height="108"/>
+</svg>

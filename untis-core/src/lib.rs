@@ -28,7 +28,7 @@ pub use demo::Demo;
 pub use models::*;
 pub use qr::QrLogin;
 
-const USER_AGENT: &str = "UntisX/0.1 (unofficial WebUntis client)";
+const USER_AGENT: &str = "Stundo/0.1 (unofficial WebUntis client)";
 const SCHOOL_SEARCH_URL: &str = "https://mobile.webuntis.com/ms/schoolquery2";
 
 #[derive(Debug, thiserror::Error)]
@@ -86,7 +86,7 @@ pub async fn search_schools(query: &str) -> Result<Vec<SchoolInfo>> {
     let res: Value = client
         .post(SCHOOL_SEARCH_URL)
         .json(&json!({
-            "id": "UntisX",
+            "id": "Stundo",
             "jsonrpc": "2.0",
             "method": "searchSchool",
             "params": [{ "search": query }],
@@ -187,7 +187,7 @@ impl Untis {
         let result: Value = self
             .rpc_once(
                 "authenticate",
-                json!({ "user": user, "password": password, "client": "UntisX" }),
+                json!({ "user": user, "password": password, "client": "Stundo" }),
             )
             .await?;
         let session: Session = serde_json::from_value(result)?;
@@ -254,7 +254,7 @@ impl Untis {
             .http
             .post(url)
             .query(&[("school", &self.school)])
-            .json(&json!({ "id": "UntisX", "jsonrpc": "2.0", "method": method, "params": params }))
+            .json(&json!({ "id": "Stundo", "jsonrpc": "2.0", "method": method, "params": params }))
             .send()
             .await?
             .json()

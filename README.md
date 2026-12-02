@@ -1,4 +1,4 @@
-# UntisX
+# Stundo
 
 *[Deutsche Version](README.de.md)*
 
@@ -40,7 +40,7 @@ UNTIS_PASS=...
 ```
 cargo run -p untis-probe -- check          # every typed endpoint, live
 cargo run -p untis-probe -- check demo     # same against the demo backend
-cargo run -p untisx                        # desktop window
+cargo run -p stundo                        # desktop window
 ```
 
 ### Android
@@ -55,7 +55,7 @@ scripts/android.sh          # build, install on the connected device, launch
 ### Translations
 
 UI strings use Slint's `@tr()` and gettext catalogs in
-`app/translations/<lang>/LC_MESSAGES/untisx.po` (needs `cargo install slint-tr-extractor`):
+`app/translations/<lang>/LC_MESSAGES/stundo.po` (needs `cargo install slint-tr-extractor`):
 
 ```
 scripts/po.py merge fr      # create/update the French catalog from the sources
@@ -66,4 +66,4 @@ scripts/po.py missing fr    # list untranslated strings
 
 GPL-3.0-or-later, see [LICENSE](LICENSE).
 
-UntisX is not affiliated with Untis GmbH.
+Stundo is not affiliated with Untis GmbH.

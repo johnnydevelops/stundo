@@ -1,5 +1,5 @@
 [package]
-name = "untisx"
+name = "stundo"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -9,7 +9,7 @@ license.workspace = true
 crate-type = ["cdylib", "rlib"]
 
 [[bin]]
-name = "untisx"
+name = "stundo"
 path = "src/main.rs"
 
 [dependencies]
@@ -36,8 +36,8 @@ slint = { version = "1.19.1", default-features = false, features = ["backend-and
 slint-build = "1.19.1"
 
 [package.metadata.android]
-package = "dev.johnnydevelops.untisx"
-apk_name = "UntisX"
+package = "dev.johnnydevelops.stundo"
+apk_name = "Stundo"
 build_targets = ["aarch64-linux-android"]
 
 [package.metadata.android.sdk]
@@ -48,7 +48,7 @@ target_sdk_version = 36
 name = "android.permission.INTERNET"
 
 [package.metadata.android.application]
-label = "UntisX"
+label = "Stundo"
 # Dev builds: lets `adb shell run-as` reach the app's files. Turn off for store releases.
 debuggable = true
 theme = "@android:style/Theme.Material.NoActionBar"

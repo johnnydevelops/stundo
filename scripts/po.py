@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Minimal gettext helper for UntisX translations.
+"""Minimal gettext helper for Stundo translations.
 
-  po.py extract              regenerate app/translations/untisx.pot from ui/*.slint
+  po.py extract              regenerate app/translations/stundo.pot from ui/*.slint
   po.py merge <lang>         update <lang>.po from the template, keeping translations
   po.py missing <lang>       list untranslated msgids
   po.py fill <lang> <json>   set translations from a JSON object {msgid: msgstr}
@@ -12,7 +12,7 @@ import json, os, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.join(ROOT, "app")
 TR = os.path.join(APP, "translations")
-POT = os.path.join(TR, "untisx.pot")
+POT = os.path.join(TR, "stundo.pot")
 
 
 def unquote(s):
@@ -64,7 +64,7 @@ def write(path, entries):
 
 
 def po_path(lang):
-    return os.path.join(TR, lang, "LC_MESSAGES", "untisx.po")
+    return os.path.join(TR, lang, "LC_MESSAGES", "stundo.po")
 
 
 def extract():

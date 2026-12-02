@@ -1,4 +1,4 @@
-//! UntisX app: Slint UI + controller.
+//! Stundo app: Slint UI + controller.
 //!
 //! Threading model: all UI state lives on the UI thread (`ST` thread-local). Network
 //! calls run on a tokio runtime; their results come back via `invoke_from_event_loop`.
@@ -1229,11 +1229,11 @@ fn android_main(app: slint::android::AndroidApp) {
     android_logger::init_once(
         android_logger::Config::default()
             .with_max_level(log::LevelFilter::Info)
-            .with_tag("untisx"),
+            .with_tag("stundo"),
     );
     let data_dir = app
         .internal_data_path()
-        .unwrap_or_else(|| PathBuf::from("/data/local/tmp/untisx"));
+        .unwrap_or_else(|| PathBuf::from("/data/local/tmp/stundo"));
     let lang = app.config().language().unwrap_or_default();
     request_high_refresh_rate(app.clone());
     slint::android::init(app).expect("init slint android backend");

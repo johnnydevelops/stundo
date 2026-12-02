@@ -1,565 +1,593 @@
+#
 msgid ""
-msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: de\n"
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"POT-Creation-Date: 2026-12-02 18:32+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
 
-#: /home/johnny/Documents/untisX/app/ui/app.slint:269
+#: /home/johnny/Documents/untisX/app/ui/app.slint:270
 msgid "Today | My timetable"
-msgstr "Heute | Mein Stundenplan"
+msgstr ""
 
-#: /home/johnny/Documents/untisX/app/ui/app.slint:428
-#: /home/johnny/Documents/untisX/app/ui/app.slint:428
+#: /home/johnny/Documents/untisX/app/ui/app.slint:429
+#: /home/johnny/Documents/untisX/app/ui/app.slint:429
 msgid "Homework"
-msgstr "Hausaufgaben"
+msgstr ""
 
-#: /home/johnny/Documents/untisX/app/ui/app.slint:434
-#: /home/johnny/Documents/untisX/app/ui/app.slint:434
+#: /home/johnny/Documents/untisX/app/ui/app.slint:435
+#: /home/johnny/Documents/untisX/app/ui/app.slint:435
 msgid "Exams"
-msgstr "Prüfungen"
+msgstr ""
 
-#: /home/johnny/Documents/untisX/app/ui/app.slint:440
-#: /home/johnny/Documents/untisX/app/ui/app.slint:440
+#: /home/johnny/Documents/untisX/app/ui/app.slint:441
+#: /home/johnny/Documents/untisX/app/ui/app.slint:441
 msgid "Class register"
-msgstr "Klassenbuch"
+msgstr ""
 
-#: /home/johnny/Documents/untisX/app/ui/app.slint:446
-#: /home/johnny/Documents/untisX/app/ui/app.slint:446
+#: /home/johnny/Documents/untisX/app/ui/app.slint:447
+#: /home/johnny/Documents/untisX/app/ui/app.slint:447
 msgid "Grades"
-msgstr "Noten"
+msgstr ""
 
-#: /home/johnny/Documents/untisX/app/ui/app.slint:454
-#: /home/johnny/Documents/untisX/app/ui/app.slint:454
+#: /home/johnny/Documents/untisX/app/ui/app.slint:455
+#: /home/johnny/Documents/untisX/app/ui/app.slint:455
 msgid "My absences"
-msgstr "Meine Abwesenheiten"
+msgstr ""
 
-#: /home/johnny/Documents/untisX/app/ui/app.slint:459
-#: /home/johnny/Documents/untisX/app/ui/app.slint:459
+#: /home/johnny/Documents/untisX/app/ui/app.slint:460
+#: /home/johnny/Documents/untisX/app/ui/app.slint:460
 msgid "Class services"
-msgstr "Klassendienste"
+msgstr ""
 
-#: /home/johnny/Documents/untisX/app/ui/app.slint:464
-#: /home/johnny/Documents/untisX/app/ui/app.slint:464
+#: /home/johnny/Documents/untisX/app/ui/app.slint:465
+#: /home/johnny/Documents/untisX/app/ui/app.slint:465
 msgid "Messages"
-msgstr "Nachrichten"
+msgstr ""
 
-#: /home/johnny/Documents/untisX/app/ui/app.slint:469
-#: /home/johnny/Documents/untisX/app/ui/app.slint:469
-#: /home/johnny/Documents/untisX/app/ui/app.slint:469
+#: /home/johnny/Documents/untisX/app/ui/app.slint:470
+#: /home/johnny/Documents/untisX/app/ui/app.slint:470
+#: /home/johnny/Documents/untisX/app/ui/app.slint:470
 msgid "Messages of the day"
-msgstr "Mitteilungen"
+msgstr ""
 
-#: /home/johnny/Documents/untisX/app/ui/app.slint:556
-#: /home/johnny/Documents/untisX/app/ui/app.slint:556
+#: /home/johnny/Documents/untisX/app/ui/app.slint:557
+#: /home/johnny/Documents/untisX/app/ui/app.slint:557
 msgid "Version"
-msgstr "Version"
+msgstr ""
 
-#: /home/johnny/Documents/untisX/app/ui/app.slint:563
-#: /home/johnny/Documents/untisX/app/ui/app.slint:563
+#: /home/johnny/Documents/untisX/app/ui/app.slint:564
+#: /home/johnny/Documents/untisX/app/ui/app.slint:564
 msgid "License"
-msgstr "Lizenz"
+msgstr ""
 
-#: /home/johnny/Documents/untisX/app/ui/app.slint:571
-#: /home/johnny/Documents/untisX/app/ui/app.slint:571
-msgid "UntisX is not affiliated with Untis GmbH."
-msgstr "UntisX steht in keiner Verbindung zur Untis GmbH."
+#: /home/johnny/Documents/untisX/app/ui/app.slint:572
+#: /home/johnny/Documents/untisX/app/ui/app.slint:572
+msgid "Stundo is not affiliated with Untis GmbH."
+msgstr ""
 
-#: /home/johnny/Documents/untisX/app/ui/app.slint:580
+#: /home/johnny/Documents/untisX/app/ui/app.slint:581
 msgid "Sign out"
-msgstr "Abmelden"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/login.slint:28
 msgid "Find your school to sign in."
-msgstr "Suche deine Schule, um dich anzumelden."
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/login.slint:35
 msgid "School name or city"
-msgstr "Schulname oder Ort"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/login.slint:89
 msgid "QR code link"
-msgstr "QR-Code-Link"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/login.slint:96
 msgid "Try demo"
-msgstr "Demo ausprobieren"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/login.slint:140
 msgid "Username"
-msgstr "Benutzername"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/login.slint:145
 msgid "Password"
-msgstr "Passwort"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/login.slint:155
 #: /home/johnny/Documents/untisX/app/ui/login.slint:155
 msgid "Sign in"
-msgstr "Anmelden"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/login.slint:161
-msgid "Your login is stored only on this device and sent only to your school's WebUntis server."
-msgstr "Deine Zugangsdaten werden nur auf diesem Gerät gespeichert und nur an den WebUntis-Server deiner Schule gesendet."
+msgid ""
+"Your login is stored only on this device and sent only to your school's "
+"WebUntis server."
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/login.slint:195
 msgid "Sign in with a QR code link"
-msgstr "Mit QR-Code-Link anmelden"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/login.slint:204
-msgid "In WebUntis, open your profile, go to the sharing tab and display the QR code for Untis Mobile. Scan it with any QR scanner app and paste the untis:// link here."
-msgstr "Öffne in WebUntis dein Profil, wechsle zu „Freigaben“ und lass dir den QR-Code für Untis Mobile anzeigen. Scanne ihn mit einer beliebigen QR-Scanner-App und füge den untis://-Link hier ein."
+msgid ""
+"In WebUntis, open your profile, go to the sharing tab and display the QR "
+"code for Untis Mobile. Scan it with any QR scanner app and paste the "
+"untis:// link here."
+msgstr ""
 
+#. Date formatting. %wd = weekday, %d = day of month, %mon = month name.
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:7
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:7
 msgid "%wd, %mon %d"
-msgstr "%wd, %d. %mon"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:8
 msgid "%mon %d"
-msgstr "%d. %mon"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:12
 msgid "Monday"
-msgstr "Montag"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:12
 msgid "Tuesday"
-msgstr "Dienstag"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:12
 msgid "Wednesday"
-msgstr "Mittwoch"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:12
 msgid "Thursday"
-msgstr "Donnerstag"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:12
 msgid "Friday"
-msgstr "Freitag"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:13
 msgid "Saturday"
-msgstr "Samstag"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:13
 msgid "Sunday"
-msgstr "Sonntag"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:16
 msgid "January"
-msgstr "Januar"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:16
 msgid "February"
-msgstr "Februar"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:16
 msgid "March"
-msgstr "März"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:16
 msgid "April"
-msgstr "April"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:16
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:16
 msgid "May"
-msgstr "Mai"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:16
 msgid "June"
-msgstr "Juni"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:17
 msgid "July"
-msgstr "Juli"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:17
 msgid "August"
-msgstr "August"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:17
 msgid "September"
-msgstr "September"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:17
 msgid "October"
-msgstr "Oktober"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:17
 msgid "November"
-msgstr "November"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:17
 msgid "December"
-msgstr "Dezember"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:19
 msgctxt "decimal-separator"
 msgid "."
-msgstr ","
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:20
 msgid "Mon"
-msgstr "Mo"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:20
 msgid "Tue"
-msgstr "Di"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:20
 msgid "Wed"
-msgstr "Mi"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:20
 msgid "Thu"
-msgstr "Do"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:20
 msgid "Fri"
-msgstr "Fr"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:20
 msgid "Sat"
-msgstr "Sa"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:20
 msgid "Sun"
-msgstr "So"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:22
 msgid "Jan"
-msgstr "Jan."
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:22
 msgid "Feb"
-msgstr "Feb."
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:22
 msgid "Mar"
-msgstr "März"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:22
 msgid "Apr"
-msgstr "Apr."
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:22
 msgid "Jun"
-msgstr "Juni"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:23
 msgid "Jul"
-msgstr "Juli"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:23
 msgid "Aug"
-msgstr "Aug."
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:23
 msgid "Sep"
-msgstr "Sep."
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:23
 msgid "Oct"
-msgstr "Okt."
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:23
 msgid "Nov"
-msgstr "Nov."
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:23
 msgid "Dec"
-msgstr "Dez."
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:25
 msgid "W %n"
-msgstr "KW %n"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:26
 msgid "Today"
-msgstr "Heute"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:27
 msgid "Tomorrow"
-msgstr "Morgen"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:28
 msgid "Yesterday"
-msgstr "Gestern"
+msgstr ""
 
+#. Lesson states
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:31
 msgid "Cancelled"
-msgstr "Entfall"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:32
 msgid "Substitution"
-msgstr "Vertretung"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:33
 msgid "Room change"
-msgstr "Raumänderung"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:34
 msgid "Changed"
-msgstr "Geändert"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:35
 msgid "Exam"
-msgstr "Prüfung"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:36
 msgid "Event"
-msgstr "Veranstaltung"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:37
 msgid "Holiday"
-msgstr "Ferien"
+msgstr ""
 
+#. Lesson detail labels
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:40
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:40
 msgid "Teacher"
-msgstr "Lehrkraft"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:41
 msgid "instead of %x"
-msgstr "statt %x"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:42
 msgid "Room"
-msgstr "Raum"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:43
 msgid "Class"
-msgstr "Klasse"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:44
 msgid "Lesson topic"
-msgstr "Lehrstoff"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:45
 msgid "Homework due"
-msgstr "Fällige Hausaufgaben"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:46
 msgid "Notes"
-msgstr "Notizen"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:47
 msgid "Lesson information"
-msgstr "Stundeninformation"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:48
 msgid "Substitution note"
-msgstr "Vertretungstext"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:49
 msgid "Type"
-msgstr "Art"
+msgstr ""
 
+#. Today
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:52
 msgid "Lessons today"
-msgstr "Stunden heute"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:53
 msgid "Lessons on %x"
-msgstr "Stunden am %x"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:54
 msgid "No lessons"
-msgstr "Kein Unterricht"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:55
 msgid "No more lessons today"
-msgstr "Heute kein Unterricht mehr"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:56
 msgid "No homework"
-msgstr "Keine Hausaufgaben"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:57
 msgid "Homework due soon"
-msgstr "Bald fällige Hausaufgaben"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:58
 msgid "Upcoming exams"
-msgstr "Anstehende Prüfungen"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:60
 msgid "Now"
-msgstr "Jetzt"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:61
 msgid "Next"
-msgstr "Als Nächstes"
+msgstr ""
 
+#. Homework
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:64
 msgid "Due %x"
-msgstr "Fällig %x"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:65
 msgid "%x due"
-msgstr "%x fällig"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:66
 msgid "Given %x"
-msgstr "Aufgegeben %x"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:67
 msgid "Done"
-msgstr "Erledigt"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:68
 msgid "Earlier"
-msgstr "Früher"
+msgstr ""
 
+#. Exams
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:71
 msgid "Upcoming"
-msgstr "Anstehend"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:72
 msgid "Past"
-msgstr "Vergangen"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:73
 msgid "Grade %x"
-msgstr "Note %x"
+msgstr ""
 
+#. Class register
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:76
 msgid "Whole class"
-msgstr "Ganze Klasse"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:77
 msgid "Entry"
-msgstr "Eintrag"
+msgstr ""
 
+#. Grades
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:80
 msgid "Average %x"
-msgstr "Schnitt %x"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:81
 msgid "not graded yet"
-msgstr "noch keine Note"
+msgstr ""
 
+#. Absences
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:84
 msgid "Summary"
-msgstr "Übersicht"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:85
 msgid "Absences: %x"
-msgstr "Abwesenheiten: %x"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:86
 msgid "excused"
-msgstr "entschuldigt"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:87
 msgid "unexcused"
-msgstr "unentschuldigt"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:88
 msgid "open"
-msgstr "offen"
+msgstr ""
 
+#. Class services
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:91
 msgid "You"
-msgstr "Du"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:92
 msgid "This week"
-msgstr "Diese Woche"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:93
 msgid "Whole school year"
-msgstr "Ganzes Schuljahr"
+msgstr ""
 
+#. Messages
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:96
 msgid "New"
-msgstr "Neu"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:97
 msgid "From %x"
-msgstr "Von %x"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:98
 msgid "Attachment"
-msgstr "Anhang"
+msgstr ""
 
+#. Account
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:101
 msgid "School"
-msgstr "Schule"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:102
 msgid "Server"
-msgstr "Server"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:103
 msgid "User"
-msgstr "Benutzer"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:104
 msgid "Role"
-msgstr "Rolle"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:105
 msgid "Student"
-msgstr "Schüler/in"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:107
 msgid "Parent"
-msgstr "Erziehungsberechtigte/r"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:108
 msgid "Demo mode (fictional data)"
-msgstr "Demo-Modus (erfundene Daten)"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:111
 msgid "Source code"
-msgstr "Quellcode"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:113
 msgid "About"
-msgstr "Über"
+msgstr ""
 
+#. Errors and states
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:116
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:116
 msgid "Nothing here yet"
-msgstr "Hier ist noch nichts"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:117
 msgid "Not available for your account"
-msgstr "Für dein Konto nicht verfügbar"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:118
 msgid "Could not reach the server. Check your connection."
-msgstr "Server nicht erreichbar. Bitte prüfe deine Verbindung."
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:119
 msgid "Login failed. Check username and password."
-msgstr "Anmeldung fehlgeschlagen. Bitte prüfe Benutzername und Passwort."
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:120
 msgid "Offline: showing data saved %x"
-msgstr "Offline: Daten vom %x"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:121
 msgid "Too many results. Keep typing."
-msgstr "Zu viele Treffer. Bitte weitertippen."
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:122
 msgid "No school found."
-msgstr "Keine Schule gefunden."
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/strings.slint:123
-msgid "That doesn't look like an UntisX/WebUntis QR link."
-msgstr "Das sieht nicht wie ein WebUntis-QR-Link aus."
+msgid "That doesn't look like a WebUntis QR link."
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/widgets.slint:224
 msgid "Home"
-msgstr "Start"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/widgets.slint:233
 msgid "Timetable"
-msgstr "Stundenplan"
+msgstr ""
 
 #: /home/johnny/Documents/untisX/app/ui/widgets.slint:241
 msgid "Profile"
-msgstr "Profil"
-
+msgstr ""

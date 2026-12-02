@@ -13,10 +13,10 @@ fi
 export CARGO_APK_RELEASE_KEYSTORE="${CARGO_APK_RELEASE_KEYSTORE:-$HOME/.android/debug.keystore}"
 export CARGO_APK_RELEASE_KEYSTORE_PASSWORD="${CARGO_APK_RELEASE_KEYSTORE_PASSWORD:-android}"
 
-APK=target/release/apk/UntisX.apk
-PKG=dev.johnnydevelops.untisx
+APK=target/release/apk/Stundo.apk
+PKG=dev.johnnydevelops.stundo
 
-cargo apk build -p untisx --release --lib
+cargo apk build -p stundo --release --lib
 [[ "${1:-run}" == build ]] && exit 0
 adb install -r "$APK"
 [[ "${1:-run}" == install ]] && exit 0

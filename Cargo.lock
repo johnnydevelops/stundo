@@ -4808,6 +4808,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "stundo"
+version = "0.1.0"
+dependencies = [
+ "android_logger",
+ "chrono",
+ "env_logger",
+ "libc",
+ "log",
+ "ndk 0.9.0",
+ "pastey",
+ "serde",
+ "serde_json",
+ "slint",
+ "slint-build",
+ "tokio",
+ "untis-core",
+]
+
+[[package]]
 name = "subtle"
 version = "2.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5390,25 +5409,6 @@ dependencies = [
  "chrono",
  "dotenvy",
  "serde_json",
- "tokio",
- "untis-core",
-]
-
-[[package]]
-name = "untisx"
-version = "0.1.0"
-dependencies = [
- "android_logger",
- "chrono",
- "env_logger",
- "libc",
- "log",
- "ndk 0.9.0",
- "pastey",
- "serde",
- "serde_json",
- "slint",
- "slint-build",
  "tokio",
  "untis-core",
 ]

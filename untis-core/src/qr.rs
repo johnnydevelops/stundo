@@ -73,7 +73,7 @@ impl Untis {
                 ("v", "i2.2"),
             ])
             .json(&json!({
-                "id": "UntisX",
+                "id": "Stundo",
                 "jsonrpc": "2.0",
                 "method": "getUserData2017",
                 "params": [{ "auth": {

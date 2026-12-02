@@ -341,7 +341,7 @@ export component SettingsPage inherits PushedPage {
                 padding: Theme.pad;
                 spacing: 16px;
                 alignment: start;
-                Rectangle {
+                if App.can-notify-changes: Rectangle {
                     border-radius: Theme.radius;
                     background: Theme.surface;
                     height: g1.preferred-height;

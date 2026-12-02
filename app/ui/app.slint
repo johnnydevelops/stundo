@@ -1094,6 +1094,12 @@ export component AppWindow inherits Window {
         }
 
         VerticalLayout {
+            // Fixed geometry, so the window's size doesn't depend on this layout's
+            // padding (which depends on the window size: binding loop).
+            x: 0;
+            y: 0;
+            width: root.width;
+            height: root.height;
             // Sign-in pages are padded here; the main screen and pushed pages
             // extend behind the status bar themselves.
             padding-top: root.auth ? root.inset-top : 0px;
@@ -1136,6 +1142,8 @@ export component AppWindow inherits Window {
             if App.screen != Screen.search && App.screen != Screen.login && App.screen != Screen.qr: Rectangle {
                 vertical-stretch: 1;
                 MainScreen {
+                    x: 0;
+                    y: 0;
                     width: parent.width;
                     height: parent.height;
                     wide: root.wide;
@@ -1154,6 +1162,7 @@ export component AppWindow inherits Window {
                     x: root.wide ? parent.width - root.panel-w : 0;
                     width: root.wide ? root.panel-w : parent.width;
                     height: parent.height;
+                    background: root.wide && App.screen != Screen.main ? Theme.bg : transparent;
                     drop-shadow-blur: root.wide && App.screen != Screen.main ? 24px : 0;
                     drop-shadow-color: #00000080;
                     if App.screen == Screen.list || App.screen == Screen.doc || App.screen == Screen.calc: ListScreen {

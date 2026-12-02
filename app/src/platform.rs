@@ -38,6 +38,10 @@ pub trait Platform: Send + Sync {
 
     /// Enables/disables the periodic background check for timetable changes.
     fn set_background_sync(&self, enabled: bool, interval_minutes: u32);
+    /// Whether background change checks can notify (hides "Notify about changes").
+    fn supports_change_notifications(&self) -> bool {
+        true
+    }
     /// Tells the home-screen widget to redraw from the latest cached data.
     fn refresh_widget(&self);
 

@@ -9,8 +9,8 @@ use objc2::{AnyThread, define_class, msg_send};
 use objc2_foundation::{NSArray, NSCalendar, NSCalendarUnit, NSDate, NSError, NSString};
 use objc2_user_notifications::{
     UNAuthorizationOptions, UNCalendarNotificationTrigger, UNMutableNotificationContent,
-    UNNotification, UNNotificationPresentationOptions, UNNotificationRequest,
-    UNNotificationSound, UNUserNotificationCenter, UNUserNotificationCenterDelegate,
+    UNNotification, UNNotificationPresentationOptions, UNNotificationRequest, UNNotificationSound,
+    UNUserNotificationCenter, UNUserNotificationCenterDelegate,
 };
 
 define_class!(
@@ -66,7 +66,9 @@ pub fn request_permission() {
         }
     });
     center().requestAuthorizationWithOptions_completionHandler(
-        UNAuthorizationOptions::Alert | UNAuthorizationOptions::Sound | UNAuthorizationOptions::Badge,
+        UNAuthorizationOptions::Alert
+            | UNAuthorizationOptions::Sound
+            | UNAuthorizationOptions::Badge,
         &done,
     );
 }
@@ -99,7 +101,10 @@ pub fn schedule(id: i64, at_unix: i64, title: &str, body: &str) {
     );
     let done = RcBlock::new(move |error: *mut NSError| {
         if let Some(e) = unsafe { error.as_ref() } {
-            log::warn!("notification {id} not scheduled: {}", e.localizedDescription());
+            log::warn!(
+                "notification {id} not scheduled: {}",
+                e.localizedDescription()
+            );
         }
     });
     center().addNotificationRequest_withCompletionHandler(&request, Some(&done));

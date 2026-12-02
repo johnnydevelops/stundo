@@ -2,14 +2,14 @@
 
 use std::path::{Path, PathBuf};
 
-use objc2::{MainThreadMarker, MainThreadOnly};
 use objc2::rc::Retained;
 use objc2::runtime::AnyObject;
+use objc2::{MainThreadMarker, MainThreadOnly};
 use objc2_core_foundation::{CGPoint, CGRect, CGSize};
 use objc2_foundation::{NSArray, NSDictionary, NSString, NSTemporaryDirectory, NSURL};
 use objc2_ui_kit::{
-    UIActivityViewController, UIApplication, UIPopoverArrowDirection, UIViewController,
-    UIWindow, UIWindowScene,
+    UIActivityViewController, UIApplication, UIPopoverArrowDirection, UIViewController, UIWindow,
+    UIWindowScene,
 };
 
 use super::{keychain, notify};
@@ -81,12 +81,14 @@ fn present_share_sheet(path: PathBuf) {
             )
         };
         // On iPad the sheet is a popover and must be anchored, or UIKit throws.
-        if let (Some(popover), Some(view)) = (sheet.popoverPresentationController(), vc.view())
-        {
+        if let (Some(popover), Some(view)) = (sheet.popoverPresentationController(), vc.view()) {
             let b = view.bounds();
             popover.setSourceView(Some(&view));
             popover.setSourceRect(CGRect::new(
-                CGPoint::new(b.origin.x + b.size.width / 2.0, b.origin.y + b.size.height / 2.0),
+                CGPoint::new(
+                    b.origin.x + b.size.width / 2.0,
+                    b.origin.y + b.size.height / 2.0,
+                ),
                 CGSize::new(0.0, 0.0),
             ));
             popover.setPermittedArrowDirections(UIPopoverArrowDirection(0));
@@ -96,6 +98,9 @@ fn present_share_sheet(path: PathBuf) {
 }
 
 impl Platform for IosPlatform {
+    fn supports_change_notifications(&self) -> bool {
+        false
+    }
     fn seal(&self, data: &[u8]) -> Option<Vec<u8>> {
         keychain::seal(data)
     }

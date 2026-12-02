@@ -25,6 +25,7 @@ pub fn wire(ui: &AppWindow) {
     let app = ui.global::<App>();
     let p = platform::get();
     app.set_can_scan(p.can_scan_qr());
+    app.set_can_notify_changes(p.supports_change_notifications());
     // Demo accounts: developer builds only (debug Rust or the `demo` feature).
     app.set_show_demo(cfg!(feature = "demo") || cfg!(debug_assertions));
     load_settings_into_ui(ui);

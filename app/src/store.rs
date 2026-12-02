@@ -142,6 +142,7 @@ impl Store {
             scope: Arc::new(RwLock::new(String::new())),
         };
         store.migrate_single_account();
+        store.reseal_plain_accounts();
         if let Some(a) = store.load_account() {
             store.set_scope(&a.key());
         }
@@ -153,6 +154,24 @@ impl Store {
     }
 
     // --- accounts -------------------------------------------------------------
+
+    /// Accounts saved in plain form (before the platform could seal, e.g. by an older
+    /// app version) are sealed on the first start that can.
+    fn reseal_plain_accounts(&self) {
+        let Ok(bytes) = std::fs::read(self.accounts_path()) else {
+            return;
+        };
+        let Some((&PLAIN, json)) = bytes.split_first() else {
+            return;
+        };
+        if let Some(sealed) = crate::platform::get().seal(json) {
+            let mut out = Vec::with_capacity(sealed.len() + 1);
+            out.push(SEALED);
+            out.extend(sealed);
+            write_private(&self.accounts_path(), &out);
+            log::info!("sealed the saved accounts");
+        }
+    }
 
     fn accounts_path(&self) -> PathBuf {
         self.dir.join("accounts.bin")

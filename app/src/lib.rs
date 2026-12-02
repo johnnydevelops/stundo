@@ -14,6 +14,9 @@ mod views;
 #[cfg(target_os = "android")]
 pub mod android;
 
+#[cfg(target_os = "ios")]
+mod ios;
+
 use std::{
     cell::RefCell,
     collections::HashSet,
@@ -1417,6 +1420,7 @@ pub extern "C" fn stundo_ios_main() {
     {
         log::warn!("could not select winit/skia: {e}");
     }
+    ios::install();
     run(data_dir, &lang);
 }
 

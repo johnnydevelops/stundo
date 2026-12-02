@@ -25,6 +25,8 @@ pub fn wire(ui: &AppWindow) {
     let app = ui.global::<App>();
     let p = platform::get();
     app.set_can_scan(p.can_scan_qr());
+    // Demo accounts: developer builds only (debug Rust or the `demo` feature).
+    app.set_show_demo(cfg!(feature = "demo") || cfg!(debug_assertions));
     load_settings_into_ui(ui);
 
     app.on_scan_qr(|| {
@@ -619,7 +621,7 @@ pub fn load_schoolcal() {
 pub fn load_free_rooms() {
     with_ui_now(|ui| {
         let tr = tr(ui);
-        let now = Local::now().naive_local();
+        let now = app_now().naive_local();
         let t = now.date();
         let wd = t.weekday().num_days_from_sunday() as i64 + 1;
         let units = st(|s| {
@@ -979,4 +981,111 @@ fn export_calendar() {
             }
         });
     });
+}
+
+// ---------------------------------------------------------------------------
+// Store screenshots (developer builds only)
+// ---------------------------------------------------------------------------
+
+/// Reads a developer setting from the environment (desktop, iOS Simulator via
+/// `SIMCTL_CHILD_…`) or, on Android, from a `debug.*` system property (`adb shell setprop`).
+pub fn dev_setting(env: &str, prop: &str) -> Option<String> {
+    if let Ok(v) = std::env::var(env)
+        && !v.is_empty()
+    {
+        return Some(v);
+    }
+    #[cfg(target_os = "android")]
+    {
+        let out = std::process::Command::new("getprop")
+            .arg(prop)
+            .output()
+            .ok()?;
+        let v = String::from_utf8_lossy(&out.stdout).trim().to_string();
+        if !v.is_empty() {
+            return Some(v);
+        }
+    }
+    let _ = prop;
+    None
+}
+
+/// `STUNDO_SCREEN=home|week|day|lesson|homework|classreg|grades|calc|settings|exams`:
+/// opens the demo account on that screen, for reproducible store screenshots. Only in
+/// builds with the `demo` feature. Returns true if it took over start-up.
+pub fn screenshot_mode(ui: &AppWindow) -> bool {
+    if !cfg!(feature = "demo") {
+        return false;
+    }
+    let Some(screen) = dev_setting("STUNDO_SCREEN", "debug.stundo.screen") else {
+        return false;
+    };
+    store().save_account(&Account::Demo);
+    enter_main(ui, Account::Demo);
+    let weak = ui.as_weak();
+    // Give the demo data a moment to load, then navigate.
+    slint::Timer::single_shot(std::time::Duration::from_millis(1200), move || {
+        let Some(ui) = weak.upgrade() else { return };
+        let app = ui.global::<App>();
+        match screen.as_str() {
+            "week" => app.invoke_select_tab(1),
+            "day" | "lesson" => {
+                app.invoke_select_tab(1);
+                let t = app.get_today_index().max(0);
+                app.set_sel_day(t);
+                app.set_day_mode(screen == "day");
+            }
+            "homework" => app.invoke_open_list(ListKind::Homework),
+            "classreg" => app.invoke_open_list(ListKind::Classreg),
+            "exams" => app.invoke_open_list(ListKind::Exams),
+            "grades" => app.invoke_open_list(ListKind::Grades),
+            "topics" => app.invoke_open_list(ListKind::Topics),
+            "calc" => {
+                app.invoke_open_list(ListKind::Grades);
+            }
+            "settings" => {
+                app.set_set_notifications(true);
+                app.set_set_reminders(true);
+                app.set_set_exam_reminders(true);
+                app.set_screen(Screen::Settings);
+            }
+            _ => {}
+        }
+        // Second step once lists/weeks are in.
+        let weak = ui.as_weak();
+        slint::Timer::single_shot(std::time::Duration::from_millis(1500), move || {
+            let Some(ui) = weak.upgrade() else { return };
+            let app = ui.global::<App>();
+            match screen.as_str() {
+                "lesson" => {
+                    // A lesson today with a topic, preferably one that already started.
+                    let t = app.get_today_index();
+                    let key = st(|s| {
+                        s.week_entries
+                            .iter()
+                            .enumerate()
+                            .filter(|(_, e)| {
+                                e.duration.as_ref().is_some_and(|d| {
+                                    (d.start.date() - s.monday.unwrap_or(d.start.date())).num_days()
+                                        == t as i64
+                                })
+                            })
+                            .map(|(i, _)| i as i32)
+                            .next()
+                    });
+                    if let Some(k) = key {
+                        app.invoke_open_lesson(k);
+                    }
+                }
+                "calc" => {
+                    app.invoke_open_calc();
+                    app.invoke_calc_add(2.0);
+                    app.set_calc_target("2,0".into());
+                    app.invoke_calc_target_changed("2,0".into());
+                }
+                _ => {}
+            }
+        });
+    });
+    true
 }

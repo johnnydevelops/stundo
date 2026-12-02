@@ -1,8 +1,19 @@
 // All state shared with Rust.
-import { Screen, ListKind, School, Row, ListState, DayHeader, Period, Lesson, HomeLesson, LessonDetail } from "types.slint";
+import { Screen, ListKind, School, Row, ListState, DayHeader, Period, Lesson, HomeLesson, LessonDetail, ChartBar } from "types.slint";
 
 export global App {
     in-out property <Screen> screen: Screen.search;
+    // Animated back navigation: the top page slides out first, then `screen` changes
+    // (see the close timer in AppWindow).
+    in-out property <bool> closing;
+    in-out property <Screen> close-target;
+    public function close-to(target: Screen) {
+        if App.closing {
+            return;
+        }
+        App.close-target = target;
+        App.closing = true;
+    }
     in-out property <int> tab: 0;
     in-out property <ListKind> list: ListKind.homework;
     in property <bool> demo;
@@ -106,6 +117,10 @@ export global App {
 
     // --- Batch 2 ---------------------------------------------------------------
     in property <bool> can-scan;
+    // Absences per weekday (My absences).
+    in property <[ChartBar]> absence-chart;
+    in property <string> absence-chart-title;
+    in property <bool> show-demo;
     callback scan-qr();
 
     // Accounts (profile) and parent children

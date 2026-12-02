@@ -20,3 +20,5 @@ android/keystore.properties
 *.keystore
 *.jks
 keystore.properties
+ios/Stundo.xcodeproj/
+ios/build/

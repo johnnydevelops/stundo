@@ -120,8 +120,26 @@ fn tr(ui: &AppWindow) -> Tr {
     Tr::load(&ui.global::<Strings>())
 }
 
+/// Display clock. Developer builds can pin the time of day for store screenshots
+/// (`STUNDO_NOW=10:20`, or `debug.stundo.now` on Android); the date stays real.
+fn app_now() -> chrono::DateTime<Local> {
+    let real = Local::now();
+    if cfg!(feature = "demo")
+        && let Some(t) = features::dev_setting("STUNDO_NOW", "debug.stundo.now")
+        && let Ok(time) = chrono::NaiveTime::parse_from_str(&t, "%H:%M")
+        && let Some(pinned) = real
+            .date_naive()
+            .and_time(time)
+            .and_local_timezone(Local)
+            .single()
+    {
+        return pinned;
+    }
+    real
+}
+
 fn today() -> NaiveDate {
-    Local::now().date_naive()
+    app_now().date_naive()
 }
 
 fn monday_of(d: NaiveDate) -> NaiveDate {
@@ -461,7 +479,7 @@ fn load_today() {
 fn apply_today(ui: &AppWindow, d: &TodayData) {
     let tr = tr(ui);
     let app = ui.global::<App>();
-    let now = Local::now().naive_local();
+    let now = app_now().naive_local();
     let t = now.date();
     // Cached data from an earlier day: today's lessons are unknown.
     let (entries, next) = if d.date == t {
@@ -533,7 +551,7 @@ fn apply_today(ui: &AppWindow, d: &TodayData) {
         .unwrap_or_default()));
     // Home-screen widget: today, or the next school day once today is over.
     {
-        let now = Local::now().naive_local();
+        let now = app_now().naive_local();
         let today_over = entries
             .iter()
             .filter_map(|e| e.duration.as_ref())
@@ -682,7 +700,7 @@ fn week_cmp(monday: NaiveDate) -> i32 {
 }
 
 fn update_now(ui: &AppWindow) {
-    let now = Local::now();
+    let now = app_now();
     let app = ui.global::<App>();
     app.set_now_minute((now.time().hour() * 60 + now.time().minute()) as i32);
     app.set_now_text(ss(views::hm(now.time())));
@@ -870,7 +888,15 @@ fn load_absences() {
         |c| c.absences(start, t),
         |ui: &AppWindow, d: &AbsenceData| {
             let grid = st(|s| s.timegrid.clone());
-            let rows = views::absences_rows(d, &grid, &tr(ui));
+            let tr = tr(ui);
+            let rows = views::absences_rows(d, &grid, &tr);
+            let app = ui.global::<App>();
+            app.set_absence_chart(model(if d.absences.is_empty() {
+                vec![]
+            } else {
+                views::absence_chart(d, &tr)
+            }));
+            app.set_absence_chart_title(ss(&tr.by_weekday));
             ui.global::<App>().set_absences_rows(model(rows));
         }
     );
@@ -1351,11 +1377,39 @@ pub fn run(data_dir: PathBuf, lang: &str) {
     );
 
     // Resume a saved session: show cached data right away, log in lazily.
-    if let Some(account) = store().load_account() {
+    if features::screenshot_mode(&ui) {
+        // Developer screenshot mode took over.
+    } else if let Some(account) = store().load_account() {
         enter_main(&ui, account);
     }
 
     ui.run().expect("run event loop");
+}
+
+/// iOS entry point, called from `ios/Stundo/main.m`. winit takes over the main thread
+/// (it runs `UIApplicationMain`), so this never returns.
+#[cfg(target_os = "ios")]
+#[unsafe(no_mangle)]
+pub extern "C" fn stundo_ios_main() {
+    let _ = env_logger::try_init();
+    // The app container's Library folder: private to the app and backed up by iOS.
+    let home = std::env::var_os("HOME")
+        .map(PathBuf::from)
+        .unwrap_or_default();
+    let data_dir = home
+        .join("Library")
+        .join("Application Support")
+        .join("stundo");
+    let lang = sys_locale::get_locale().unwrap_or_default();
+    // Skia on Metal.
+    if let Err(e) = slint::BackendSelector::new()
+        .backend_name("winit".into())
+        .renderer_name("skia".into())
+        .select()
+    {
+        log::warn!("could not select winit/skia: {e}");
+    }
+    run(data_dir, &lang);
 }
 
 /// Without a frame-rate vote, Android's adaptive refresh rate guesses one per moment

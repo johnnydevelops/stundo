@@ -1,6 +1,7 @@
 import { ListView, Spinner } from "std-widgets.slint";
 import { Theme, Tone } from "theme.slint";
-import { Row, ListState } from "types.slint";
+import { Row, ListState, Screen } from "types.slint";
+import { App } from "state.slint";
 
 export component Icon inherits Image {
     in property <color> tint: Theme.text;
@@ -66,10 +67,16 @@ export component PrimaryButton inherits Rectangle {
     HorizontalLayout {
         alignment: center;
         spacing: 10px;
-        if root.busy: Spinner {
+        // Centered vertically; a bare Spinner in the layout sat too high.
+        if root.busy: Rectangle {
             width: 20px;
-            height: 20px;
-            indeterminate: true;
+            Spinner {
+                x: 0;
+                y: (parent.height - 20px) / 2;
+                width: 20px;
+                height: 20px;
+                indeterminate: true;
+            }
         }
         Text {
             text: root.text;
@@ -369,11 +376,15 @@ export component EmptyState inherits VerticalLayout {
     alignment: center;
     spacing: 12px;
     padding: 32px;
-    Icon {
-        source: root.icon;
-        tint: Theme.text-3;
-        width: 40px;
-        height: 40px;
+    // Centred like the text below it (a bare Icon would sit at the left edge).
+    HorizontalLayout {
+        alignment: center;
+        Icon {
+            source: root.icon;
+            tint: Theme.text-3;
+            width: 40px;
+            height: 40px;
+        }
     }
     Text {
         text: root.text;
@@ -449,16 +460,21 @@ export component ListPage inherits VerticalLayout {
 
 // Pages pushed on top of the main screen slide in from the right and fade in.
 export component PushedPage inherits Rectangle {
+    // Which screen this page is; it animates out when it is the one being closed.
+    in property <Screen> page;
     background: Theme.bg;
     // Swallow touches so the page underneath doesn't react.
     TouchArea { }
-    property <length> enter: 56px;
-    property <float> fade: 0;
-    animate enter { duration: 240ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
-    animate fade { duration: 200ms; }
+    property <bool> entered;
+    property <bool> leaving: App.closing && App.screen == root.page;
+    property <bool> shown: root.entered && !root.leaving;
+    // Slides in from the right on open and back out on close.
+    property <length> enter: root.shown ? 0px : 56px;
+    property <float> fade: root.shown ? 1 : 0;
+    animate enter { duration: 220ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
+    animate fade { duration: 190ms; }
     init => {
-        self.enter = 0px;
-        self.fade = 1;
+        self.entered = true;
     }
     opacity: fade;
     Rectangle {

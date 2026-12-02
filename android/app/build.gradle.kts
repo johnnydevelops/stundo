@@ -94,6 +94,9 @@ abstract class CargoNdkTask : DefaultTask() {
     @get:Input abstract val abis: ListProperty<String>
     /** Cargo profile: "release" or "dev". */
     @get:Input abstract val profile: Property<String>
+
+    /** Build with the `demo` feature (developer builds). */
+    @get:Input abstract val demo: Property<Boolean>
     @get:Internal abstract val workspace: DirectoryProperty
     @get:Internal abstract val sdkDir: DirectoryProperty
     @get:Internal abstract val ndkDir: DirectoryProperty
@@ -115,6 +118,7 @@ abstract class CargoNdkTask : DefaultTask() {
         val args = mutableListOf("ndk", "--platform", "26")
         abis.get().forEach { args += listOf("-t", it) }
         args += listOf("-o", out.path, "build", "-p", "stundo", "--lib", "--profile", profile.get())
+        if (demo.get()) args += listOf("--features", "demo")
         execOps.exec {
             workingDir = workspace.get().asFile
             executable = cargo
@@ -141,6 +145,8 @@ androidComponents {
             description = "Builds libstundo.so for $rustAbis ($rustProfile profile)"
             abis.set(rustAbis)
             profile.set(rustProfile)
+            // Demo accounts only in debug (developer) builds.
+            demo.set(variant.buildType == "debug")
             workspace.set(workspaceDir)
             sdkDir.set(sdkComponents.sdkDirectory)
             ndkDir.set(sdkComponents.ndkDirectory)

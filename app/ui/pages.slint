@@ -44,13 +44,14 @@ export component Chips inherits Flickable {
 // --- Message reader / document ----------------------------------------------
 
 export component DocPage inherits PushedPage {
+    page: Screen.doc;
     VerticalLayout {
         width: parent.width;
         height: parent.height;
         TopBar {
             title: App.doc-title;
             show-back: true;
-            back => { App.screen = Screen.list; }
+            back => { App.close-to(Screen.list); }
         }
         ScrollView {
             VerticalLayout {
@@ -117,13 +118,14 @@ component MarkButton inherits Rectangle {
 }
 
 export component CalcPage inherits PushedPage {
+    page: Screen.calc;
     VerticalLayout {
         width: parent.width;
         height: parent.height;
         TopBar {
             title: @tr("Grade calculator");
             show-back: true;
-            back => { App.screen = Screen.list; }
+            back => { App.close-to(Screen.list); }
         }
         Chips {
             items: App.calc-subjects;
@@ -325,13 +327,14 @@ component DayChips inherits HorizontalLayout {
 }
 
 export component SettingsPage inherits PushedPage {
+    page: Screen.settings;
     VerticalLayout {
         width: parent.width;
         height: parent.height;
         TopBar {
             title: @tr("Settings");
             show-back: true;
-            back => { App.screen = Screen.main; }
+            back => { App.close-to(Screen.main); }
         }
         ScrollView {
             VerticalLayout {
@@ -461,13 +464,14 @@ export component SettingsPage inherits PushedPage {
 // --- Timetable picker (class / teacher / room) -----------------------------------
 
 export component PickerPage inherits PushedPage {
+    page: Screen.picker;
     VerticalLayout {
         width: parent.width;
         height: parent.height;
         TopBar {
             title: @tr("Show timetable of");
             show-back: true;
-            back => { App.screen = Screen.main; }
+            back => { App.close-to(Screen.main); }
         }
         HorizontalLayout {
             padding-left: Theme.pad;

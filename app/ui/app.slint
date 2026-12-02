@@ -1,14 +1,14 @@
 import { ScrollView, Spinner } from "std-widgets.slint";
 import { Theme, Tone } from "theme.slint";
 import { Strings } from "strings.slint";
-import { Screen, ListKind, School, Row, ListState, DayHeader, Period, Lesson, LessonState, HomeLesson, DetailKind, DetailItem, LessonDetail } from "types.slint";
+import { Screen, ListKind, School, Row, ListState, DayHeader, Period, Lesson, LessonState, HomeLesson, DetailKind, DetailItem, LessonDetail, ChartBar } from "types.slint";
 import { App } from "state.slint";
 import { DocPage, CalcPage, SettingsPage, PickerPage, Chips } from "pages.slint";
 import { Icon, IconButton, Badge, TopBar, BottomNav, ListPage, Banner, PushedPage, TextField, PrimaryButton } from "widgets.slint";
 import { WeekView } from "timetable.slint";
 import { SchoolSearchPage, LoginPage, QrLoginPage } from "login.slint";
 
-export { App, Strings, Theme, Tone, Screen, ListKind, School, Row, ListState, DayHeader, Period, Lesson, LessonState, HomeLesson, DetailKind, DetailItem, LessonDetail }
+export { App, ChartBar, Strings, Theme, Tone, Screen, ListKind, School, Row, ListState, DayHeader, Period, Lesson, LessonState, HomeLesson, DetailKind, DetailItem, LessonDetail }
 
 
 // ---------------------------------------------------------------------------
@@ -565,7 +565,7 @@ component DetailBody inherits VerticalLayout {
                 y: (parent.height - self.height) / 2;
                 icon: @image-url("icons/back.svg");
                 tint: Theme.text-2;
-                clicked => { App.screen = Screen.main; }
+                clicked => { App.close-to(Screen.main); }
             }
             VerticalLayout {
                 alignment: center;
@@ -728,7 +728,7 @@ component ListBody inherits VerticalLayout {
         show-back: true;
         show-refresh: true;
         refreshing: root.st.loading;
-        back => { App.screen = Screen.main; }
+        back => { App.close-to(Screen.main); }
         refresh => { App.refresh(); }
     }
     if root.kind == ListKind.topics && App.topic-subjects.length > 1: Chips {
@@ -740,6 +740,58 @@ component ListBody inherits VerticalLayout {
         items: App.freeroom-slots;
         selected: App.freeroom-slot;
         chosen(i) => { App.select-freeroom-slot(i); }
+    }
+    if root.kind == ListKind.absences && App.absence-chart.length > 0: HorizontalLayout {
+        padding-left: Theme.pad;
+        padding-right: Theme.pad;
+        padding-bottom: 8px;
+        Rectangle {
+            height: 150px;
+            border-radius: Theme.radius;
+            background: Theme.surface;
+            Text {
+                x: 14px;
+                y: 10px;
+                text: App.absence-chart-title;
+                color: Theme.text-2;
+                font-size: 13px;
+                font-weight: 700;
+            }
+            HorizontalLayout {
+                x: 14px;
+                y: 34px;
+                width: parent.width - 28px;
+                height: parent.height - 44px;
+                spacing: 10px;
+                for b in App.absence-chart: VerticalLayout {
+                    spacing: 4px;
+                    Text {
+                        text: b.value;
+                        color: b.value > 0 ? Theme.text : Theme.text-3;
+                        font-size: 13px;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                    }
+                    Rectangle {
+                        vertical-stretch: 1;
+                        Rectangle {
+                            x: (parent.width - self.width) / 2;
+                            width: min(parent.width, 28px);
+                            y: parent.height - self.height;
+                            height: max(4px, parent.height * b.frac);
+                            border-radius: 6px;
+                            background: b.value > 0 ? Theme.bad.with-alpha(0.85) : Theme.surface-2;
+                        }
+                    }
+                    Text {
+                        text: b.label;
+                        color: Theme.text-2;
+                        font-size: 12px;
+                        horizontal-alignment: center;
+                    }
+                }
+            }
+        }
     }
     if root.kind == ListKind.grades: HorizontalLayout {
         padding-left: Theme.pad;
@@ -772,6 +824,7 @@ component ListBody inherits VerticalLayout {
 }
 
 component DetailPage inherits PushedPage {
+    page: Screen.detail;
     DetailBody {
         width: parent.width;
         height: parent.height;
@@ -780,6 +833,7 @@ component DetailPage inherits PushedPage {
 
 component ListScreen inherits PushedPage {
     in property <ListKind> kind;
+    page: Screen.list;
     ListBody {
         width: parent.width;
         height: parent.height;
@@ -852,16 +906,24 @@ export component AppWindow inherits Window {
 
     // Android: system bars overlap the window; the keyboard covers the bottom.
     property <length> inset-top: self.safe-area-insets.top;
-    property <length> inset-bottom: max(self.safe-area-insets.bottom, self.virtual-keyboard-size.height);
+    // Make room for the on-screen keyboard only where there are text fields: on iOS the
+    // reported keyboard height can stay set after the keyboard closed.
+    property <bool> has-text-fields: App.screen == Screen.search || App.screen == Screen.login
+        || App.screen == Screen.qr || App.screen == Screen.picker || App.screen == Screen.calc;
+    property <length> inset-bottom: max(self.safe-area-insets.bottom,
+        root.has-text-fields ? self.virtual-keyboard-size.height : 0px);
 
     // Handles Android's back gesture. Returns true when we navigated in-app.
     public function go-back() -> bool {
+        if App.closing {
+            return true;
+        }
         if App.screen == Screen.doc || App.screen == Screen.calc {
-            App.screen = Screen.list;
+            App.close-to(Screen.list);
             return true;
         }
         if App.screen == Screen.detail || App.screen == Screen.list || App.screen == Screen.settings || App.screen == Screen.picker {
-            App.screen = Screen.main;
+            App.close-to(Screen.main);
             return true;
         }
         if App.screen == Screen.login || App.screen == Screen.qr {
@@ -877,6 +939,23 @@ export component AppWindow inherits Window {
             return true;
         }
         return false;
+    }
+
+    // Finishes an animated back navigation once the page has slid out.
+    property <bool> app-closing: App.closing;
+    changed app-closing => {
+        if self.app-closing {
+            close-timer.running = true;
+        }
+    }
+    close-timer := Timer {
+        interval: 200ms;
+        running: false;
+        triggered => {
+            self.running = false;
+            App.screen = App.close-target;
+            App.closing = false;
+        }
     }
 
     forward-focus: fs;
@@ -905,6 +984,7 @@ export component AppWindow inherits Window {
                 search(t) => { App.search(t); }
                 choose(i) => { App.choose-school(i); }
                 qr-login => { App.screen = Screen.qr; }
+                show-demo: App.show-demo;
                 demo => { App.start-demo(); }
                 demo-parent => { App.start-demo-parent(); }
             }

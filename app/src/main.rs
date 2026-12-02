@@ -13,6 +13,7 @@ fn main() {
     let lang = ["LC_ALL", "LC_MESSAGES", "LANG"]
         .iter()
         .find_map(|k| std::env::var(k).ok().filter(|v| !v.is_empty()))
+        .or_else(sys_locale::get_locale)
         .unwrap_or_default();
     stundo::run(data_dir, &lang);
 }

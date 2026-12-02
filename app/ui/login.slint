@@ -12,6 +12,8 @@ export component SchoolSearchPage inherits VerticalLayout {
     callback qr-login();
     callback demo();
     callback demo-parent();
+    // Demo accounts exist only in developer builds.
+    in property <bool> show-demo;
 
     padding: Theme.pad;
     spacing: 14px;
@@ -91,7 +93,7 @@ export component SchoolSearchPage inherits VerticalLayout {
             secondary: true;
             clicked => { root.qr-login(); }
         }
-        PrimaryButton {
+        if root.show-demo: PrimaryButton {
             horizontal-stretch: 1;
             preferred-width: 1px;
             text: @tr("Try demo");
@@ -99,7 +101,7 @@ export component SchoolSearchPage inherits VerticalLayout {
             clicked => { root.demo(); }
         }
     }
-    Text {
+    if root.show-demo: Text {
         text: @tr("Parent demo");
         color: Theme.text-3;
         font-size: 13px;

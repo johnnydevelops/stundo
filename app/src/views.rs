@@ -1124,7 +1124,7 @@ pub fn exams_rows(exams: &[Exam], today: NaiveDate, tr: &Tr) -> Vec<Row> {
                 tr.rel_date(e.exam_date, today),
                 span(e.start_time, e.end_time)
             ));
-            r.title = ss(join_nonempty(&[&e.subject, &e.name], " · "));
+            r.title = ss(crate::features::exam_title(e));
             r.subtitle = ss(join_nonempty(
                 &[&e.exam_type, &e.teachers.join(", "), &e.rooms.join(", ")],
                 " · ",
@@ -1248,6 +1248,27 @@ fn missed_periods(a: &untis_core::Absence, grid: &[TimegridDay]) -> usize {
     n
 }
 
+/// Absences per weekday (Mon–Fri) for the chart above the list.
+pub fn absence_chart(data: &AbsenceData, tr: &Tr) -> Vec<crate::ChartBar> {
+    let mut per_day = [0i32; 5];
+    for a in &data.absences {
+        let wd = a.start_date.weekday().num_days_from_monday() as usize;
+        if wd < 5 {
+            per_day[wd] += 1;
+        }
+    }
+    let max = (*per_day.iter().max().unwrap_or(&0)).max(1) as f32;
+    per_day
+        .iter()
+        .enumerate()
+        .map(|(i, n)| crate::ChartBar {
+            label: ss(&tr.weekdays[i]),
+            value: *n,
+            frac: *n as f32 / max,
+        })
+        .collect()
+}
+
 pub fn absences_rows(data: &AbsenceData, grid: &[TimegridDay], tr: &Tr) -> Vec<Row> {
     let mut items: Vec<_> = data.absences.iter().collect();
     items.sort_by_key(|a| std::cmp::Reverse((a.start_date, a.start_time)));
@@ -1275,21 +1296,6 @@ pub fn absences_rows(data: &AbsenceData, grid: &[TimegridDay], tr: &Tr) -> Vec<R
         if periods > 0 {
             r.body = ss(Tr::x(&tr.missed_periods, &periods.to_string()));
         }
-        rows.push(r);
-        // Distribution by weekday (Mon..Fri), as a compact text bar chart.
-        let mut per_day = [0usize; 7];
-        for a in &items {
-            per_day[a.start_date.weekday().num_days_from_monday() as usize] += 1;
-        }
-        let max = *per_day.iter().max().unwrap_or(&1);
-        let mut chart = String::new();
-        for (i, n) in per_day.iter().enumerate().take(5) {
-            let bar = "•".repeat((n * 12).div_ceil(max.max(1)));
-            chart.push_str(&format!("{:<3} {bar} {n}\n", tr.weekdays[i]));
-        }
-        let mut r = row();
-        r.title = ss(&tr.by_weekday);
-        r.body = ss(chart.trim_end());
         rows.push(r);
     }
     for (i, a) in items.into_iter().enumerate() {

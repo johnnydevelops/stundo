@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1280 640" width="1280" height="640">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#16191c"/>
+      <stop offset="1" stop-color="#050607"/>
+    </linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0d0f11" stop-opacity="1"/>
+      <stop offset="0.18" stop-color="#0d0f11" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.78" cy="0.45" r="0.55">
+      <stop offset="0" stop-color="#ff6a3d" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#ff6a3d" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <rect width="1280" height="640" fill="url(#glow)"/>
+  <g>
+    <rect x="700" y="132" width="104" height="58" rx="9" fill="#2a333a"/>
+    <rect x="707" y="140" width="4" height="42" rx="2" fill="#ff6b6b"/>
+    <text x="719" y="157" font-family="Inter" font-weight="700" font-size="16" fill="#c3cad0">Mül</text>
+    <text x="719" y="178" font-family="Inter" font-size="14" fill="#c3cad0">D</text>
+    <rect x="700" y="198" width="104" height="58" rx="9" fill="#2a333a" stroke="#2ec4a0" stroke-width="3"/>
+    <rect x="707" y="206" width="4" height="42" rx="2" fill="#4dabf7"/>
+    <rect x="717" y="207" width="36" height="20" rx="4" fill="#2ec4a0"/>
+    <text x="721" y="222" font-family="Inter" font-weight="700" font-size="15" fill="#08251e">Zim</text>
+    <text x="719" y="244" font-family="Inter" font-size="14" fill="#c3cad0">M</text>
+    <rect x="700" y="264" width="104" height="58" rx="9" fill="#2a333a"/>
+    <rect x="707" y="272" width="4" height="42" rx="2" fill="#ffa94d"/>
+    <text x="719" y="289" font-family="Inter" font-weight="700" font-size="16" fill="#c3cad0">Web</text>
+    <text x="719" y="310" font-family="Inter" font-size="14" fill="#c3cad0">E</text>
+    <rect x="700" y="330" width="104" height="58" rx="9" fill="#2a333a"/>
+    <rect x="707" y="338" width="4" height="42" rx="2" fill="#69db7c"/>
+    <text x="719" y="355" font-family="Inter" font-weight="700" font-size="16" fill="#c3cad0">Fis</text>
+    <text x="719" y="376" font-family="Inter" font-size="14" fill="#c3cad0">Bio</text>
+    <rect x="700" y="462" width="104" height="58" rx="9" fill="#2a333a"/>
+    <rect x="707" y="470" width="4" height="42" rx="2" fill="#748ffc"/>
+    <text x="719" y="487" font-family="Inter" font-weight="700" font-size="16" fill="#c3cad0">Bec</text>
+    <text x="719" y="508" font-family="Inter" font-size="14" fill="#c3cad0">Ph</text>
+    <rect x="812" y="132" width="104" height="58" rx="9" fill="#2a333a" stroke="#2ec4a0" stroke-width="3"/>
+    <rect x="819" y="140" width="4" height="42" rx="2" fill="#ffa94d"/>
+    <text x="831" y="157" font-family="Inter" font-weight="700" font-size="16" fill="#c3cad0">Web</text>
+    <text x="831" y="178" font-family="Inter" font-size="14" fill="#c3cad0">E</text>
+    <rect x="812" y="198" width="104" height="58" rx="9" fill="#2a333a"/>
+    <rect x="819" y="206" width="4" height="42" rx="2" fill="#4dabf7"/>
+    <text x="831" y="223" font-family="Inter" font-weight="700" font-size="16" fill="#c3cad0">Sch</text>
+    <text x="831" y="244" font-family="Inter" font-size="14" fill="#c3cad0">M</text>
+    <rect x="812" y="264" width="104" height="58" rx="9" fill="#2a333a"/>
+    <rect x="819" y="272" width="4" height="42" rx="2" fill="#e599f7"/>
+    <text x="831" y="289" font-family="Inter" font-weight="700" font-size="16" fill="#c3cad0">Hof</text>
+    <text x="831" y="310" font-family="Inter" font-size="14" fill="#c3cad0">G</text>
+    <rect x="812" y="330" width="104" height="58" rx="9" fill="#2a333a"/>
+    <rect x="819" y="338" width="4" height="42" rx="2" fill="#e599f7"/>
+    <text x="831" y="355" font-family="Inter" font-weight="700" font-size="16" fill="#c3cad0">Hof</text>
+    <text x="831" y="376" font-family="Inter" font-size="14" fill="#c3cad0">G</text>
+    <rect x="812" y="396" width="104" height="58" rx="9" fill="#2a333a"/>
+    <rect x="819" y="404" width="4" height="42" rx="2" fill="#da77f2"/>
+    <text x="831" y="421" font-family="Inter" font-weight="700" font-size="16" fill="#c3cad0">Wag</text>
+    <text x="831" y="442" font-family="Inter" font-size="14" fill="#c3cad0">Ch</text>
+    <rect x="924" y="132" width="104" height="58" rx="9" fill="#2a333a"/>
+    <rect x="931" y="140" width="4" height="42" rx="2" fill="#4dabf7"/>
+    <text x="943" y="157" font-family="Inter" font-weight="700" font-size="16" fill="#c3cad0">Sch</text>
+    <text x="943" y="178" font-family="Inter" font-size="14" fill="#c3cad0">M</text>
+    <rect x="924" y="198" width="104" height="58" rx="9" fill="#2a333a"/>
+    <rect x="931" y="206" width="4" height="42" rx="2" fill="#4dabf7"/>
+    <text x="943" y="223" font-family="Inter" font-weight="700" font-size="16" fill="#c3cad0">Sch</text>
+    <text x="943" y="244" font-family="Inter" font-size="14" fill="#c3cad0">M</text>
+    <rect x="924" y="264" width="104" height="58" rx="9" fill="#2a333a"/>
+    <rect x="931" y="272" width="4" height="42" rx="2" fill="#6f7880"/>
+    <text x="943" y="289" font-family="Inter" font-weight="700" font-size="16" fill="#6f7880">Mül</text>
+    <text x="943" y="310" font-family="Inter" font-size="14" fill="#6f7880">D</text>
+    <rect x="940" y="283" width="76" height="2.5" fill="#f06a6e"/>
+    <rect x="924" y="330" width="104" height="58" rx="9" fill="#56646f"/>
+    <rect x="931" y="338" width="4" height="42" rx="2" fill="#3bc9db"/>
+    <text x="943" y="355" font-family="Inter" font-weight="700" font-size="16" fill="#ffffff">Neu</text>
+    <text x="943" y="376" font-family="Inter" font-size="14" fill="#ffffff">Inf</text>
+    <rect x="924" y="396" width="104" height="58" rx="9" fill="#56646f"/>
+    <rect x="931" y="404" width="4" height="42" rx="2" fill="#3bc9db"/>
+    <text x="943" y="421" font-family="Inter" font-weight="700" font-size="16" fill="#ffffff">Neu</text>
+    <text x="943" y="442" font-family="Inter" font-size="14" fill="#ffffff">Inf</text>
+    <rect x="924" y="462" width="104" height="58" rx="9" fill="#56646f"/>
+    <rect x="931" y="470" width="4" height="42" rx="2" fill="#38d9a9"/>
+    <text x="943" y="487" font-family="Inter" font-weight="700" font-size="16" fill="#ffffff">Koc</text>
+    <text x="943" y="508" font-family="Inter" font-size="14" fill="#ffffff">Ek</text>
+    <rect x="1036" y="132" width="104" height="58" rx="9" fill="#56646f"/>
+    <rect x="1043" y="140" width="4" height="42" rx="2" fill="#ffd43b"/>
+    <text x="1055" y="157" font-family="Inter" font-weight="700" font-size="16" fill="#ffffff">Ric</text>
+    <text x="1055" y="178" font-family="Inter" font-size="14" fill="#ffffff">Ku</text>
+    <rect x="1036" y="198" width="104" height="58" rx="9" fill="#56646f"/>
+    <rect x="1043" y="206" width="4" height="42" rx="2" fill="#ffd43b"/>
+    <text x="1055" y="223" font-family="Inter" font-weight="700" font-size="16" fill="#ffffff">Ric</text>
+    <text x="1055" y="244" font-family="Inter" font-size="14" fill="#ffffff">Ku</text>
+    <rect x="1036" y="264" width="104" height="58" rx="9" fill="#56646f"/>
+    <rect x="1043" y="272" width="4" height="42" rx="2" fill="#69db7c"/>
+    <text x="1055" y="289" font-family="Inter" font-weight="700" font-size="16" fill="#ffffff">Fis</text>
+    <text x="1055" y="310" font-family="Inter" font-size="14" fill="#ffffff">Bio</text>
+    <rect x="1036" y="330" width="104" height="58" rx="9" fill="#56646f" stroke="#f0a030" stroke-width="3"/>
+    <rect x="1043" y="338" width="4" height="42" rx="2" fill="#ffa94d"/>
+    <text x="1055" y="355" font-family="Inter" font-weight="700" font-size="16" fill="#ffffff">Web</text>
+    <text x="1055" y="376" font-family="Inter" font-size="14" fill="#ffffff">E</text>
+    <rect x="1036" y="396" width="104" height="58" rx="9" fill="#56646f"/>
+    <rect x="1043" y="404" width="4" height="42" rx="2" fill="#ff6b6b"/>
+    <text x="1055" y="421" font-family="Inter" font-weight="700" font-size="16" fill="#ffffff">Mül</text>
+    <text x="1055" y="442" font-family="Inter" font-size="14" fill="#ffffff">D</text>
+    <rect x="1148" y="132" width="104" height="58" rx="9" fill="#56646f"/>
+    <rect x="1155" y="140" width="4" height="42" rx="2" fill="#da77f2"/>
+    <text x="1167" y="157" font-family="Inter" font-weight="700" font-size="16" fill="#ffffff">Wag</text>
+    <text x="1167" y="178" font-family="Inter" font-size="14" fill="#ffffff">Ch</text>
+    <rect x="1148" y="198" width="104" height="58" rx="9" fill="#56646f"/>
+    <rect x="1155" y="206" width="4" height="42" rx="2" fill="#748ffc"/>
+    <text x="1167" y="223" font-family="Inter" font-weight="700" font-size="16" fill="#ffffff">Bec</text>
+    <text x="1167" y="244" font-family="Inter" font-size="14" fill="#ffffff">Ph</text>
+    <rect x="1148" y="264" width="104" height="58" rx="9" fill="#56646f"/>
+    <rect x="1155" y="272" width="4" height="42" rx="2" fill="#4dabf7"/>
+    <text x="1167" y="289" font-family="Inter" font-weight="700" font-size="16" fill="#ffffff">Sch</text>
+    <text x="1167" y="310" font-family="Inter" font-size="14" fill="#ffffff">M</text>
+    <rect x="1148" y="330" width="104" height="58" rx="9" fill="#56646f"/>
+    <rect x="1155" y="338" width="4" height="42" rx="2" fill="#e599f7"/>
+    <text x="1167" y="355" font-family="Inter" font-weight="700" font-size="16" fill="#ffffff">Hof</text>
+    <text x="1167" y="376" font-family="Inter" font-size="14" fill="#ffffff">G</text>
+    <rect x="700" y="326" width="552" height="3" fill="#ff4d3d"/>
+    <circle cx="700" cy="327.5" r="7" fill="#ff4d3d"/>
+    <text x="752.0" y="88" text-anchor="middle" font-family="Inter" font-size="16" fill="#a2abb3">Mon</text>
+    <text x="752.0" y="114" text-anchor="middle" font-family="Inter" font-weight="700" font-size="22" fill="#f3f5f6">7</text>
+    <text x="864.0" y="88" text-anchor="middle" font-family="Inter" font-size="16" fill="#a2abb3">Tue</text>
+    <text x="864.0" y="114" text-anchor="middle" font-family="Inter" font-weight="700" font-size="22" fill="#f3f5f6">8</text>
+    <text x="976.0" y="88" text-anchor="middle" font-family="Inter" font-size="16" fill="#ff6a3d">Wed</text>
+    <text x="976.0" y="114" text-anchor="middle" font-family="Inter" font-weight="700" font-size="22" fill="#ff6a3d">9</text>
+    <text x="1088.0" y="88" text-anchor="middle" font-family="Inter" font-size="16" fill="#a2abb3">Thu</text>
+    <text x="1088.0" y="114" text-anchor="middle" font-family="Inter" font-weight="700" font-size="22" fill="#f3f5f6">10</text>
+    <text x="1200.0" y="88" text-anchor="middle" font-family="Inter" font-size="16" fill="#a2abb3">Fri</text>
+    <text x="1200.0" y="114" text-anchor="middle" font-family="Inter" font-weight="700" font-size="22" fill="#f3f5f6">11</text>
+  </g>
+
+  <!-- app icon -->
+  <g transform="translate(96 128)">
+    <rect width="132" height="132" rx="30" fill="#16191c" stroke="#2a2f35" stroke-width="2"/>
+    <image href="../icon/stundo-foreground.svg" x="-12" y="-12" width="156" height="156"/>
+  </g>
+  <text x="96" y="372" font-family="Inter" font-weight="800" font-size="104" fill="#ffffff" letter-spacing="-2">Stundo</text>
+  <text x="100" y="424" font-family="Inter" font-size="29" fill="#c3cad0">Your school timetable. Fast, native, offline.</text>
+  <text x="100" y="476" font-family="Inter" font-size="20" fill="#6f7880"><tspan font-weight="600" fill="#ff6a3d">Built in Rust</tspan>  ·  Android  ·  iOS  ·  Desktop  ·  for WebUntis</text>
+</svg>

@@ -26,6 +26,13 @@ export struct Row {
     checked: bool,
 }
 
+// One bar of a small chart (e.g. absences per weekday).
+export struct ChartBar {
+    label: string,
+    value: int,
+    frac: float, // 0..1 of the tallest bar
+}
+
 export struct ListState {
     loading: bool,
     error: string,

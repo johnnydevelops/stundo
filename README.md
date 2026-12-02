@@ -1,116 +1,116 @@
-# Stundo
+<p align="center">
+  <img src="assets/banner/banner.png" alt="Stundo: your school timetable. Fast, native, offline." width="100%">
+</p>
 
-*[Deutsche Version](README.de.md)*
+<p align="center">
+  <b>A fast, beautiful app for your WebUntis timetable.</b><br>
+  Built in Rust. No web view, no tracking, no ads.
+</p>
 
-An unofficial, alternative client for [WebUntis](https://www.untis.com/), **built in Rust for
-speed**: natively compiled with a GPU-rendered [Slint](https://slint.dev) UI, no web view and no
-JavaScript runtime. It starts instantly and scrolls at the display's full refresh rate (120 Hz).
-Runs on Android, with iOS planned.
+<p align="center">
+  <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-blue"></a>
+  <img alt="Android" src="https://img.shields.io/badge/Android-8.0%2B-3ddc84">
+  <img alt="iOS" src="https://img.shields.io/badge/iOS-16%2B-lightgrey">
+  <img alt="Built in Rust" src="https://img.shields.io/badge/built%20in-Rust-orange">
+  <a href="README.de.md"><img alt="Deutsch" src="https://img.shields.io/badge/lies%20mich-Deutsch-black"></a>
+</p>
 
-Goal: everything the WebUntis web client shows, and more, in one fast native app.
+---
+
+Stundo shows everything your school puts into WebUntis (timetable, substitutions, homework,
+exams, class register, grades, absences) in one quick, native app. It feels familiar if you
+know the official app, and adds what students have always been missing: notifications when
+lessons change, reminders before exams, a home-screen widget and much more.
+
+<p align="center">
+  <img src="assets/screenshots/home.png" width="24%" alt="Home">
+  <img src="assets/screenshots/week.png" width="24%" alt="Week">
+  <img src="assets/screenshots/day.png" width="24%" alt="Day">
+  <img src="assets/screenshots/lesson.png" width="24%" alt="Lesson">
+</p>
+
+## Why Stundo?
+
+- **Fast.** Written in Rust and drawn by the GPU, Stundo opens instantly and scrolls at your
+  display's full 120 Hz.
+- **Everything in one place.** Class register entries, lesson topics, office hours and more:
+  no more jumping to the website.
+- **Tells you what changed.** Get a notification when a lesson is cancelled, a teacher is
+  substituted or a room changes.
+- **Never forget an exam.** Reminders two weeks, one week, three days or one day before,
+  whichever you choose.
+- **Works offline.** Everything you've seen stays available without a connection.
+- **Private.** Your login stays encrypted on your device and is only ever sent to your
+  school's own WebUntis server.
 
 ## Features
 
 **Timetable**
-- Week and day view (tap a weekday), live swipe between weeks/days, 120 Hz
-- Substitutions styled like the official app (teal outline + chip, original teacher crossed
-  out), cancellations, room changes, exams, homework/info markers, holidays, school events
-- Current-time line, past lessons dimmed, overlapping lessons side by side
-- Timetables of classes, teachers and rooms (as far as the school allows)
-- Lesson details: Lehrstoff, homework given and due, notes, lesson information
+- Week and day view, swipe between weeks and days
+- Substitutions, cancellations, room changes and exams at a glance
+- Current-time line, past lessons dimmed, holidays and school events
+- Timetables of classes, teachers and rooms (if your school allows it)
+- Lesson details with lesson topic (Lehrstoff), homework and notes
 
-**Everything else WebUntis has, natively**
-- Class register entries (Klassenbucheinträge), homework, exams, grades, absences,
-  class services, office hours, messages with attachments, messages of the day,
-  school calendar
+**School life**
+- Homework with a checklist and reminders
+- Exams with a countdown and reminders
+- Class register entries (Klassenbucheinträge)
+- Grades with averages and a grade calculator ("what do I need on the next test?")
+- Absences with statistics
+- Lesson topic history per subject
+- Office hours, messages, messages of the day, school calendar
+- Free-room finder
 
-**Beyond the official app**
-- Notifications for substitutions, cancellations, room changes and new exams
-- Home-screen widget with the current/next lesson
-- Homework checklist and homework reminders
-- Exam reminders with configurable lead times (2 weeks … 1 day) and an exam countdown
-- Lehrstoff history per subject
-- Grade calculator: averages, "what mark do I need", what-if marks
-- Absence statistics, free-room finder, calendar export (.ics)
-- Several accounts, parent accounts with child switching
-- Offline cache, login encrypted with the Android Keystore
-- Demo mode with fictional data (no account needed), English and German
+**Comfort**
+- Home-screen widget with your current and next lesson (Android)
+- Export your timetable and exams to any calendar app
+- Several accounts, and parent accounts with switching between children
+- Light and dark mode, English and German
 
-## Layout
+## Download
 
-- `untis-core/`: WebUntis API client (JSON-RPC + REST) and the offline demo backend
-- `untis-probe/`: developer CLI for exploring endpoints using credentials from `.env`
-- `app/`: Slint UI, built as a desktop binary or an Android APK
-- `android/`: Gradle project (Kotlin: widget, notifications, background sync, Keystore, QR scanner) that packages the Rust library
+Stundo is in active development and not in the app stores yet.
 
-## Development
+| Platform | Status |
+|---|---|
+| Android | Works. APKs will be published on the [Releases](../../releases) page |
+| iOS / iPadOS | Works on devices; TestFlight/App Store planned for v1.0 |
+| Windows, macOS, Linux | In progress for v1.0 |
 
-Create `.env` (gitignored) to use the probe CLI against a real account:
+## Signing in
 
-```
-UNTIS_SERVER=xyz.webuntis.com
-UNTIS_SCHOOL=school-login-name
-UNTIS_USER=...
-UNTIS_PASS=...
-```
+Search for your school, then sign in with your normal WebUntis username and password. You
+can also sign in with the **QR code** from your WebUntis profile (Profile → Sharing → Untis
+Mobile). Stundo can't do anything the website doesn't allow your account to do: features your
+school has switched off stay off.
 
-```
-cargo run -p untis-probe -- check          # every typed endpoint, live
-cargo run -p untis-probe -- check demo     # same against the demo backend
-cargo run -p stundo                        # desktop window
-```
+## FAQ
 
-### Android
+**Is this the official Untis app?**
+No. Stundo is an independent open-source project and is not affiliated with Untis GmbH. It
+uses the same interfaces as the WebUntis website in your browser.
 
-The Gradle project in `android/` (Kotlin, launches Slint through `NativeActivity`) builds the
-Rust library with [cargo-ndk](https://github.com/bbqsrc/cargo-ndk) for arm64-v8a and x86_64.
-Needs the Android SDK with NDK 30.0.14904198 (`ANDROID_HOME`, default `~/Android/Sdk`), a JDK
-for Gradle, `cargo install cargo-ndk` and
-`rustup target add aarch64-linux-android x86_64-linux-android`.
+**Is my password safe?**
+It's stored encrypted with your device's key store (Android Keystore) and sent only to your
+school's WebUntis server over HTTPS. Stundo has no servers of its own and collects no data.
 
-```
-scripts/android.sh                  # debug APK (debuggable, `adb shell run-as` works): build, install, launch
-scripts/android.sh release          # signed release APK, not debuggable
-scripts/android.sh [release] build  # only build; `install` builds and installs
-ANDROID_SERIAL=emulator-5556 scripts/android.sh   # pick the device
-RUST_ABIS=x86_64 scripts/android.sh               # faster: one ABI only
-```
+**Why are some sections empty?**
+Every school decides what students can see. If your school doesn't publish office hours or
+disables messages for students, Stundo shows "Not available for your account".
 
-APKs end up in `android/app/build/outputs/apk/<debug|release>/`. Release builds need
-`android/release.keystore` and `android/keystore.properties` (both gitignored, never commit
-them; keep a backup, an app update must be signed with the same key):
+**Can I help translate Stundo?**
+Yes, please! Translations are simple text files; see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#translations).
 
-```
-storeFile=release.keystore
-storePassword=...
-keyAlias=stundo
-keyPassword=...
-```
+## For developers
 
-Debug builds have test hooks, e.g. run the background check once now, add the widget or
-schedule a test notification (results in `adb logcat -s stundo`):
-
-```
-adb shell am broadcast -n dev.johnnydevelops.stundo/.DebugReceiver --es action check
-adb shell am broadcast -n dev.johnnydevelops.stundo/.DebugReceiver --es action pin-widget
-adb shell am broadcast -n dev.johnnydevelops.stundo/.DebugReceiver --es action notify
-```
-
-The launcher icon is generated from `assets/icon/stundo-foreground.svg`:
-`python3 android/tools/svg2vd.py assets/icon/stundo-foreground.svg android/app/src/main/res`.
-
-### Translations
-
-UI strings use Slint's `@tr()` and gettext catalogs in
-`app/translations/<lang>/LC_MESSAGES/stundo.po` (needs `cargo install slint-tr-extractor`):
-
-```
-scripts/po.py merge fr      # create/update the French catalog from the sources
-scripts/po.py missing fr    # list untranslated strings
-```
+Stundo is built with Rust and [Slint](https://slint.dev), with small Kotlin and
+Objective-C layers for Android and iOS. Building, architecture and API notes are in
+**[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)**. Issues and pull requests are welcome.
 
 ## License
 
-GPL-3.0-or-later, see [LICENSE](LICENSE).
+Stundo is free software under the [GNU GPL v3.0 or later](LICENSE).
 
-Stundo is not affiliated with Untis GmbH.
+*Stundo is not affiliated with, endorsed by or connected to Untis GmbH. "Untis" and
+"WebUntis" are trademarks of their respective owners.*

@@ -49,8 +49,9 @@ impl Account {
     pub fn user(&self) -> &str {
         match self {
             Account::Password { user, .. } | Account::Secret { user, .. } => user,
-            Account::Demo => "demo",
-            Account::DemoParent => "demo-parent",
+            // Shown as the user name, like a real login name.
+            Account::Demo => "Alex",
+            Account::DemoParent => "Kim",
         }
     }
 

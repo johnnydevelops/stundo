@@ -1,5 +1,7 @@
 # App Store listing
 
+Submit build 1.0.0 (2) or later for review: it includes Microsoft 365 sign-in (build 1 is for TestFlight only).
+
 Microsoft 365 sign-in is not in build 1.0.0 (1); add it to the descriptions with the update that ships it.
 
 Copy these into App Store Connect. Character limits are Apple's.

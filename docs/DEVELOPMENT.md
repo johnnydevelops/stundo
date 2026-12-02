@@ -176,6 +176,18 @@ Developer builds (`--features demo`) have a test hook: `STUNDO_TEST_NOTIFY=10 sc
 shows a notification through the desktop platform 10 seconds after start. `RUST_LOG=info`
 shows what the platform does (key store, notifications, background checks).
 
+## Microsoft 365 sign-in
+
+Schools that use Microsoft 365 show a "Sign in with Microsoft 365" button
+(`untis-core/src/sso.rs` reads `ssoOffice365` from the school's WebUntis start page). Android
+and iOS open WebUntis's own Microsoft login in a web view; a script on the school's
+WebUntis pages then reads, or creates, the Untis Mobile app credentials
+(`/WebUntis/api/profile/access`, `/WebUntis/api/profile/access/app`) and hands the
+`untis://setschool` link to the normal QR-code login, so Microsoft is never needed again.
+The desktop shows how to copy that link from the WebUntis profile by hand.
+
+Untested end to end: the school used for testing had a misconfigured Microsoft 365 login.
+
 ## Translations
 
 UI strings use Slint's `@tr()` and gettext catalogs in

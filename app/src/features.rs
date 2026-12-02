@@ -279,12 +279,9 @@ pub fn refresh_profile(ui: &AppWindow) {
         .enumerate()
         .map(|(i, a)| {
             let mut r = blank_row();
-            r.title = ss(a.school_name());
-            r.subtitle = ss(if a.is_demo() {
-                tr.demo_mode.clone()
-            } else {
-                a.user().to_string()
-            });
+            // The user name tells accounts apart (two may share a school).
+            r.title = ss(a.user());
+            r.subtitle = ss(a.school_name());
             if i == active {
                 r.badge = ss(&tr.active);
                 r.tone = Tone::Good;

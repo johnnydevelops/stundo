@@ -1153,6 +1153,43 @@ fn finish_sso(ui: &AppWindow, result: Result<String, String>, school_name: Strin
     app.set_login_error(ss(error));
 }
 
+/// Developer builds only, for checking the sign-in on devices without typing:
+/// `STUNDO_SSO_TEST=<server>|<school login name>` opens that school's login page;
+/// `STUNDO_SSO_TEST_OPEN=1` then taps "Sign in with Microsoft 365" once detection is in.
+pub fn sso_test(ui: &AppWindow) -> bool {
+    if !cfg!(feature = "demo") {
+        return false;
+    }
+    let Some(v) = dev_setting("STUNDO_SSO_TEST", "debug.stundo.sso_test") else {
+        return false;
+    };
+    let Some((server, school)) = v.split_once('|') else {
+        return false;
+    };
+    let info = SchoolInfo {
+        server: server.into(),
+        login_name: school.into(),
+        display_name: school.into(),
+        address: server.into(),
+        school_id: 0,
+    };
+    let app = ui.global::<App>();
+    app.set_chosen_school(ss(school));
+    app.set_chosen_address(ss(server));
+    app.set_screen(Screen::Login);
+    detect_sso(ui, &info);
+    st(|s| s.chosen = Some(info));
+    if dev_setting("STUNDO_SSO_TEST_OPEN", "debug.stundo.sso_test_open").is_some() {
+        let weak = ui.as_weak();
+        slint::Timer::single_shot(std::time::Duration::from_secs(4), move || {
+            if let Some(ui) = weak.upgrade() {
+                ui.global::<App>().invoke_login_sso();
+            }
+        });
+    }
+    true
+}
+
 // ---------------------------------------------------------------------------
 // Store screenshots (developer builds only)
 // ---------------------------------------------------------------------------

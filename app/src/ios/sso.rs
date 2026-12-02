@@ -252,3 +252,28 @@ pub fn present(
     parent.presentViewController_animated_completion(&nav, true, None);
     true
 }
+
+/// Developer builds: sends the open sheet the message its Cancel button sends
+/// (`cancel:`), or dismisses it and sends what UIKit sends after a swipe-down
+/// (`presentationControllerDidDismiss:`).
+#[cfg(feature = "demo")]
+pub fn test_close(swipe: bool) {
+    let Some(this) = CURRENT.with(|c| c.borrow().clone()) else {
+        log::info!("SSO test: no sheet open");
+        return;
+    };
+    if swipe {
+        let sheet = this.ivars().sheet.borrow().clone();
+        if let Some(sheet) = sheet {
+            sheet.dismissViewControllerAnimated_completion(false, None);
+            if let Some(pc) = sheet.presentationController() {
+                // SAFETY: the delegate method UIKit calls after an interactive dismissal.
+                let _: () = unsafe { msg_send![&*this, presentationControllerDidDismiss: &*pc] };
+            }
+        }
+    } else {
+        let none: *const AnyObject = std::ptr::null();
+        // SAFETY: the Cancel button's action.
+        let _: () = unsafe { msg_send![&*this, cancel: none] };
+    }
+}

@@ -1391,7 +1391,7 @@ pub fn run(data_dir: PathBuf, lang: &str) {
     );
 
     // Resume a saved session: show cached data right away, log in lazily.
-    if features::screenshot_mode(&ui) {
+    if features::screenshot_mode(&ui) || features::sso_test(&ui) {
         // Developer screenshot mode took over.
     } else if let Some(account) = store().load_account() {
         enter_main(&ui, account);

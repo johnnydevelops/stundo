@@ -927,14 +927,40 @@ export component AppWindow inherits Window {
                 login => { App.login-qr(); }
                 back => { App.screen = Screen.search; }
             }
-            if App.screen == Screen.main: MainScreen { }
-            if App.screen == Screen.detail: DetailPage { }
-            if App.screen == Screen.doc: DocPage { }
-            if App.screen == Screen.calc: CalcPage { }
-            if App.screen == Screen.settings: SettingsPage { }
-            if App.screen == Screen.picker: PickerPage { }
-            if App.screen == Screen.list: ListScreen {
-                kind: App.list;
+            // Navigation stack: the main screen stays alive under pushed pages (so
+            // scroll positions and the shown week survive), and a list stays alive
+            // under the message/calculator pages opened from it.
+            if App.screen != Screen.search && App.screen != Screen.login && App.screen != Screen.qr: Rectangle {
+                vertical-stretch: 1;
+                MainScreen {
+                    width: parent.width;
+                    height: parent.height;
+                }
+                if App.screen == Screen.list || App.screen == Screen.doc || App.screen == Screen.calc: ListScreen {
+                    width: parent.width;
+                    height: parent.height;
+                    kind: App.list;
+                }
+                if App.screen == Screen.detail: DetailPage {
+                    width: parent.width;
+                    height: parent.height;
+                }
+                if App.screen == Screen.settings: SettingsPage {
+                    width: parent.width;
+                    height: parent.height;
+                }
+                if App.screen == Screen.picker: PickerPage {
+                    width: parent.width;
+                    height: parent.height;
+                }
+                if App.screen == Screen.doc: DocPage {
+                    width: parent.width;
+                    height: parent.height;
+                }
+                if App.screen == Screen.calc: CalcPage {
+                    width: parent.width;
+                    height: parent.height;
+                }
             }
         }
     }

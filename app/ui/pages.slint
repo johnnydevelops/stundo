@@ -19,11 +19,13 @@ export component Chips inherits Flickable {
         for it[i] in root.items: Rectangle {
             y: 4px;
             height: 34px;
-            width: t.preferred-width + 26px;
+            width: max(56px, t.preferred-width + 28px);
             border-radius: 17px;
             background: i == root.selected ? Theme.accent : (ta.pressed ? Theme.surface-2 : Theme.surface);
             animate background { duration: 150ms; }
             t := Text {
+                x: 0;
+                width: parent.width;
                 text: it;
                 color: i == root.selected ? Theme.on-accent : Theme.text;
                 font-size: 14px;

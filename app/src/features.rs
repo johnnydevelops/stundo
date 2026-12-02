@@ -14,8 +14,7 @@ use crate::views::{Tr, model, ss};
 
 /// Demo parent account (two children).
 pub fn demo_parent() -> Demo {
-    // TODO(merge): Demo::parent() from the untis-core branch.
-    Demo::default()
+    Demo::parent(today())
 }
 
 // ---------------------------------------------------------------------------

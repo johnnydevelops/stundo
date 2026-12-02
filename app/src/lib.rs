@@ -346,6 +346,8 @@ fn load_app_data() {
                 }
             });
             refresh_account_rows(ui);
+            // Parent accounts know their children only after app data loaded.
+            features::refresh_profile(ui);
             // The time grid changes the week layout.
             if st(|s| s.monday.is_some()) {
                 apply_week_from_cache(ui);

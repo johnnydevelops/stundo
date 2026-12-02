@@ -1,36 +1,862 @@
-import { Button, LineEdit, VerticalBox } from "std-widgets.slint";
+import { ScrollView, Spinner } from "std-widgets.slint";
+import { Theme, Tone } from "theme.slint";
+import { Strings } from "strings.slint";
+import { Screen, ListKind, School, Row, ListState, DayHeader, Period, Lesson, LessonState, HomeLesson, DetailKind, DetailItem, LessonDetail } from "types.slint";
+import { Icon, IconButton, Badge, TopBar, BottomNav, ListPage, Banner } from "widgets.slint";
+import { WeekView } from "timetable.slint";
+import { SchoolSearchPage, LoginPage, QrLoginPage } from "login.slint";
+
+export { Strings, Theme, Tone, Screen, ListKind, School, Row, ListState, DayHeader, Period, Lesson, LessonState, HomeLesson, DetailKind, DetailItem, LessonDetail }
+
+// All state shared with Rust.
+export global App {
+    in-out property <Screen> screen: Screen.search;
+    in-out property <int> tab: 0;
+    in-out property <ListKind> list: ListKind.homework;
+    in property <bool> demo;
+
+    // Account / profile
+    in property <string> account-name;
+    in property <string> account-user;
+    in property <string> account-role;
+    in property <string> school-name;
+    in property <string> server-name;
+    in property <string> app-version;
+
+    // Login
+    in property <[School]> schools;
+    in property <string> search-hint;
+    in property <bool> searching;
+    in property <string> chosen-school;
+    in property <string> chosen-address;
+    in-out property <string> username;
+    in-out property <string> password;
+    in-out property <string> qr-link;
+    in property <string> login-error;
+    in property <bool> login-busy;
+
+    // Home
+    in property <string> home-weekday;
+    in property <string> home-day;
+    in property <string> home-month;
+    in property <[HomeLesson]> home-lessons;
+    in property <string> home-empty;
+    in property <ListState> today-state;
+    in property <string> homework-hint;
+    in property <string> exams-hint;
+    in property <string> classreg-hint;
+
+    // Timetable
+    in property <string> week-label;
+    in property <string> month-label;
+    in property <[DayHeader]> days;
+    in property <[Period]> periods;
+    in property <[Lesson]> lessons;
+    in property <int> grid-start: 480;
+    in property <int> grid-end: 960;
+    in property <int> now-minute: 0;
+    in property <string> now-text;
+    in property <int> today-index: -1;
+    in property <int> week-cmp: 0;
+    in property <string> day-of-month;
+    in property <ListState> timetable-state;
+
+    // Lesson detail
+    in property <LessonDetail> detail;
+    in property <bool> detail-loading;
+    in property <string> detail-error;
+
+    // Lists
+    in property <[Row]> homework-rows;
+    in property <ListState> homework-state;
+    in property <[Row]> classreg-rows;
+    in property <ListState> classreg-state;
+    in property <[Row]> exams-rows;
+    in property <ListState> exams-state;
+    in property <[Row]> grades-rows;
+    in property <ListState> grades-state;
+    in property <[Row]> absences-rows;
+    in property <ListState> absences-state;
+    in property <[Row]> services-rows;
+    in property <ListState> services-state;
+    in property <[Row]> messages-rows;
+    in property <ListState> messages-state;
+    in property <[Row]> news-rows;
+    in property <ListState> news-state;
+
+    callback search(string);
+    callback choose-school(int);
+    callback login();
+    callback login-qr();
+    callback start-demo();
+    callback logout();
+    callback select-tab(int);
+    callback open-list(ListKind);
+    callback refresh();
+    callback prev-week();
+    callback next-week();
+    callback this-week();
+    callback open-lesson(int);
+    callback row-clicked(ListKind, int);
+}
+
+// ---------------------------------------------------------------------------
+// Building blocks in the style of grouped settings lists
+// ---------------------------------------------------------------------------
+
+component GroupItem inherits Rectangle {
+    in property <image> icon;
+    in property <string> label;
+    in property <string> value;
+    in property <bool> divider: true;
+    in property <bool> chevron: true;
+    in property <bool> clickable: true;
+    callback clicked();
+    height: 62px;
+    background: ta.pressed && root.clickable ? Theme.surface-2 : transparent;
+    HorizontalLayout {
+        padding-left: 18px;
+        padding-right: 14px;
+        spacing: 16px;
+        Icon {
+            y: (parent.height - self.height) / 2;
+            source: root.icon;
+            tint: Theme.text-2;
+            width: 26px;
+            height: 26px;
+        }
+        Text {
+            text: root.label;
+            color: Theme.text;
+            font-size: 17px;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        if root.value != "": Text {
+            text: root.value;
+            color: Theme.text-2;
+            font-size: 14px;
+            vertical-alignment: center;
+            horizontal-alignment: right;
+            overflow: elide;
+            max-width: 150px;
+        }
+        if root.chevron: Icon {
+            y: (parent.height - self.height) / 2;
+            source: @image-url("icons/chevron.svg");
+            tint: Theme.text-3;
+            width: 22px;
+            height: 22px;
+        }
+    }
+    if root.divider: Rectangle {
+        x: 60px;
+        y: root.height - 1px;
+        width: root.width - 60px;
+        height: 1px;
+        background: Theme.border;
+    }
+    ta := TouchArea {
+        enabled: root.clickable;
+        clicked => { root.clicked(); }
+    }
+}
+
+component Group inherits Rectangle {
+    background: Theme.surface;
+    border-radius: Theme.radius;
+    clip: true;
+    height: col.preferred-height;
+    col := VerticalLayout {
+        @children
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Home
+// ---------------------------------------------------------------------------
+
+component NewsCard inherits Rectangle {
+    in property <Row> item;
+    callback clicked();
+    border-radius: Theme.radius;
+    background: Theme.surface;
+    clip: true;
+    VerticalLayout {
+        Rectangle {
+            height: 46px;
+            background: #ffab4d;
+            Icon {
+                x: 16px;
+                source: @image-url("icons/megaphone.svg");
+                tint: #1d2023;
+                width: 26px;
+                height: 26px;
+            }
+        }
+        VerticalLayout {
+            padding: 16px;
+            padding-top: 12px;
+            spacing: 4px;
+            Text {
+                text: root.item.title;
+                color: Theme.text;
+                font-size: 16px;
+                font-weight: 700;
+                overflow: elide;
+            }
+            Text {
+                text: root.item.body;
+                color: Theme.text-2;
+                font-size: 14px;
+                wrap: word-wrap;
+                overflow: elide;
+                max-height: 40px;
+            }
+        }
+    }
+    TouchArea {
+        clicked => { root.clicked(); }
+    }
+}
+
+component TodayCard inherits Rectangle {
+    border-radius: 22px;
+    background: Theme.surface;
+    height: lay.preferred-height;
+    lay := HorizontalLayout {
+        padding: 18px;
+        spacing: 14px;
+        VerticalLayout {
+            width: 64px;
+            alignment: start;
+            Text {
+                text: App.home-weekday;
+                color: Theme.text;
+                font-size: 15px;
+                font-weight: 600;
+            }
+            Text {
+                text: App.home-day;
+                color: Theme.accent;
+                font-size: 44px;
+                font-weight: 800;
+            }
+            Text {
+                text: App.home-month;
+                color: Theme.accent;
+                font-size: 15px;
+                font-weight: 600;
+            }
+        }
+        VerticalLayout {
+            spacing: 8px;
+            alignment: start;
+            Text {
+                text: @tr("Today | My timetable");
+                color: Theme.text;
+                font-size: 16px;
+                font-weight: 700;
+            }
+            if App.home-lessons.length == 0 && App.today-state.loading: HorizontalLayout {
+                alignment: start;
+                Spinner {
+                    width: 22px;
+                    height: 22px;
+                    indeterminate: true;
+                }
+            }
+            if App.home-empty != "" && !(App.home-lessons.length == 0 && App.today-state.loading): Text {
+                text: App.home-empty;
+                color: Theme.text-2;
+                font-size: 14px;
+                wrap: word-wrap;
+            }
+            for l in App.home-lessons: VerticalLayout {
+                spacing: 6px;
+                if l.section != "": Text {
+                    text: l.section;
+                    color: Theme.text;
+                    font-size: 16px;
+                    font-weight: 700;
+                    height: self.preferred-height + 6px;
+                    vertical-alignment: bottom;
+                }
+                Rectangle {
+                    height: max(58px, lines.preferred-height);
+                    background: ta.pressed ? Theme.surface-2 : transparent;
+                    border-radius: 6px;
+                    Rectangle {
+                        x: 2px;
+                        y: 4px;
+                        width: 3px;
+                        height: parent.height - 8px;
+                        border-radius: 1.5px;
+                        background: l.state == LessonState.cancelled ? Theme.text-3 : l.color;
+                    }
+                    lines := VerticalLayout {
+                        x: 14px;
+                        width: parent.width - 80px;
+                        alignment: center;
+                        HorizontalLayout {
+                            spacing: 6px;
+                            Text {
+                                text: l.line1;
+                                color: l.state == LessonState.cancelled ? Theme.text-3 : Theme.text;
+                                font-size: 14px;
+                                font-weight: 700;
+                                overflow: elide;
+                            }
+                            if l.badge != "": Badge {
+                                text: l.badge;
+                                tone: l.state == LessonState.cancelled ? Tone.bad
+                                    : l.state == LessonState.exam ? Tone.warn
+                                    : l.state == LessonState.changed ? Tone.changed : Tone.info;
+                            }
+                        }
+                        Text {
+                            text: l.line2;
+                            color: Theme.text;
+                            font-size: 14px;
+                            overflow: elide;
+                        }
+                        if l.line3 != "": Text {
+                            text: l.line3;
+                            color: Theme.text;
+                            font-size: 14px;
+                            overflow: elide;
+                        }
+                    }
+                    VerticalLayout {
+                        x: parent.width - 60px;
+                        width: 56px;
+                        alignment: space-between;
+                        padding-top: 2px;
+                        padding-bottom: 2px;
+                        Text {
+                            text: l.start;
+                            color: Theme.text;
+                            font-size: 14px;
+                            horizontal-alignment: right;
+                        }
+                        Text {
+                            text: l.end;
+                            color: Theme.text;
+                            font-size: 14px;
+                            horizontal-alignment: right;
+                        }
+                    }
+                    ta := TouchArea {
+                        enabled: l.action >= 0;
+                        clicked => { App.row-clicked(ListKind.today, l.action); }
+                    }
+                }
+            }
+        }
+    }
+}
+
+component HomePage inherits ScrollView {
+    VerticalLayout {
+        alignment: start;
+        padding: Theme.pad;
+        padding-top: 8px;
+        spacing: 16px;
+        HorizontalLayout {
+            Text {
+                text: App.school-name;
+                color: Theme.text-2;
+                font-size: Theme.font-large;
+                font-weight: 700;
+                overflow: elide;
+                vertical-alignment: center;
+            }
+            if App.today-state.loading: Rectangle {
+                width: 40px;
+                Spinner {
+                    width: 20px;
+                    height: 20px;
+                    indeterminate: true;
+                }
+            }
+            if !App.today-state.loading: IconButton {
+                icon: @image-url("icons/refresh.svg");
+                tint: Theme.text-3;
+                clicked => { App.refresh(); }
+            }
+        }
+        if App.today-state.error != "" || App.today-state.note != "": Banner {
+            text: App.today-state.error != "" ? App.today-state.error : App.today-state.note;
+            tone: App.today-state.error != "" ? Tone.bad : Tone.info;
+        }
+        // Messages of the day carousel
+        if App.news-rows.length > 0: Flickable {
+            height: 156px;
+            content-width: App.news-rows.length * (self.width - 28px) + (App.news-rows.length - 1) * 10px;
+            for n[i] in App.news-rows: NewsCard {
+                x: i * (parent.width - 18px);
+                y: 0;
+                width: parent.width - 28px;
+                height: 156px;
+                item: n;
+                clicked => { App.open-list(ListKind.news); }
+            }
+        }
+        TodayCard { }
+        Group {
+            GroupItem {
+                icon: @image-url("icons/homework.svg");
+                label: @tr("Homework");
+                value: App.homework-hint;
+                clicked => { App.open-list(ListKind.homework); }
+            }
+            GroupItem {
+                icon: @image-url("icons/exam.svg");
+                label: @tr("Exams");
+                value: App.exams-hint;
+                clicked => { App.open-list(ListKind.exams); }
+            }
+            GroupItem {
+                icon: @image-url("icons/classreg.svg");
+                label: @tr("Class register");
+                value: App.classreg-hint;
+                clicked => { App.open-list(ListKind.classreg); }
+            }
+            GroupItem {
+                icon: @image-url("icons/grades.svg");
+                label: @tr("Grades");
+                divider: false;
+                clicked => { App.open-list(ListKind.grades); }
+            }
+        }
+        Group {
+            GroupItem {
+                icon: @image-url("icons/absence.svg");
+                label: @tr("My absences");
+                clicked => { App.open-list(ListKind.absences); }
+            }
+            GroupItem {
+                icon: @image-url("icons/services.svg");
+                label: @tr("Class services");
+                clicked => { App.open-list(ListKind.services); }
+            }
+            GroupItem {
+                icon: @image-url("icons/mail.svg");
+                label: @tr("Messages");
+                clicked => { App.open-list(ListKind.messages); }
+            }
+            GroupItem {
+                icon: @image-url("icons/megaphone.svg");
+                label: @tr("Messages of the day");
+                divider: false;
+                clicked => { App.open-list(ListKind.news); }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Profile
+// ---------------------------------------------------------------------------
+
+component ProfilePage inherits ScrollView {
+    VerticalLayout {
+        alignment: start;
+        padding: Theme.pad;
+        padding-top: 8px;
+        spacing: 16px;
+        Text {
+            text: App.account-name;
+            color: Theme.text-2;
+            font-size: Theme.font-large;
+            font-weight: 700;
+            overflow: elide;
+            height: 44px;
+            vertical-alignment: center;
+        }
+        Rectangle {
+            border-radius: Theme.radius;
+            background: Theme.surface;
+            height: 84px;
+            HorizontalLayout {
+                padding: 18px;
+                spacing: 14px;
+                Rectangle {
+                    width: 48px;
+                    height: 48px;
+                    y: (parent.height - self.height) / 2;
+                    border-radius: 24px;
+                    background: Theme.text-3;
+                    Icon {
+                        source: @image-url("icons/profile.svg");
+                        tint: Theme.surface;
+                        width: 26px;
+                        height: 26px;
+                    }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    spacing: 4px;
+                    Text {
+                        text: App.account-user;
+                        color: Theme.text;
+                        font-size: 19px;
+                        overflow: elide;
+                    }
+                    HorizontalLayout {
+                        alignment: start;
+                        Badge {
+                            text: App.account-role;
+                        }
+                    }
+                }
+            }
+        }
+        Group {
+            GroupItem {
+                icon: @image-url("icons/school.svg");
+                label: App.school-name;
+                chevron: false;
+                clickable: false;
+            }
+            GroupItem {
+                icon: @image-url("icons/globe.svg");
+                label: App.server-name;
+                chevron: false;
+                clickable: false;
+                divider: false;
+            }
+        }
+        Group {
+            GroupItem {
+                icon: @image-url("icons/info.svg");
+                label: @tr("Version");
+                value: App.app-version;
+                chevron: false;
+                clickable: false;
+            }
+            GroupItem {
+                icon: @image-url("icons/doc.svg");
+                label: @tr("License");
+                value: "GPL-3.0+";
+                chevron: false;
+                clickable: false;
+                divider: false;
+            }
+        }
+        Text {
+            text: @tr("UntisX is not affiliated with Untis GmbH.");
+            color: Theme.text-3;
+            font-size: 12px;
+            wrap: word-wrap;
+            horizontal-alignment: center;
+        }
+        Group {
+            GroupItem {
+                icon: @image-url("icons/logout.svg");
+                label: @tr("Sign out");
+                divider: false;
+                clicked => { App.logout(); }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Lesson detail
+// ---------------------------------------------------------------------------
+
+component DetailPage inherits VerticalLayout {
+    Rectangle {
+        background: Theme.surface;
+        height: 64px;
+        HorizontalLayout {
+            padding-left: 4px;
+            spacing: 4px;
+            IconButton {
+                y: (parent.height - self.height) / 2;
+                icon: @image-url("icons/back.svg");
+                tint: Theme.text-2;
+                clicked => { App.screen = Screen.main; }
+            }
+            VerticalLayout {
+                alignment: center;
+                Text {
+                    text: App.detail.title;
+                    color: Theme.text-2;
+                    font-size: 17px;
+                }
+                Text {
+                    text: App.detail.subtitle;
+                    color: Theme.text-3;
+                    font-size: 14px;
+                }
+            }
+            if App.detail-loading: Rectangle {
+                width: 48px;
+                Spinner {
+                    width: 20px;
+                    height: 20px;
+                    indeterminate: true;
+                }
+            }
+        }
+    }
+    Rectangle {
+        height: 4px;
+        background: App.detail.color;
+    }
+    ScrollView {
+        VerticalLayout {
+            padding: Theme.pad;
+            spacing: 2px;
+            alignment: start;
+            if App.detail.heading != "": Text {
+                text: App.detail.heading;
+                color: Theme.text;
+                font-size: 20px;
+                font-weight: 700;
+                wrap: word-wrap;
+            }
+            HorizontalLayout {
+                spacing: 8px;
+                alignment: start;
+                Text {
+                    text: App.detail.subject;
+                    color: Theme.text;
+                    font-size: 20px;
+                    font-weight: 700;
+                    wrap: word-wrap;
+                }
+                if App.detail.status != "": VerticalLayout {
+                    alignment: center;
+                    Badge {
+                        text: App.detail.status;
+                        tone: App.detail.status-tone;
+                    }
+                }
+            }
+            if App.detail.room != "": Text {
+                text: App.detail.room;
+                color: App.detail.room-changed ? Theme.changed : Theme.text;
+                font-size: 17px;
+                wrap: word-wrap;
+            }
+            if App.detail.teacher != "": Text {
+                text: App.detail.teacher;
+                color: App.detail.teacher-changed ? Theme.changed : Theme.text;
+                font-size: 17px;
+                wrap: word-wrap;
+            }
+            Rectangle {
+                height: 25px;
+                Rectangle {
+                    y: 12px;
+                    height: 1px;
+                    background: Theme.border;
+                }
+            }
+            if App.detail-error != "": Banner {
+                text: App.detail-error;
+                tone: Tone.bad;
+            }
+            for item in App.detail.items: HorizontalLayout {
+                padding-top: 12px;
+                padding-bottom: 12px;
+                spacing: 16px;
+                Icon {
+                    source: item.kind == DetailKind.exam ? @image-url("icons/exam.svg")
+                        : item.kind == DetailKind.info ? @image-url("icons/info.svg")
+                        : item.kind == DetailKind.homework ? @image-url("icons/homework.svg")
+                        : item.kind == DetailKind.notes ? @image-url("icons/news.svg")
+                        : item.kind == DetailKind.substitution ? @image-url("icons/services.svg")
+                        : @image-url("icons/doc.svg");
+                    tint: Theme.text-2;
+                    width: 28px;
+                    height: 28px;
+                }
+                VerticalLayout {
+                    spacing: 3px;
+                    Text {
+                        text: item.label;
+                        color: Theme.text;
+                        font-size: 17px;
+                    }
+                    Text {
+                        text: item.value;
+                        color: item.tone == Tone.neutral ? Theme.text-2 : Theme.tone-color(item.tone);
+                        font-size: 15px;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Lists
+// ---------------------------------------------------------------------------
+
+component ListScreen inherits VerticalLayout {
+    in property <ListKind> kind;
+    property <string> title: kind == ListKind.homework ? @tr("Homework")
+        : kind == ListKind.classreg ? @tr("Class register")
+        : kind == ListKind.exams ? @tr("Exams")
+        : kind == ListKind.grades ? @tr("Grades")
+        : kind == ListKind.absences ? @tr("My absences")
+        : kind == ListKind.services ? @tr("Class services")
+        : kind == ListKind.messages ? @tr("Messages")
+        : @tr("Messages of the day");
+    property <ListState> st: kind == ListKind.homework ? App.homework-state
+        : kind == ListKind.classreg ? App.classreg-state
+        : kind == ListKind.exams ? App.exams-state
+        : kind == ListKind.grades ? App.grades-state
+        : kind == ListKind.absences ? App.absences-state
+        : kind == ListKind.services ? App.services-state
+        : kind == ListKind.messages ? App.messages-state
+        : App.news-state;
+    TopBar {
+        title: root.title;
+        show-back: true;
+        show-refresh: true;
+        refreshing: root.st.loading;
+        back => { App.screen = Screen.main; }
+        refresh => { App.refresh(); }
+    }
+    ListPage {
+        vertical-stretch: 1;
+        state: root.st;
+        rows: root.kind == ListKind.homework ? App.homework-rows
+            : root.kind == ListKind.classreg ? App.classreg-rows
+            : root.kind == ListKind.exams ? App.exams-rows
+            : root.kind == ListKind.grades ? App.grades-rows
+            : root.kind == ListKind.absences ? App.absences-rows
+            : root.kind == ListKind.services ? App.services-rows
+            : root.kind == ListKind.messages ? App.messages-rows
+            : App.news-rows;
+        row-clicked(a) => { App.row-clicked(root.kind, a); }
+    }
+}
+
+component MainScreen inherits VerticalLayout {
+    Rectangle {
+        vertical-stretch: 1;
+        if App.tab == 0: HomePage {
+            width: parent.width;
+            height: parent.height;
+        }
+        if App.tab == 1: WeekView {
+            width: parent.width;
+            height: parent.height;
+            title: App.account-user;
+            week-label: App.week-label;
+            month-label: App.month-label;
+            days: App.days;
+            periods: App.periods;
+            lessons: App.lessons;
+            grid-start: App.grid-start;
+            grid-end: App.grid-end;
+            now-minute: App.now-minute;
+            now-text: App.now-text;
+            today-index: App.today-index;
+            week-cmp: App.week-cmp;
+            state: App.timetable-state;
+            prev-week => { App.prev-week(); }
+            next-week => { App.next-week(); }
+            this-week => { App.this-week(); }
+            open-lesson(k) => { App.open-lesson(k); }
+        }
+        if App.tab == 2: ProfilePage {
+            width: parent.width;
+            height: parent.height;
+        }
+    }
+    BottomNav {
+        current: App.tab;
+        day-of-month: App.day-of-month;
+        selected(t) => { App.select-tab(t); }
+    }
+}
 
 export component AppWindow inherits Window {
     title: "UntisX";
-    preferred-width: 400px;
-    preferred-height: 800px;
-    background: #101418;
+    preferred-width: 412px;
+    preferred-height: 900px;
+    background: Theme.bg;
+    default-font-size: Theme.font-body;
 
-    in-out property <string> server;
-    in-out property <string> school;
-    in-out property <string> username;
-    in-out property <string> password;
-    in property <string> status;
-    in property <bool> busy;
+    // Android: system bars overlap the window; the keyboard covers the bottom.
+    property <length> inset-top: self.safe-area-insets.top;
+    property <length> inset-bottom: max(self.safe-area-insets.bottom, self.virtual-keyboard-size.height);
 
-    callback login();
-
-    VerticalBox {
-        alignment: center;
-        padding: 24px;
-        spacing: 12px;
-
-        Text { text: "UntisX"; font-size: 32px; font-weight: 700; color: white; horizontal-alignment: center; }
-        LineEdit { placeholder-text: "Server (xyz.webuntis.com)"; text <=> root.server; }
-        LineEdit { placeholder-text: "School"; text <=> root.school; }
-        LineEdit { placeholder-text: "Username"; text <=> root.username; }
-        LineEdit { placeholder-text: "Password"; input-type: InputType.password; text <=> root.password; }
-        Button {
-            text: root.busy ? "Logging in…" : "Log in";
-            enabled: !root.busy;
-            primary: true;
-            clicked => { root.login(); }
+    // Handles Android's back gesture. Returns true when we navigated in-app.
+    public function go-back() -> bool {
+        if App.screen == Screen.detail || App.screen == Screen.list {
+            App.screen = Screen.main;
+            return true;
         }
-        Text { text: root.status; color: #a0aab4; wrap: word-wrap; horizontal-alignment: center; }
+        if App.screen == Screen.login || App.screen == Screen.qr {
+            App.screen = Screen.search;
+            return true;
+        }
+        if App.screen == Screen.main && App.tab != 0 {
+            App.select-tab(0);
+            return true;
+        }
+        return false;
+    }
+
+    forward-focus: fs;
+    // Text fields take focus while typing; give it back on navigation so the
+    // Android back key keeps reaching us.
+    property <Screen> current-screen: App.screen;
+    property <int> current-tab: App.tab;
+    changed current-screen => { fs.focus(); }
+    changed current-tab => { fs.focus(); }
+
+    fs := FocusScope {
+        key-pressed(e) => {
+            if e.text == Key.Back || e.text == Key.Escape {
+                return root.go-back() ? EventResult.accept : EventResult.reject;
+            }
+            return EventResult.reject;
+        }
+
+        VerticalLayout {
+            padding-top: root.inset-top;
+            padding-bottom: root.inset-bottom;
+            if App.screen == Screen.search: SchoolSearchPage {
+                results: App.schools;
+                hint: App.search-hint;
+                searching: App.searching;
+                search(t) => { App.search(t); }
+                choose(i) => { App.choose-school(i); }
+                qr-login => { App.screen = Screen.qr; }
+                demo => { App.start-demo(); }
+            }
+            if App.screen == Screen.login: LoginPage {
+                school-name: App.chosen-school;
+                school-address: App.chosen-address;
+                error: App.login-error;
+                busy: App.login-busy;
+                username <=> App.username;
+                password <=> App.password;
+                login => { App.login(); }
+                back => { App.screen = Screen.search; }
+            }
+            if App.screen == Screen.qr: QrLoginPage {
+                error: App.login-error;
+                busy: App.login-busy;
+                link <=> App.qr-link;
+                login => { App.login-qr(); }
+                back => { App.screen = Screen.search; }
+            }
+            if App.screen == Screen.main: MainScreen { }
+            if App.screen == Screen.detail: DetailPage { }
+            if App.screen == Screen.list: ListScreen {
+                kind: App.list;
+            }
+        }
     }
 }

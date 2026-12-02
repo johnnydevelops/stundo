@@ -1,0 +1,359 @@
+import { Spinner } from "std-widgets.slint";
+import { Theme, Tone } from "theme.slint";
+import { DayHeader, Period, Lesson, LessonState, ListState } from "types.slint";
+import { Icon, IconButton, Banner } from "widgets.slint";
+
+component LessonCell inherits Rectangle {
+    in property <Lesson> lesson;
+    in property <bool> past;
+    callback clicked();
+    property <bool> cancelled: lesson.state == LessonState.cancelled;
+    property <bool> changed: lesson.state == LessonState.changed;
+    property <bool> exam: lesson.state == LessonState.exam;
+    property <color> fg: cancelled ? Theme.text-3 : past ? Theme.lesson-past-text : Theme.lesson-text;
+    property <bool> narrow: self.width < 38px;
+
+    border-radius: 6px;
+    clip: true;
+    background: ta.pressed ? Theme.surface-2 : (past || cancelled) ? Theme.lesson-past : Theme.lesson;
+    border-width: exam || changed ? 2px : 0px;
+    border-color: exam ? Theme.warn : Theme.changed;
+
+    // inset subject stripe
+    Rectangle {
+        x: 5px;
+        y: 5px;
+        width: 3px;
+        height: max(4px, root.height - 10px);
+        border-radius: 1.5px;
+        background: root.cancelled ? Theme.text-3 : root.lesson.color;
+        opacity: root.past ? 0.7 : 1;
+    }
+    if !root.narrow: VerticalLayout {
+        x: 12px;
+        width: root.width - 14px;
+        padding-top: 4px;
+        spacing: 0px;
+        alignment: start;
+        Text {
+            text: root.lesson.line1;
+            color: root.lesson.line1-changed ? Theme.changed : root.fg;
+            font-size: 12.5px;
+            font-weight: 700;
+            overflow: elide;
+        }
+        if root.height > 30px: Text {
+            text: root.lesson.line2;
+            color: root.fg;
+            font-size: 12px;
+            overflow: elide;
+        }
+        if root.height > 46px: Text {
+            text: root.lesson.line3;
+            color: root.lesson.line3-changed ? Theme.changed : root.fg;
+            font-size: 12px;
+            overflow: elide;
+        }
+    }
+    // Cancelled: strike through the first line.
+    if root.cancelled && !root.narrow: Rectangle {
+        x: 11px;
+        y: 12px;
+        width: root.width - 16px;
+        height: 1.5px;
+        background: Theme.bad;
+    }
+    // corner markers: homework (house) and info, inset from the border
+    HorizontalLayout {
+        x: root.width - self.preferred-width - 5px;
+        y: root.height - 21px;
+        height: 16px;
+        spacing: 3px;
+        if root.lesson.homework: Rectangle {
+            width: 16px;
+            height: 16px;
+            border-radius: 3px;
+            background: root.fg.with-alpha(0.85);
+            Icon {
+                x: 3px;
+                y: 3px;
+                source: @image-url("icons/house.svg");
+                tint: (root.past || root.cancelled) ? Theme.lesson-past : Theme.lesson;
+                width: 10px;
+                height: 10px;
+            }
+        }
+        if root.lesson.info: Rectangle {
+            width: 16px;
+            height: 16px;
+            border-radius: 8px;
+            background: root.fg.with-alpha(0.85);
+            Text {
+                x: 0;
+                y: 0;
+                width: 16px;
+                height: 16px;
+                text: "i";
+                color: (root.past || root.cancelled) ? Theme.lesson-past : Theme.lesson;
+                font-size: 11px;
+                font-weight: 800;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+    }
+    ta := TouchArea {
+        clicked => { root.clicked(); }
+    }
+}
+
+export component WeekView inherits Rectangle {
+    in property <string> title;
+    in property <string> week-label;
+    in property <string> month-label;
+    in property <[DayHeader]> days;
+    in property <[Period]> periods;
+    in property <[Lesson]> lessons;
+    in property <int> grid-start: 480;
+    in property <int> grid-end: 960;
+    // Current minute of the day, and today's column (-1 if not this week).
+    in property <int> now-minute: 0;
+    in property <int> today-index: -1;
+    // -1 = week in the past, 0 = this week, 1 = future week.
+    in property <int> week-cmp: 0;
+    in property <string> now-text;
+    in property <ListState> state;
+    callback prev-week();
+    callback next-week();
+    callback this-week();
+    callback open-lesson(int);
+
+    property <length> time-col: 46px;
+    property <int> ndays: max(1, days.length);
+    property <length> col-w: (self.width - time-col - 2px) / ndays;
+    background: Theme.bg;
+
+    pure function is-past(l: Lesson) -> bool {
+        if root.week-cmp != 0 { return root.week-cmp < 0; }
+        return l.day < root.today-index || (l.day == root.today-index && l.end <= root.now-minute);
+    }
+
+    VerticalLayout {
+        // Title row: account + week navigation
+        HorizontalLayout {
+            height: 52px;
+            padding-left: 14px;
+            padding-right: 4px;
+            Text {
+                text: root.title;
+                color: Theme.text-2;
+                font-size: Theme.font-large;
+                font-weight: 600;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+            IconButton {
+                y: (parent.height - self.height) / 2;
+                icon: @image-url("icons/back.svg");
+                tint: Theme.text-2;
+                clicked => { root.prev-week(); }
+            }
+            IconButton {
+                y: (parent.height - self.height) / 2;
+                icon: @image-url("icons/calendar-blank.svg");
+                tint: root.week-cmp == 0 ? Theme.text-3 : Theme.accent;
+                clicked => { root.this-week(); }
+            }
+            IconButton {
+                y: (parent.height - self.height) / 2;
+                icon: @image-url("icons/forward.svg");
+                tint: Theme.text-2;
+                clicked => { root.next-week(); }
+            }
+        }
+        // Day headers
+        Rectangle {
+            height: 50px;
+            VerticalLayout {
+                x: 0;
+                width: root.time-col;
+                alignment: center;
+                Text {
+                    text: root.week-label;
+                    color: Theme.text-2;
+                    font-size: 13px;
+                    horizontal-alignment: center;
+                }
+                Text {
+                    text: root.month-label;
+                    color: Theme.text;
+                    font-size: 15px;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                }
+            }
+            for d[i] in root.days: VerticalLayout {
+                x: root.time-col + i * root.col-w;
+                width: root.col-w;
+                alignment: center;
+                Text {
+                    text: d.weekday;
+                    color: d.today ? Theme.accent : Theme.text-2;
+                    font-size: 13px;
+                    horizontal-alignment: center;
+                }
+                Text {
+                    text: d.date;
+                    color: d.today ? Theme.accent : Theme.text;
+                    font-size: 17px;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                }
+            }
+        }
+        if root.state.error != "" || root.state.note != "": HorizontalLayout {
+            padding-left: 12px;
+            padding-right: 12px;
+            padding-bottom: 6px;
+            Banner {
+                text: root.state.error != "" ? root.state.error : root.state.note;
+                tone: root.state.error != "" ? Tone.bad : Tone.info;
+            }
+        }
+        // Grid
+        grid-area := Rectangle {
+            property <int> span: max(1, root.grid-end - root.grid-start);
+            // Fit the day on screen when possible, scroll otherwise.
+            property <length> ppm: max(1.15px, (self.height - 20px) / span);
+            background: Theme.bg;
+
+            swipe := SwipeGestureHandler {
+                handle-swipe-left: true;
+                handle-swipe-right: true;
+                swiped => {
+                    if self.current-position.x > self.pressed-position.x {
+                        root.prev-week();
+                    } else {
+                        root.next-week();
+                    }
+                }
+
+                Flickable {
+                    content-height: grid-area.span * grid-area.ppm + 20px;
+                    content-width: self.width;
+
+                    // period boundaries + times
+                    for p in root.periods: Rectangle {
+                        y: (p.start - root.grid-start) * grid-area.ppm;
+                        height: (p.end - p.start) * grid-area.ppm;
+                        x: 0;
+                        width: parent.width;
+                        Rectangle {
+                            x: root.time-col;
+                            y: 0;
+                            width: parent.width - root.time-col;
+                            height: 1px;
+                            background: Theme.grid-line;
+                        }
+                        Text {
+                            x: 0;
+                            y: 0;
+                            width: root.time-col - 4px;
+                            text: p.start-text;
+                            color: Theme.text-2;
+                            font-size: 11.5px;
+                            horizontal-alignment: center;
+                        }
+                        if parent.height > 34px: Text {
+                            x: 0;
+                            y: parent.height - self.preferred-height;
+                            width: root.time-col - 4px;
+                            text: p.end-text;
+                            color: Theme.text-3;
+                            font-size: 11.5px;
+                            horizontal-alignment: center;
+                        }
+                    }
+
+                    // holiday columns
+                    for d[i] in root.days: Rectangle {
+                        visible: d.holiday != "";
+                        x: root.time-col + i * root.col-w + 1px;
+                        width: root.col-w - 2px;
+                        y: 0;
+                        height: grid-area.span * grid-area.ppm;
+                        background: Theme.holiday;
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 6px;
+                            HorizontalLayout {
+                                alignment: center;
+                                Icon {
+                                    source: @image-url("icons/lock.svg");
+                                    tint: #1a1f2b;
+                                    width: 16px;
+                                    height: 16px;
+                                }
+                            }
+                            Text {
+                                text: d.holiday;
+                                color: #1a1f2b;
+                                font-size: 13px;
+                                font-weight: 700;
+                                wrap: word-wrap;
+                                horizontal-alignment: center;
+                            }
+                            Text {
+                                text: d.date;
+                                color: #1a1f2b;
+                                font-size: 12px;
+                                horizontal-alignment: center;
+                            }
+                        }
+                    }
+
+                    for l in root.lessons: LessonCell {
+                        lesson: l;
+                        past: root.is-past(l);
+                        x: root.time-col + l.day * root.col-w + l.x * root.col-w + 1.5px;
+                        width: l.w * root.col-w - 3px;
+                        y: (l.start - root.grid-start) * grid-area.ppm + 1.5px;
+                        height: max(16px, (l.end - l.start) * grid-area.ppm - 3px);
+                        clicked => { root.open-lesson(l.key); }
+                    }
+
+                    // current time
+                    if root.week-cmp == 0 && root.now-minute >= root.grid-start && root.now-minute <= root.grid-end: Rectangle {
+                        y: (root.now-minute - root.grid-start) * grid-area.ppm - 1px;
+                        height: 2px;
+                        x: root.time-col;
+                        width: parent.width - root.time-col;
+                        background: Theme.now-line;
+                    }
+                    if root.week-cmp == 0 && root.now-minute >= root.grid-start && root.now-minute <= root.grid-end: Rectangle {
+                        y: (root.now-minute - root.grid-start) * grid-area.ppm - 9px;
+                        x: 2px;
+                        width: root.time-col - 4px;
+                        height: 18px;
+                        border-radius: 9px;
+                        background: Theme.now-line;
+                        Text {
+                            text: root.now-text;
+                            color: white;
+                            font-size: 11px;
+                            font-weight: 700;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+            }
+
+            if root.state.loading && root.lessons.length == 0: Spinner {
+                indeterminate: true;
+                width: 32px;
+                height: 32px;
+            }
+        }
+    }
+}

@@ -15,6 +15,7 @@ path = "src/main.rs"
 [dependencies]
 chrono = "0.4.45"
 log = "0.4.35"
+pastey = "0.2.3"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 slint = { version = "1.19.1", default-features = false, features = ["std", "compat-1-2", "renderer-femtovg"] }
@@ -46,6 +47,8 @@ name = "android.permission.INTERNET"
 
 [package.metadata.android.application]
 label = "UntisX"
+# Dev builds: lets `adb shell run-as` reach the app's files. Turn off for store releases.
+debuggable = true
 theme = "@android:style/Theme.Material.NoActionBar"
 
 [package.metadata.android.application.activity]

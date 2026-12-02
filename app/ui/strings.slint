@@ -1,0 +1,114 @@
+// Strings composed on the Rust side (dates, statuses, section headers).
+// Kept here so that every user-facing string goes through @tr and ends up in
+// the same gettext catalog. Placeholders use %name (not {}), Rust fills them in.
+
+export global Strings {
+    // Date formatting. %wd = weekday, %d = day of month, %mon = month name.
+    out property <string> date-format: @tr("%wd, %mon %d");
+    out property <string> date-format-short: @tr("%mon %d");
+    out property <string> decimal-separator: @tr("decimal-separator" => ".");
+    out property <[string]> weekdays: [@tr("Mon"), @tr("Tue"), @tr("Wed"), @tr("Thu"), @tr("Fri"), @tr("Sat"), @tr("Sun")];
+    out property <[string]> months: [
+        @tr("Jan"), @tr("Feb"), @tr("Mar"), @tr("Apr"), @tr("May"), @tr("Jun"),
+        @tr("Jul"), @tr("Aug"), @tr("Sep"), @tr("Oct"), @tr("Nov"), @tr("Dec"),
+    ];
+    out property <string> week-label: @tr("W %n");
+    out property <string> today: @tr("Today");
+    out property <string> tomorrow: @tr("Tomorrow");
+    out property <string> yesterday: @tr("Yesterday");
+
+    // Lesson states
+    out property <string> cancelled: @tr("Cancelled");
+    out property <string> substitution: @tr("Substitution");
+    out property <string> room-change: @tr("Room change");
+    out property <string> changed: @tr("Changed");
+    out property <string> exam: @tr("Exam");
+    out property <string> event: @tr("Event");
+    out property <string> holiday: @tr("Holiday");
+
+    // Lesson detail labels
+    out property <string> teacher: @tr("Teacher");
+    out property <string> instead-of: @tr("instead of %x");
+    out property <string> room: @tr("Room");
+    out property <string> class: @tr("Class");
+    out property <string> lesson-topic: @tr("Lesson topic");
+    out property <string> homework-due: @tr("Homework due");
+    out property <string> notes: @tr("Notes");
+    out property <string> info: @tr("Lesson information");
+    out property <string> substitution-text: @tr("Substitution note");
+    out property <string> lesson-type: @tr("Type");
+
+    // Today
+    out property <string> lessons-today: @tr("Lessons today");
+    out property <string> lessons-on: @tr("Lessons on %x");
+    out property <string> no-lessons: @tr("No lessons");
+    out property <string> no-more-lessons: @tr("No more lessons today");
+    out property <string> no-homework: @tr("No homework");
+    out property <string> due-soon: @tr("Homework due soon");
+    out property <string> upcoming-exams: @tr("Upcoming exams");
+    out property <string> school-news: @tr("Messages of the day");
+    out property <string> now: @tr("Now");
+    out property <string> next: @tr("Next");
+
+    // Homework
+    out property <string> due-on: @tr("Due %x");
+    out property <string> due-count: @tr("%x due");
+    out property <string> given-on: @tr("Given %x");
+    out property <string> done: @tr("Done");
+    out property <string> earlier: @tr("Earlier");
+
+    // Exams
+    out property <string> upcoming: @tr("Upcoming");
+    out property <string> past: @tr("Past");
+    out property <string> grade: @tr("Grade %x");
+
+    // Class register
+    out property <string> class-entry: @tr("Whole class");
+    out property <string> entry: @tr("Entry");
+
+    // Grades
+    out property <string> average: @tr("Average %x");
+    out property <string> no-grade: @tr("not graded yet");
+
+    // Absences
+    out property <string> summary: @tr("Summary");
+    out property <string> absences-total: @tr("Absences: %x");
+    out property <string> excused: @tr("excused");
+    out property <string> unexcused: @tr("unexcused");
+    out property <string> open: @tr("open");
+
+    // Class services
+    out property <string> you: @tr("You");
+    out property <string> this-week: @tr("This week");
+    out property <string> school-year: @tr("Whole school year");
+
+    // Messages
+    out property <string> unread: @tr("New");
+    out property <string> from: @tr("From %x");
+    out property <string> attachment: @tr("Attachment");
+
+    // Account
+    out property <string> school: @tr("School");
+    out property <string> server: @tr("Server");
+    out property <string> user: @tr("User");
+    out property <string> role: @tr("Role");
+    out property <string> student: @tr("Student");
+    out property <string> teacher-role: @tr("Teacher");
+    out property <string> parent: @tr("Parent");
+    out property <string> demo-mode: @tr("Demo mode (fictional data)");
+    out property <string> app-version: @tr("Version");
+    out property <string> license: @tr("License");
+    out property <string> source: @tr("Source code");
+    out property <string> disclaimer: @tr("UntisX is not affiliated with Untis GmbH.");
+    out property <string> about: @tr("About");
+
+    // Errors and states
+    out property <string> nothing-here: @tr("Nothing here yet");
+    out property <string> not-available: @tr("Not available for your account");
+    out property <string> network-error: @tr("Could not reach the server. Check your connection.");
+    out property <string> login-failed: @tr("Login failed. Check username and password.");
+    out property <string> saved-data: @tr("Offline: showing data saved %x");
+    out property <string> too-many-schools: @tr("Too many results. Keep typing.");
+    out property <string> no-schools: @tr("No school found.");
+    out property <string> invalid-qr: @tr("That doesn't look like an UntisX/WebUntis QR link.");
+}

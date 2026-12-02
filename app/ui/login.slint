@@ -1,0 +1,225 @@
+import { ListView, Spinner } from "std-widgets.slint";
+import { Theme, Tone } from "theme.slint";
+import { School } from "types.slint";
+import { Icon, IconButton, PrimaryButton, TextField, Banner } from "widgets.slint";
+
+export component SchoolSearchPage inherits VerticalLayout {
+    in property <[School]> results;
+    in property <string> hint;
+    in property <bool> searching;
+    callback search(string);
+    callback choose(int);
+    callback qr-login();
+    callback demo();
+
+    padding: Theme.pad;
+    spacing: 14px;
+
+    VerticalLayout {
+        padding-top: 24px;
+        spacing: 4px;
+        Text {
+            text: "UntisX";
+            color: Theme.text;
+            font-size: Theme.font-huge;
+            font-weight: 800;
+        }
+        Text {
+            text: @tr("Find your school to sign in.");
+            color: Theme.text-2;
+            font-size: Theme.font-body;
+            wrap: word-wrap;
+        }
+    }
+    search := TextField {
+        placeholder: @tr("School name or city");
+        edited(t) => { root.search(t); }
+    }
+    if root.hint != "" || root.searching: HorizontalLayout {
+        spacing: 8px;
+        if root.searching: Spinner {
+            width: 16px;
+            height: 16px;
+            indeterminate: true;
+        }
+        Text {
+            text: root.hint;
+            color: Theme.text-2;
+            font-size: 13px;
+            wrap: word-wrap;
+        }
+    }
+    ListView {
+        vertical-stretch: 1;
+        for s[i] in root.results: Rectangle {
+            height: col.preferred-height + 8px;
+            Rectangle {
+                y: 4px;
+                height: parent.height - 8px;
+                border-radius: Theme.radius;
+                background: ta.pressed ? Theme.surface-2 : Theme.surface;
+                col := VerticalLayout {
+                    padding: 12px;
+                    spacing: 2px;
+                    Text {
+                        text: s.name;
+                        color: Theme.text;
+                        font-size: Theme.font-body;
+                        font-weight: 600;
+                        wrap: word-wrap;
+                    }
+                    Text {
+                        text: s.address;
+                        color: Theme.text-2;
+                        font-size: 13px;
+                        wrap: word-wrap;
+                    }
+                }
+                ta := TouchArea {
+                    clicked => { root.choose(i); }
+                }
+            }
+        }
+    }
+    HorizontalLayout {
+        spacing: 10px;
+        PrimaryButton {
+            horizontal-stretch: 1;
+            preferred-width: 1px;
+            text: @tr("QR code link");
+            secondary: true;
+            clicked => { root.qr-login(); }
+        }
+        PrimaryButton {
+            horizontal-stretch: 1;
+            preferred-width: 1px;
+            text: @tr("Try demo");
+            secondary: true;
+            clicked => { root.demo(); }
+        }
+    }
+}
+
+export component LoginPage inherits VerticalLayout {
+    in property <string> school-name;
+    in property <string> school-address;
+    in property <string> error;
+    in property <bool> busy;
+    in-out property <string> username;
+    in-out property <string> password;
+    callback login();
+    callback back();
+
+    padding: Theme.pad;
+    padding-top: 4px;
+    spacing: 14px;
+
+    HorizontalLayout {
+        IconButton {
+            icon: @image-url("icons/back.svg");
+            clicked => { root.back(); }
+        }
+    }
+    VerticalLayout {
+        spacing: 4px;
+        Text {
+            text: root.school-name;
+            color: Theme.text;
+            font-size: Theme.font-large;
+            font-weight: 700;
+            wrap: word-wrap;
+        }
+        Text {
+            text: root.school-address;
+            color: Theme.text-2;
+            font-size: 13px;
+            wrap: word-wrap;
+        }
+    }
+    user := TextField {
+        placeholder: @tr("Username");
+        text <=> root.username;
+        accepted => { pass.focus(); }
+    }
+    pass := TextField {
+        placeholder: @tr("Password");
+        password: true;
+        text <=> root.password;
+        accepted => { root.login(); }
+    }
+    if root.error != "": Banner {
+        text: root.error;
+        tone: Tone.bad;
+    }
+    PrimaryButton {
+        text: @tr("Sign in");
+        busy: root.busy;
+        enabled: root.username != "" && root.password != "";
+        clicked => { root.login(); }
+    }
+    Text {
+        text: @tr("Your login is stored only on this device and sent only to your school's WebUntis server.");
+        color: Theme.text-3;
+        font-size: 12px;
+        wrap: word-wrap;
+    }
+    Rectangle { vertical-stretch: 1; }
+}
+
+export component QrLoginPage inherits VerticalLayout {
+    in property <string> error;
+    in property <bool> busy;
+    in-out property <string> link;
+    callback login();
+    callback back();
+
+    padding: Theme.pad;
+    padding-top: 4px;
+    spacing: 14px;
+
+    HorizontalLayout {
+        IconButton {
+            icon: @image-url("icons/back.svg");
+            clicked => { root.back(); }
+        }
+    }
+    HorizontalLayout {
+        spacing: 12px;
+        Icon {
+            source: @image-url("icons/qr.svg");
+            width: 32px;
+            height: 32px;
+            tint: Theme.accent;
+        }
+        Text {
+            text: @tr("Sign in with a QR code link");
+            color: Theme.text;
+            font-size: Theme.font-large;
+            font-weight: 700;
+            wrap: word-wrap;
+            vertical-alignment: center;
+        }
+    }
+    Text {
+        text: @tr("In WebUntis, open your profile, go to the sharing tab and display the QR code for Untis Mobile. Scan it with any QR scanner app and paste the untis:// link here.");
+        color: Theme.text-2;
+        font-size: 14px;
+        wrap: word-wrap;
+    }
+    TextField {
+        placeholder: "untis://setschool?…";
+        text <=> root.link;
+        accepted => { root.login(); }
+    }
+    if root.error != "": Banner {
+        text: root.error;
+        tone: Tone.bad;
+    }
+    PrimaryButton {
+        text: @tr("Sign in");
+        busy: root.busy;
+        enabled: root.link != "";
+        clicked => { root.login(); }
+    }
+    Rectangle { vertical-stretch: 1; }
+}

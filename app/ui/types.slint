@@ -1,0 +1,108 @@
+import { Tone } from "theme.slint";
+
+export enum Screen { search, login, qr, main, detail, list }
+export enum ListKind { today, homework, classreg, exams, grades, absences, services, messages, news, account }
+
+export struct School {
+    name: string,
+    address: string,
+}
+
+// A generic list row. A non-empty `section` starts a new group with that header.
+export struct Row {
+    section: string,
+    meta: string,
+    title: string,
+    subtitle: string,
+    body: string,
+    badge: string,
+    tone: Tone,
+    accent: color,
+    muted: bool,
+    // Row-specific action id passed back on click; -1 = not clickable.
+    action: int,
+}
+
+export struct ListState {
+    loading: bool,
+    error: string,
+    // e.g. "Showing saved data from 08:12"
+    note: string,
+}
+
+export struct DayHeader {
+    weekday: string,
+    date: string,
+    today: bool,
+    holiday: string,
+    event: string,
+}
+
+export struct Period {
+    label: string,
+    start: int, // minutes since midnight
+    end: int,
+    start-text: string,
+    end-text: string,
+}
+
+export enum LessonState { regular, cancelled, changed, exam, event }
+
+export struct Lesson {
+    key: int,
+    day: int,
+    start: int, // minutes since midnight
+    end: int,
+    x: float,   // horizontal position / width within the day column, 0..1
+    w: float,
+    // Cell lines, top to bottom (official layout: teacher, subject, room).
+    line1: string,
+    line2: string,
+    line3: string,
+    line1-changed: bool,
+    line3-changed: bool,
+    color: color,
+    state: LessonState,
+    homework: bool,
+    info: bool,
+}
+
+// A lesson on the Home screen's "Today | My timetable" card.
+export struct HomeLesson {
+    section: string,
+    line1: string,
+    line2: string,
+    line3: string,
+    start: string,
+    end: string,
+    color: color,
+    state: LessonState,
+    badge: string,
+    action: int,
+}
+
+export enum DetailKind { exam, info, content, homework, notes, substitution, other }
+
+export struct DetailItem {
+    kind: DetailKind,
+    label: string,
+    value: string,
+    tone: Tone,
+}
+
+export struct LessonDetail {
+    // App bar: "Mon | 30.11.26" and "10:05 – 10:50"
+    title: string,
+    subtitle: string,
+    color: color,
+    // Header block
+    heading: string,   // "10a | G_10a_Don"
+    subject: string,
+    status: string,
+    status-tone: Tone,
+    room: string,
+    room-changed: bool,
+    teacher: string,
+    teacher-changed: bool,
+    items: [DetailItem],
+}

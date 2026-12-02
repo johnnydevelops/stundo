@@ -1,20 +1,34 @@
 # UntisX
 
-An unofficial, alternative client for [WebUntis](https://www.untis.com/), written in Rust with a
-[Slint](https://slint.dev) UI for Android and iOS.
+*[Deutsche Version](README.de.md)*
 
-Goal: show everything the WebUntis web client shows (timetable, Klassenbuch entries, homework,
-exams, absences, messages, …) in a fast native app.
+An unofficial, alternative client for [WebUntis](https://www.untis.com/), written in Rust with a
+[Slint](https://slint.dev) UI for Android (iOS planned).
+
+Goal: everything the WebUntis web client shows, in one fast native app.
+
+## Features
+
+- School search, sign-in with password or WebUntis QR link, session renewal
+- Week timetable: substitutions, cancellations, room changes, exams, homework and info
+  markers, holidays, current-time line, past lessons dimmed, swipe between weeks
+- Lesson details with lesson topic (Lehrstoff), homework, notes and lesson information
+- Home: messages of the day, remaining lessons today and tomorrow
+- **Class register entries (Klassenbucheinträge)**, homework, exams, grades with averages,
+  absences, class services, messages
+- Offline: the last data of every view is cached on the device
+- Demo mode with fictional data (no account needed)
+- English and German, following the system language
 
 ## Layout
 
-- `untis-core/`: WebUntis API client (JSON-RPC + REST), platform-independent
+- `untis-core/`: WebUntis API client (JSON-RPC + REST) and the offline demo backend
 - `untis-probe/`: developer CLI for exploring endpoints using credentials from `.env`
 - `app/`: Slint UI, built as a desktop binary or an Android APK
 
 ## Development
 
-Create `.env` (gitignored):
+Create `.env` (gitignored) to use the probe CLI against a real account:
 
 ```
 UNTIS_SERVER=xyz.webuntis.com
@@ -24,8 +38,9 @@ UNTIS_PASS=...
 ```
 
 ```
-cargo run -p untis-probe -- login
-cargo run -p untis-probe -- bearer /WebUntis/api/rest/view/v1/app/data
+cargo run -p untis-probe -- check          # every typed endpoint, live
+cargo run -p untis-probe -- check demo     # same against the demo backend
+cargo run -p untisx                        # desktop window
 ```
 
 ### Android
@@ -37,8 +52,18 @@ Needs the Android SDK + NDK and `cargo install cargo-apk`, plus
 scripts/android.sh          # build, install on the connected device, launch
 ```
 
+### Translations
+
+UI strings use Slint's `@tr()` and gettext catalogs in
+`app/translations/<lang>/LC_MESSAGES/untisx.po` (needs `cargo install slint-tr-extractor`):
+
+```
+scripts/po.py merge fr      # create/update the French catalog from the sources
+scripts/po.py missing fr    # list untranslated strings
+```
+
 ## License
 
 GPL-3.0-or-later, see [LICENSE](LICENSE).
 
-Not affiliated with Untis GmbH.
+UntisX is not affiliated with Untis GmbH.

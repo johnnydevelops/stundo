@@ -1,0 +1,53 @@
+import { Palette } from "std-widgets.slint";
+
+// Tones used for badges and status colors.
+export enum Tone { neutral, good, warn, bad, info, changed }
+
+export global Theme {
+    out property <bool> dark: Palette.color-scheme == ColorScheme.dark;
+
+    // Dark mode follows the official app: true black with grey cards.
+    out property <color> bg: dark ? #000000 : #f2f3f5;
+    out property <color> surface: dark ? #1d2023 : #ffffff;
+    out property <color> surface-2: dark ? #2a2e32 : #e9ecef;
+    out property <color> border: dark ? #33383d : #dde1e5;
+    out property <color> text: dark ? #f3f5f6 : #15181c;
+    out property <color> text-2: dark ? #a2abb3 : #5c6670;
+    out property <color> text-3: dark ? #6f7880 : #8a939c;
+    out property <color> accent: dark ? #ff6a3d : #e8501f;
+    out property <color> on-accent: #ffffff;
+
+    // Timetable cells
+    out property <color> lesson: dark ? #56646f : #dce3e9;
+    out property <color> lesson-past: dark ? #2a333a : #eef1f4;
+    out property <color> lesson-text: dark ? #ffffff : #15181c;
+    out property <color> lesson-past-text: dark ? #c3cad0 : #6c757d;
+    out property <color> grid-line: dark ? #262a2e : #dfe3e7;
+    out property <color> holiday: dark ? #6b86c4 : #8fa6dc;
+    out property <color> now-line: #ff4d3d;
+
+    out property <color> good: dark ? #45c26a : #23943f;
+    out property <color> warn: dark ? #f0a030 : #c77700;
+    out property <color> bad: dark ? #f06a6e : #d7373c;
+    out property <color> info: dark ? #6d9dff : #3d63f0;
+    out property <color> changed: dark ? #b28cff : #7b4fd6;
+
+    out property <length> radius: 14px;
+    out property <length> radius-small: 8px;
+    out property <length> pad: 16px;
+
+    out property <length> font-small: 12px;
+    out property <length> font-body: 15px;
+    out property <length> font-title: 17px;
+    out property <length> font-large: 22px;
+    out property <length> font-huge: 30px;
+
+    public pure function tone-color(t: Tone) -> color {
+        if t == Tone.good { return good; }
+        if t == Tone.warn { return warn; }
+        if t == Tone.bad { return bad; }
+        if t == Tone.info { return info; }
+        if t == Tone.changed { return changed; }
+        return text-2;
+    }
+}

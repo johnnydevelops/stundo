@@ -1,9 +1,37 @@
+//! UntisX app: Slint UI + controller.
+//!
+//! Threading model: all UI state lives on the UI thread (`ST` thread-local). Network
+//! calls run on a tokio runtime; their results come back via `invoke_from_event_loop`.
+//! Every view shows its cached data first and refreshes in the background.
+
 slint::include_modules!();
 
-use std::sync::{Arc, OnceLock};
+mod store;
+mod views;
 
+use std::{
+    cell::RefCell,
+    collections::HashSet,
+    path::PathBuf,
+    sync::{Arc, OnceLock},
+};
+
+use chrono::{Datelike, Days, Local, NaiveDate};
+use serde::{Deserialize, Serialize};
+use slint::{ComponentHandle, Weak};
 use tokio::sync::Mutex;
-use untis_core::Untis;
+use untis_core::{
+    AbsenceData, AppData, Backend, CalendarDetail, ClassRegEvent, ClassRole, Client, Demo,
+    ElementType, Error, Exam, GradeEntry, HomeworkData, Inbox, NewsData, QrLogin, SchoolInfo,
+    TimegridDay, Timetable, TimetableEntry, Untis,
+};
+
+use store::{Account, Store};
+use views::{Tr, model, ss};
+
+// ---------------------------------------------------------------------------
+// Globals
+// ---------------------------------------------------------------------------
 
 fn runtime() -> &'static tokio::runtime::Runtime {
     static RT: OnceLock<tokio::runtime::Runtime> = OnceLock::new();
@@ -16,51 +44,994 @@ fn runtime() -> &'static tokio::runtime::Runtime {
     })
 }
 
-/// Shared app state. Network work runs on the tokio runtime; results are pushed back to
-/// the UI thread with `upgrade_in_event_loop`.
-#[derive(Default)]
-struct State {
-    untis: Mutex<Option<Untis>>,
+static STORE: OnceLock<Store> = OnceLock::new();
+static UI: OnceLock<Weak<AppWindow>> = OnceLock::new();
+/// The logged-in client; `None` until the first request logs in.
+static CLIENT: OnceLock<Arc<Mutex<Option<Client>>>> = OnceLock::new();
+
+fn store() -> &'static Store {
+    STORE.get().expect("store initialized")
 }
 
-pub fn run() {
-    let ui = AppWindow::new().expect("create window");
-    let state = Arc::new(State::default());
+fn client() -> Arc<Mutex<Option<Client>>> {
+    CLIENT.get_or_init(|| Arc::new(Mutex::new(None))).clone()
+}
 
-    let weak = ui.as_weak();
-    ui.on_login(move || {
-        let ui = weak.unwrap();
-        let (server, school, user, pass) = (
-            ui.get_server().to_string(),
-            ui.get_school().to_string(),
-            ui.get_username().to_string(),
-            ui.get_password().to_string(),
-        );
-        ui.set_busy(true);
-        ui.set_status("".into());
-        let weak = weak.clone();
-        let state = state.clone();
-        runtime().spawn(async move {
-            let result = async {
-                let mut untis = Untis::new(&server, &school)?;
-                let session = untis.login(&user, &pass).await?.clone();
-                *state.untis.lock().await = Some(untis);
-                Ok::<_, untis_core::Error>(session)
+/// UI-thread-only state.
+#[derive(Default)]
+struct UiState {
+    account: Option<Account>,
+    schools: Vec<SchoolInfo>,
+    chosen: Option<SchoolInfo>,
+    search_gen: u64,
+    monday: Option<NaiveDate>,
+    week_entries: Vec<TimetableEntry>,
+    today_entries: Vec<TimetableEntry>,
+    app_data: Option<AppData>,
+    timegrid: Vec<TimegridDay>,
+    /// Views loaded at least once this session.
+    loaded: HashSet<&'static str>,
+}
+
+thread_local! {
+    static ST: RefCell<UiState> = RefCell::new(UiState::default());
+}
+
+fn st<R>(f: impl FnOnce(&mut UiState) -> R) -> R {
+    ST.with(|s| f(&mut s.borrow_mut()))
+}
+
+/// Runs `f` on the UI thread with the window, from any thread.
+fn on_ui(f: impl FnOnce(&AppWindow) + Send + 'static) {
+    if let Some(w) = UI.get() {
+        let _ = w.upgrade_in_event_loop(move |ui| f(&ui));
+    }
+}
+
+fn tr(ui: &AppWindow) -> Tr {
+    Tr::load(&ui.global::<Strings>())
+}
+
+fn today() -> NaiveDate {
+    Local::now().date_naive()
+}
+
+fn monday_of(d: NaiveDate) -> NaiveDate {
+    d - Days::new(d.weekday().num_days_from_monday() as u64)
+}
+
+fn list_state(loading: bool, error: &str, note: &str) -> ListState {
+    ListState {
+        loading,
+        error: ss(error),
+        note: ss(note),
+    }
+}
+
+/// User-facing text for an error.
+fn error_text(e: &Error, tr: &Tr) -> String {
+    match e {
+        Error::Http(_) => tr.network_error.clone(),
+        Error::Status { status, .. } if status.as_u16() == 403 => tr.not_available.clone(),
+        Error::Rpc { code: -8504, .. } => tr.login_failed.clone(),
+        other => other.to_string(),
+    }
+}
+
+/// School year bounds from the server, or Aug 1 – Jul 31 around today.
+fn school_year() -> (NaiveDate, NaiveDate) {
+    if let Some(r) = st(|s| {
+        s.app_data
+            .as_ref()
+            .and_then(|a| a.current_school_year.as_ref())
+            .and_then(|y| y.date_range.clone())
+    }) {
+        return (r.start, r.end);
+    }
+    let t = today();
+    let y = if t.month() >= 8 {
+        t.year()
+    } else {
+        t.year() - 1
+    };
+    (
+        NaiveDate::from_ymd_opt(y, 8, 1).unwrap(),
+        NaiveDate::from_ymd_opt(y + 1, 7, 31).unwrap(),
+    )
+}
+
+// ---------------------------------------------------------------------------
+// Connecting
+// ---------------------------------------------------------------------------
+
+async fn connect(account: &Account) -> Result<Client, Error> {
+    Ok(match account {
+        Account::Password {
+            server,
+            school,
+            user,
+            password,
+            ..
+        } => {
+            let mut u = Untis::new(server, school)?;
+            u.login(user, password).await?;
+            Client::Live(Box::new(u))
+        }
+        Account::Secret {
+            server,
+            school,
+            user,
+            secret,
+            ..
+        } => {
+            let mut u = Untis::new(server, school)?;
+            u.login_secret(user, secret).await?;
+            Client::Live(Box::new(u))
+        }
+        Account::Demo => Client::Demo(Demo::default()),
+    })
+}
+
+/// Makes sure the shared client is logged in, using the saved account.
+async fn ensure(slot: &mut Option<Client>) -> Result<&mut Client, Error> {
+    if slot.is_none() {
+        let account = store().load_account().ok_or(Error::NotLoggedIn)?;
+        *slot = Some(connect(&account).await?);
+    }
+    Ok(slot.as_mut().unwrap())
+}
+
+/// Loads one view: shows the cache immediately, then fetches and replaces it.
+///
+/// `load!(Type, cache_key, set_state_fn, |client| call, |ui, data| apply)`
+macro_rules! load {
+    ($t:ty, $key:expr, $state:ident, |$c:ident| $call:expr, $apply:expr) => {{
+        let key: String = $key;
+        let apply = $apply;
+        let cached_at = with_ui_now(|ui| {
+            let cached = store().cache_get::<$t>(&key);
+            let at = cached.as_ref().map(|(_, t)| *t);
+            if let Some((data, _)) = cached {
+                apply(ui, &data);
             }
-            .await;
-            let status = match result {
-                Ok(s) => format!(
-                    "Logged in. person {} (type {}), class {}",
-                    s.person_id, s.person_type, s.klasse_id
-                ),
-                Err(e) => format!("Login failed: {e}"),
+            ui.global::<App>().$state(list_state(true, "", ""));
+            at
+        })
+        .flatten();
+        runtime().spawn(async move {
+            let handle = client();
+            let mut guard = handle.lock().await;
+            let result: Result<$t, Error> = match ensure(&mut guard).await {
+                Ok($c) => $call.await,
+                Err(e) => Err(e),
             };
-            let _ = weak.upgrade_in_event_loop(move |ui| {
-                ui.set_busy(false);
-                ui.set_status(status.into());
+            drop(guard);
+            if let Ok(data) = &result {
+                store().cache_put(&key, data);
+            }
+            on_ui(move |ui| {
+                let tr = tr(ui);
+                let app = ui.global::<App>();
+                match result {
+                    Ok(data) => {
+                        apply(ui, &data);
+                        app.$state(list_state(false, "", ""));
+                    }
+                    Err(e) => {
+                        log::warn!("load {key}: {e}");
+                        let msg = error_text(&e, &tr);
+                        match cached_at {
+                            // Offline with saved data: say so instead of failing.
+                            Some(at) if matches!(e, Error::Http(_)) => app.$state(list_state(
+                                false,
+                                "",
+                                &Tr::x(&tr.saved_data, &at.format("%d.%m. %H:%M").to_string()),
+                            )),
+                            _ => app.$state(list_state(false, &msg, "")),
+                        }
+                    }
+                }
+            });
+        });
+    }};
+}
+
+/// Runs `f` synchronously when called on the UI thread.
+fn with_ui_now<R>(f: impl FnOnce(&AppWindow) -> R) -> Option<R> {
+    let ui = UI.get()?.upgrade()?;
+    Some(f(&ui))
+}
+
+// ---------------------------------------------------------------------------
+// Views
+// ---------------------------------------------------------------------------
+
+#[derive(Serialize, Deserialize, Clone)]
+struct TodayData {
+    date: NaiveDate,
+    entries: Vec<TimetableEntry>,
+    /// The next day with lessons (within a week).
+    next: Option<(NaiveDate, Vec<TimetableEntry>)>,
+    homework: Option<HomeworkData>,
+    exams: Option<Vec<Exam>>,
+    news: Option<NewsData>,
+}
+
+fn own_element(c: &Client) -> (ElementType, i64) {
+    let s = c.session().cloned().unwrap_or_else(|| untis_core::Session {
+        session_id: String::new(),
+        person_type: 5,
+        person_id: 0,
+        klasse_id: 0,
+    });
+    (
+        ElementType::from_id(s.person_type).unwrap_or(ElementType::Student),
+        s.person_id,
+    )
+}
+
+fn load_app_data() {
+    load!(
+        (AppData, Vec<TimegridDay>),
+        "appdata".into(),
+        set_account_state_dummy,
+        |c| async {
+            let a = c.app_data().await?;
+            let g = c.timegrid().await.unwrap_or_default();
+            Ok((a, g))
+        },
+        |ui: &AppWindow, data: &(AppData, Vec<TimegridDay>)| {
+            st(|s| {
+                s.app_data = Some(data.0.clone());
+                s.timegrid = data.1.clone();
+                // QR logins only know the school's login name; use the real one.
+                if let (Some(Account::Secret { school_name, .. }), Some(t)) =
+                    (s.account.as_mut(), data.0.tenant.as_ref())
+                    && !t.display_name.is_empty()
+                    && *school_name != t.display_name
+                {
+                    *school_name = t.display_name.clone();
+                    store().save_account(s.account.as_ref().unwrap());
+                }
+            });
+            refresh_account_rows(ui);
+            // The time grid changes the week layout.
+            if st(|s| s.monday.is_some()) {
+                apply_week_from_cache(ui);
+            }
+        }
+    );
+}
+
+/// The account page has no loading state; this keeps the `load!` macro uniform.
+trait AccountState {
+    fn set_account_state_dummy(&self, s: ListState);
+}
+impl AccountState for App<'_> {
+    fn set_account_state_dummy(&self, _: ListState) {}
+}
+
+fn refresh_account_rows(ui: &AppWindow) {
+    let tr = tr(ui);
+    let app = ui.global::<App>();
+    let (name, user, school, server, person_type) = st(|s| {
+        let person = s
+            .app_data
+            .as_ref()
+            .and_then(|a| a.user.as_ref())
+            .and_then(|u| u.person.as_ref())
+            .map(|p| p.display_name.clone());
+        let user = s
+            .account
+            .as_ref()
+            .map(|a| a.user().to_string())
+            .unwrap_or_default();
+        let school = s
+            .account
+            .as_ref()
+            .map(|a| a.school_name().to_string())
+            .unwrap_or_default();
+        let server = match &s.account {
+            Some(Account::Password { server, .. } | Account::Secret { server, .. }) => {
+                server.clone()
+            }
+            Some(Account::Demo) => tr.demo_mode.clone(),
+            None => String::new(),
+        };
+        let roles = s
+            .app_data
+            .as_ref()
+            .and_then(|a| a.user.as_ref())
+            .map(|u| u.roles.join(" "))
+            .unwrap_or_default();
+        (
+            person.unwrap_or_else(|| user.clone()),
+            user,
+            school,
+            server,
+            roles,
+        )
+    });
+    let role = if person_type.contains("TEACHER") {
+        tr.teacher_role.clone()
+    } else if person_type.contains("PARENT") || person_type.contains("LEGAL") {
+        tr.parent.clone()
+    } else {
+        tr.student.clone()
+    };
+    app.set_account_name(ss(name));
+    app.set_account_user(ss(user));
+    app.set_account_role(ss(role));
+    app.set_school_name(ss(school));
+    app.set_server_name(ss(server));
+    app.set_app_version(ss(env!("CARGO_PKG_VERSION")));
+}
+
+fn load_today() {
+    let date = today();
+    load!(
+        TodayData,
+        "today".into(),
+        set_today_state,
+        |c| async {
+            let (kind, id) = own_element(c);
+            let tt = c.timetable(kind, id, date, date + Days::new(7)).await?;
+            let entries = tt
+                .days
+                .iter()
+                .find(|d| d.date == date)
+                .map(|d| d.grid_entries.clone())
+                .unwrap_or_default();
+            let next = tt
+                .days
+                .into_iter()
+                .filter(|d| d.date > date && !d.grid_entries.is_empty())
+                .min_by_key(|d| d.date)
+                .map(|d| (d.date, d.grid_entries));
+            // Secondary sources are optional: show what we can get.
+            let homework = c.homework(date, date + Days::new(14)).await.ok();
+            let exams = c.exams(date, date + Days::new(60)).await.ok();
+            let news = c.news(date).await.ok();
+            Ok(TodayData {
+                date,
+                entries,
+                next,
+                homework,
+                exams,
+                news,
+            })
+        },
+        |ui: &AppWindow, d: &TodayData| apply_today(ui, d)
+    );
+}
+
+fn apply_today(ui: &AppWindow, d: &TodayData) {
+    let tr = tr(ui);
+    let app = ui.global::<App>();
+    let now = Local::now().naive_local();
+    let t = now.date();
+    // Cached data from an earlier day: today's lessons are unknown.
+    let (entries, next) = if d.date == t {
+        (
+            d.entries.as_slice(),
+            d.next.as_ref().map(|(n, e)| (*n, e.as_slice())),
+        )
+    } else {
+        (
+            &[][..],
+            d.next
+                .as_ref()
+                .filter(|(n, _)| *n > t)
+                .map(|(n, e)| (*n, e.as_slice())),
+        )
+    };
+    let vm = views::home_vm(entries, next, now, &tr);
+    st(|s| s.today_entries = vm.entries);
+    app.set_home_lessons(model(vm.lessons));
+    app.set_home_empty(ss(vm.empty));
+    app.set_home_weekday(ss(&tr.weekdays[t.weekday().num_days_from_monday() as usize]));
+    app.set_home_day(ss(format!("{:02}", t.day())));
+    app.set_home_month(ss(&tr.months[t.month0() as usize]));
+    if let Some(news) = &d.news {
+        app.set_news_rows(model(views::news_rows(news)));
+    }
+    let due = d
+        .homework
+        .as_ref()
+        .map(|h| {
+            h.homeworks
+                .iter()
+                .filter(|h| !h.completed && h.due_date >= t && h.due_date <= t + Days::new(7))
+                .count()
+        })
+        .unwrap_or(0);
+    app.set_homework_hint(ss(if due > 0 {
+        Tr::x(&tr.due_count, &due.to_string())
+    } else {
+        String::new()
+    }));
+    let next_exam = d.exams.as_ref().and_then(|ex| {
+        ex.iter()
+            .filter(|e| e.exam_date >= t)
+            .min_by_key(|e| (e.exam_date, e.start_time))
+    });
+    app.set_exams_hint(ss(next_exam
+        .map(|e| format!("{} · {}", e.subject, tr.date_short(e.exam_date)))
+        .unwrap_or_default()));
+}
+
+fn week_key(monday: NaiveDate) -> String {
+    format!("week-{monday}")
+}
+
+fn apply_week(ui: &AppWindow, monday: NaiveDate, tt: &Timetable) {
+    // Ignore results for a week the user already navigated away from.
+    if st(|s| s.monday) != Some(monday) {
+        return;
+    }
+    let tr = tr(ui);
+    let grid = st(|s| s.timegrid.clone());
+    let vm = views::week_vm(tt, &grid, monday, today(), &tr);
+    let app = ui.global::<App>();
+    let week = monday.iso_week().week();
+    app.set_week_label(ss(tr.week_label.replace("%n", &week.to_string())));
+    app.set_month_label(ss(&tr.months[(monday + Days::new(3)).month0() as usize]));
+    app.set_days(model(vm.days));
+    app.set_periods(model(vm.periods));
+    app.set_lessons(model(vm.lessons));
+    app.set_grid_start(vm.grid_start);
+    app.set_grid_end(vm.grid_end);
+    app.set_today_index(vm.today_index);
+    update_now(ui);
+    st(|s| s.week_entries = vm.entries);
+}
+
+fn apply_week_from_cache(ui: &AppWindow) {
+    if let Some(monday) = st(|s| s.monday)
+        && let Some((tt, _)) = store().cache_get::<Timetable>(&week_key(monday))
+    {
+        apply_week(ui, monday, &tt);
+    }
+}
+
+fn week_cmp(monday: NaiveDate) -> i32 {
+    match monday.cmp(&monday_of(today())) {
+        std::cmp::Ordering::Less => -1,
+        std::cmp::Ordering::Equal => 0,
+        std::cmp::Ordering::Greater => 1,
+    }
+}
+
+fn update_now(ui: &AppWindow) {
+    let now = Local::now();
+    let app = ui.global::<App>();
+    app.set_now_minute((now.time().hour() * 60 + now.time().minute()) as i32);
+    app.set_now_text(ss(views::hm(now.time())));
+    app.set_day_of_month(ss(now.day().to_string()));
+    if let Some(monday) = st(|s| s.monday) {
+        app.set_week_cmp(week_cmp(monday));
+        let idx = (now.date_naive() - monday).num_days();
+        app.set_today_index(if (0..7).contains(&idx) {
+            idx as i32
+        } else {
+            -1
+        });
+    }
+}
+
+use chrono::Timelike;
+
+fn load_week(monday: NaiveDate) {
+    st(|s| s.monday = Some(monday));
+    // Clear the grid while switching to a week without cache.
+    with_ui_now(|ui| {
+        if store().cache_get::<Timetable>(&week_key(monday)).is_none() {
+            let app = ui.global::<App>();
+            app.set_lessons(model(vec![]));
+            let tr = tr(ui);
+            app.set_week_label(ss(tr
+                .week_label
+                .replace("%n", &monday.iso_week().week().to_string())));
+            app.set_month_label(ss(&tr.months[(monday + Days::new(3)).month0() as usize]));
+            app.set_week_cmp(week_cmp(monday));
+        }
+    });
+    let end = monday + Days::new(6);
+    load!(
+        Timetable,
+        week_key(monday),
+        set_timetable_state,
+        |c| async {
+            let (kind, id) = own_element(c);
+            c.timetable(kind, id, monday, end).await
+        },
+        move |ui: &AppWindow, tt: &Timetable| apply_week(ui, monday, tt)
+    );
+}
+
+fn load_homework() {
+    let t = today();
+    load!(
+        HomeworkData,
+        "homework".into(),
+        set_homework_state,
+        |c| c.homework(t - Days::new(14), t + Days::new(42)),
+        move |ui: &AppWindow, d: &HomeworkData| {
+            let rows = views::homework_rows(d, t, &tr(ui));
+            ui.global::<App>().set_homework_rows(model(rows));
+        }
+    );
+}
+
+fn load_classreg() {
+    let (start, _) = school_year();
+    let t = today();
+    load!(
+        Vec<ClassRegEvent>,
+        "classreg".into(),
+        set_classreg_state,
+        |c| c.classreg_events(start, t),
+        |ui: &AppWindow, d: &Vec<ClassRegEvent>| {
+            let rows = views::classreg_rows(d, &tr(ui));
+            ui.global::<App>().set_classreg_rows(model(rows));
+        }
+    );
+}
+
+fn load_exams() {
+    let (start, end) = school_year();
+    let t = today();
+    load!(
+        Vec<Exam>,
+        "exams".into(),
+        set_exams_state,
+        |c| c.exams(start, end),
+        move |ui: &AppWindow, d: &Vec<Exam>| {
+            let rows = views::exams_rows(d, t, &tr(ui));
+            ui.global::<App>().set_exams_rows(model(rows));
+        }
+    );
+}
+
+fn load_grades() {
+    let (start, end) = school_year();
+    load!(
+        Vec<GradeEntry>,
+        "grades".into(),
+        set_grades_state,
+        |c| c.grades(start, end),
+        |ui: &AppWindow, d: &Vec<GradeEntry>| {
+            let rows = views::grades_rows(d, &tr(ui));
+            ui.global::<App>().set_grades_rows(model(rows));
+        }
+    );
+}
+
+fn load_absences() {
+    let (start, _) = school_year();
+    let t = today();
+    load!(
+        AbsenceData,
+        "absences".into(),
+        set_absences_state,
+        |c| c.absences(start, t),
+        |ui: &AppWindow, d: &AbsenceData| {
+            let rows = views::absences_rows(d, &tr(ui));
+            ui.global::<App>().set_absences_rows(model(rows));
+        }
+    );
+}
+
+fn load_services() {
+    let t = today();
+    let start = monday_of(t);
+    load!(
+        (Vec<ClassRole>, i64),
+        "services".into(),
+        set_services_state,
+        |c| async {
+            let me = c.session().map(|s| s.person_id).unwrap_or(0);
+            Ok((c.class_services(start, start + Days::new(27)).await?, me))
+        },
+        move |ui: &AppWindow, d: &(Vec<ClassRole>, i64)| {
+            let rows = views::services_rows(&d.0, d.1, t, &tr(ui));
+            ui.global::<App>().set_services_rows(model(rows));
+        }
+    );
+}
+
+fn load_messages() {
+    let t = today();
+    load!(
+        Inbox,
+        "messages".into(),
+        set_messages_state,
+        |c| c.inbox(),
+        move |ui: &AppWindow, d: &Inbox| {
+            let rows = views::messages_rows(d, t, &tr(ui));
+            ui.global::<App>().set_messages_rows(model(rows));
+        }
+    );
+}
+
+fn load_news() {
+    let t = today();
+    load!(
+        NewsData,
+        "news".into(),
+        set_news_state,
+        |c| c.news(t),
+        |ui: &AppWindow, d: &NewsData| {
+            ui.global::<App>().set_news_rows(model(views::news_rows(d)));
+        }
+    );
+}
+
+/// Loads a view the first time it is shown (or always with `force`).
+fn show_view(name: &'static str, force: bool) {
+    let first = st(|s| s.loaded.insert(name));
+    if !first && !force {
+        return;
+    }
+    match name {
+        "today" => load_today(),
+        "week" => load_week(st(|s| s.monday).unwrap_or_else(|| monday_of(today()))),
+        "homework" => load_homework(),
+        "classreg" => load_classreg(),
+        "exams" => load_exams(),
+        "grades" => load_grades(),
+        "absences" => load_absences(),
+        "services" => load_services(),
+        "messages" => load_messages(),
+        "news" => load_news(),
+        "account" => load_app_data(),
+        _ => {}
+    }
+}
+
+fn current_view(ui: &AppWindow) -> &'static str {
+    let app = ui.global::<App>();
+    if app.get_screen() == Screen::List {
+        return match app.get_list() {
+            ListKind::Homework => "homework",
+            ListKind::Classreg => "classreg",
+            ListKind::Exams => "exams",
+            ListKind::Grades => "grades",
+            ListKind::Absences => "absences",
+            ListKind::Services => "services",
+            ListKind::Messages => "messages",
+            ListKind::News => "news",
+            _ => "today",
+        };
+    }
+    match app.get_tab() {
+        0 => "today",
+        1 => "week",
+        _ => "account",
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Session lifecycle
+// ---------------------------------------------------------------------------
+
+/// Switches to the main screen for `account` (client may still be logging in).
+fn enter_main(ui: &AppWindow, account: Account) {
+    st(|s| {
+        *s = UiState {
+            account: Some(account.clone()),
+            monday: Some(monday_of(today())),
+            ..Default::default()
+        }
+    });
+    let app = ui.global::<App>();
+    app.set_demo(matches!(account, Account::Demo));
+    app.set_tab(0);
+    app.set_screen(Screen::Main);
+    app.set_login_busy(false);
+    app.set_login_error(ss(""));
+    app.set_password(ss(""));
+    refresh_account_rows(ui);
+    // Restore cached app data (school year, time grid) before the views need it.
+    if let Some(((a, g), _)) = store().cache_get::<(AppData, Vec<TimegridDay>)>("appdata") {
+        st(|s| {
+            s.app_data = Some(a);
+            s.timegrid = g;
+        });
+        refresh_account_rows(ui);
+    }
+    show_view("account", false);
+    show_view("today", false);
+}
+
+fn sign_in(account: Account) {
+    runtime().spawn(async move {
+        let result = match connect(&account).await {
+            Ok(c) => {
+                *client().lock().await = Some(c);
+                store().clear();
+                store().save_account(&account);
+                Ok(())
+            }
+            Err(e) => Err(e),
+        };
+        on_ui(move |ui| match result {
+            Ok(()) => enter_main(ui, account),
+            Err(e) => {
+                let app = ui.global::<App>();
+                app.set_login_busy(false);
+                app.set_login_error(ss(error_text(&e, &tr(ui))));
+            }
+        });
+    });
+}
+
+fn sign_out(ui: &AppWindow) {
+    let handle = client();
+    runtime().spawn(async move {
+        if let Some(Client::Live(mut u)) = handle.lock().await.take() {
+            let _ = u.logout().await;
+        }
+    });
+    store().clear();
+    st(|s| *s = UiState::default());
+    let app = ui.global::<App>();
+    app.set_screen(Screen::Search);
+    app.set_schools(model(vec![]));
+    app.set_search_hint(ss(""));
+    for rows in [
+        App::set_homework_rows,
+        App::set_classreg_rows,
+        App::set_exams_rows,
+        App::set_grades_rows,
+        App::set_absences_rows,
+        App::set_services_rows,
+        App::set_messages_rows,
+        App::set_news_rows,
+    ] {
+        rows(&app, model(vec![]));
+    }
+    app.set_home_lessons(model(vec![]));
+    app.set_lessons(model(vec![]));
+}
+
+fn search(text: String) {
+    let generation = st(|s| {
+        s.search_gen += 1;
+        s.search_gen
+    });
+    let query = text.trim().to_string();
+    with_ui_now(|ui| {
+        let app = ui.global::<App>();
+        if query.chars().count() < 3 {
+            app.set_searching(false);
+            app.set_search_hint(ss(""));
+            app.set_schools(model(vec![]));
+        } else {
+            app.set_searching(true);
+        }
+    });
+    if query.chars().count() < 3 {
+        return;
+    }
+    runtime().spawn(async move {
+        // Debounce typing.
+        tokio::time::sleep(std::time::Duration::from_millis(350)).await;
+        let result = untis_core::search_schools(&query).await;
+        on_ui(move |ui| {
+            if st(|s| s.search_gen) != generation {
+                return;
+            }
+            let tr = tr(ui);
+            let app = ui.global::<App>();
+            app.set_searching(false);
+            match result {
+                Ok(schools) => {
+                    app.set_search_hint(ss(if schools.is_empty() {
+                        tr.no_schools.clone()
+                    } else {
+                        String::new()
+                    }));
+                    app.set_schools(model(
+                        schools
+                            .iter()
+                            .map(|s| School {
+                                name: ss(&s.display_name),
+                                address: ss(&s.address),
+                            })
+                            .collect(),
+                    ));
+                    st(|s| s.schools = schools);
+                }
+                Err(Error::Rpc { code: -6003, .. }) => {
+                    app.set_search_hint(ss(&tr.too_many_schools));
+                    app.set_schools(model(vec![]));
+                }
+                Err(e) => app.set_search_hint(ss(error_text(&e, &tr))),
+            }
+        });
+    });
+}
+
+fn open_entry(ui: &AppWindow, entry: TimetableEntry) {
+    let Some(d) = entry.duration.clone() else {
+        return;
+    };
+    let app = ui.global::<App>();
+    app.set_detail(views::detail_vm(&entry, None, &tr(ui)));
+    app.set_detail_error(ss(""));
+    app.set_detail_loading(true);
+    app.set_screen(Screen::Detail);
+    let key = format!(
+        "detail-{}-{}",
+        d.start.format("%Y%m%d%H%M"),
+        entry.ids.first().copied().unwrap_or(0)
+    );
+    if let Some((cached, _)) = store().cache_get::<CalendarDetail>(&key) {
+        app.set_detail(views::detail_vm(&entry, Some(&cached), &tr(ui)));
+    }
+    runtime().spawn(async move {
+        let handle = client();
+        let mut guard = handle.lock().await;
+        let result = match ensure(&mut guard).await {
+            Ok(c) => {
+                let (kind, id) = own_element(c);
+                c.lesson_detail(kind, id, d.start, d.end).await
+            }
+            Err(e) => Err(e),
+        };
+        drop(guard);
+        if let Ok(data) = &result {
+            store().cache_put(&key, data);
+        }
+        on_ui(move |ui| {
+            let app = ui.global::<App>();
+            app.set_detail_loading(false);
+            match result {
+                Ok(detail) => app.set_detail(views::detail_vm(&entry, Some(&detail), &tr(ui))),
+                Err(e) => app.set_detail_error(ss(error_text(&e, &tr(ui)))),
+            }
+        });
+    });
+}
+
+// ---------------------------------------------------------------------------
+// Entry points
+// ---------------------------------------------------------------------------
+
+/// Picks the UI language: a bundled translation for `lang`, else English.
+fn select_language(lang: &str) {
+    let code = lang
+        .split(['_', '-', '.'])
+        .next()
+        .unwrap_or("")
+        .to_lowercase();
+    if !code.is_empty() && code != "en" && slint::select_bundled_translation(&code).is_err() {
+        log::info!("no translation for {code}, using English");
+    }
+}
+
+pub fn run(data_dir: PathBuf, lang: &str) {
+    let _ = STORE.set(Store::new(data_dir));
+    let ui = AppWindow::new().expect("create window");
+    let _ = UI.set(ui.as_weak());
+    select_language(lang);
+    let app = ui.global::<App>();
+
+    app.on_search(|t| search(t.to_string()));
+    app.on_choose_school(|i| {
+        with_ui_now(|ui| {
+            let chosen = st(|s| s.schools.get(i as usize).cloned());
+            if let Some(school) = chosen {
+                let app = ui.global::<App>();
+                app.set_chosen_school(ss(&school.display_name));
+                app.set_chosen_address(ss(&school.address));
+                app.set_login_error(ss(""));
+                app.set_screen(Screen::Login);
+                st(|s| s.chosen = Some(school));
+            }
+        });
+    });
+    app.on_login(|| {
+        with_ui_now(|ui| {
+            let app = ui.global::<App>();
+            let Some(school) = st(|s| s.chosen.clone()) else {
+                return;
+            };
+            app.set_login_busy(true);
+            app.set_login_error(ss(""));
+            sign_in(Account::Password {
+                server: school.server,
+                school: school.login_name,
+                school_name: school.display_name,
+                user: app.get_username().trim().to_string(),
+                password: app.get_password().to_string(),
             });
         });
     });
+    app.on_login_qr(|| {
+        with_ui_now(|ui| {
+            let app = ui.global::<App>();
+            match QrLogin::parse(&app.get_qr_link()) {
+                Ok(q) => {
+                    app.set_login_busy(true);
+                    app.set_login_error(ss(""));
+                    sign_in(Account::Secret {
+                        server: q.server,
+                        school_name: q.school.clone(),
+                        school: q.school,
+                        user: q.user,
+                        secret: q.secret,
+                    });
+                }
+                Err(_) => app.set_login_error(ss(&tr(ui).invalid_qr)),
+            }
+        });
+    });
+    app.on_start_demo(|| sign_in(Account::Demo));
+    app.on_logout(|| {
+        with_ui_now(sign_out);
+    });
+    app.on_select_tab(|t| {
+        with_ui_now(|ui| {
+            ui.global::<App>().set_tab(t);
+            show_view(current_view(ui), false);
+        });
+    });
+    app.on_open_list(|k| {
+        with_ui_now(|ui| {
+            let app = ui.global::<App>();
+            app.set_list(k);
+            app.set_screen(Screen::List);
+            show_view(current_view(ui), false);
+        });
+    });
+    app.on_refresh(|| {
+        with_ui_now(|ui| show_view(current_view(ui), true));
+    });
+    app.on_prev_week(|| {
+        let m = st(|s| s.monday).unwrap_or_else(|| monday_of(today()));
+        load_week(m - Days::new(7));
+    });
+    app.on_next_week(|| {
+        let m = st(|s| s.monday).unwrap_or_else(|| monday_of(today()));
+        load_week(m + Days::new(7));
+    });
+    app.on_this_week(|| load_week(monday_of(today())));
+    app.on_open_lesson(|k| {
+        with_ui_now(|ui| {
+            if let Some(e) = st(|s| s.week_entries.get(k as usize).cloned()) {
+                open_entry(ui, e);
+            }
+        });
+    });
+    app.on_row_clicked(|kind, action| {
+        with_ui_now(|ui| {
+            if kind == ListKind::Today
+                && let Some(e) = st(|s| s.today_entries.get(action as usize).cloned())
+            {
+                open_entry(ui, e);
+            }
+        });
+    });
+
+    // Keep the "now" line current.
+    let now_timer = slint::Timer::default();
+    let weak = ui.as_weak();
+    now_timer.start(
+        slint::TimerMode::Repeated,
+        std::time::Duration::from_secs(30),
+        move || {
+            if let Some(ui) = weak.upgrade() {
+                update_now(&ui);
+            }
+        },
+    );
+
+    // Resume a saved session: show cached data right away, log in lazily.
+    if let Some(account) = store().load_account() {
+        enter_main(&ui, account);
+    }
 
     ui.run().expect("run event loop");
 }
@@ -73,6 +1044,10 @@ fn android_main(app: slint::android::AndroidApp) {
             .with_max_level(log::LevelFilter::Info)
             .with_tag("untisx"),
     );
+    let data_dir = app
+        .internal_data_path()
+        .unwrap_or_else(|| PathBuf::from("/data/local/tmp/untisx"));
+    let lang = app.config().language().unwrap_or_default();
     slint::android::init(app).expect("init slint android backend");
-    run();
+    run(data_dir, &lang);
 }

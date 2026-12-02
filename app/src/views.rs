@@ -1518,31 +1518,46 @@ pub fn schoolcal_rows(app: &untis_core::AppData, today: NaiveDate, tr: &Tr) -> V
         }
         rows.push(r);
     }
-    let mut hol: Vec<_> = app.holidays.iter().collect();
-    hol.sort_by_key(|h| h.start);
-    let mut first = true;
-    for h in hol {
-        let (s0, e0) = (h.start.date(), h.end.date());
-        let mut r = row();
-        if first {
-            r.section = ss(&tr.holidays);
-            first = false;
+    // The server lists holidays of all past years; keep the current school year.
+    let (ys, ye) = app
+        .current_school_year
+        .as_ref()
+        .and_then(|y| y.date_range.as_ref())
+        .map(|r| (r.start, r.end))
+        .unwrap_or((today - Days::new(183), today + Days::new(366)));
+    let mut hol: Vec<_> = app
+        .holidays
+        .iter()
+        .filter(|h| h.end.date() >= ys && h.start.date() <= ye)
+        .collect();
+    // Current and upcoming first (soonest on top), finished ones at the bottom.
+    let (mut past, mut upcoming): (Vec<_>, Vec<_>) =
+        hol.drain(..).partition(|h| h.end.date() < today);
+    upcoming.sort_by_key(|h| h.start);
+    past.sort_by_key(|h| std::cmp::Reverse(h.start));
+    for (section, list) in [(&tr.holidays, upcoming), (&tr.past, past)] {
+        for (i, h) in list.into_iter().enumerate() {
+            let (s0, e0) = (h.start.date(), h.end.date());
+            let mut r = row();
+            if i == 0 {
+                r.section = ss(section);
+            }
+            r.title = ss(&h.name);
+            r.meta = ss(if s0 == e0 {
+                tr.date(s0)
+            } else {
+                format!("{} – {}", tr.date(s0), tr.date(e0))
+            });
+            if s0 <= today && today <= e0 {
+                r.badge = ss(&tr.now);
+                r.tone = Tone::Good;
+            } else if s0 > today {
+                r.badge = ss(tr.countdown(s0, today));
+            }
+            r.muted = e0 < today;
+            r.accent = Color::from_rgb_u8(0x6b, 0x86, 0xc4);
+            rows.push(r);
         }
-        r.title = ss(&h.name);
-        r.meta = ss(if s0 == e0 {
-            tr.date(s0)
-        } else {
-            format!("{} – {}", tr.date(s0), tr.date(e0))
-        });
-        if s0 <= today && today <= e0 {
-            r.badge = ss(&tr.now);
-            r.tone = Tone::Good;
-        } else if s0 > today {
-            r.badge = ss(tr.countdown(s0, today));
-        }
-        r.muted = e0 < today;
-        r.accent = Color::from_rgb_u8(0x6b, 0x86, 0xc4);
-        rows.push(r);
     }
     rows
 }

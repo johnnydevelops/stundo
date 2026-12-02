@@ -11,11 +11,12 @@ export component Chips inherits Flickable {
     in property <int> selected;
     callback chosen(int);
     height: 44px;
-    content-width: row.preferred-width + 2 * Theme.pad;
+    content-width: max(self.width, row.preferred-width);
     row := HorizontalLayout {
-        x: Theme.pad;
-        height: parent.height;
+        padding-left: Theme.pad;
+        padding-right: Theme.pad;
         spacing: 8px;
+        alignment: start;
         for it[i] in root.items: Rectangle {
             y: 4px;
             height: 34px;

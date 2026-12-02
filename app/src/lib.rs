@@ -511,7 +511,8 @@ fn apply_today(ui: &AppWindow, d: &TodayData) {
     }));
     let next_exam = d.exams.as_ref().and_then(|ex| {
         ex.iter()
-            .filter(|e| e.exam_date >= t)
+            // Only exams that haven't ended yet.
+            .filter(|e| e.exam_date.and_time(e.end_time) > now)
             .min_by_key(|e| (e.exam_date, e.start_time))
     });
     app.set_exams_hint(ss(next_exam

@@ -8,6 +8,9 @@ version = "0.1.0"
 license = "GPL-3.0-or-later"
 
 [profile.release]
-lto = "thin"
+# Full LTO + one codegen unit: smaller and slightly faster native code (slower builds).
+lto = "fat"
+codegen-units = 1
 opt-level = 3
 strip = true
+panic = "unwind"

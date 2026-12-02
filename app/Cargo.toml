@@ -1,6 +1,55 @@
 [package]
-name = "app"
-version = "0.1.0"
-edition = "2024"
+name = "untisx"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+# cdylib for Android (loaded by NativeActivity), rlib for the desktop binary.
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "untisx"
+path = "src/main.rs"
 
 [dependencies]
+chrono = "0.4.45"
+log = "0.4.35"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+slint = { version = "1.19.1", default-features = false, features = ["std", "compat-1-2", "renderer-femtovg"] }
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros"] }
+untis-core = { path = "../untis-core" }
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+slint = { version = "1.19.1", default-features = false, features = ["backend-winit", "accessibility"] }
+env_logger = "0.11"
+
+[target.'cfg(target_os = "android")'.dependencies]
+android_logger = "0.15.1"
+slint = { version = "1.19.1", default-features = false, features = ["backend-android-activity-06"] }
+
+[build-dependencies]
+slint-build = "1.19.1"
+
+[package.metadata.android]
+package = "dev.johnnydevelops.untisx"
+apk_name = "untisX"
+build_targets = ["aarch64-linux-android"]
+
+[package.metadata.android.sdk]
+min_sdk_version = 26
+target_sdk_version = 36
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.INTERNET"
+
+[package.metadata.android.application]
+label = "untisX"
+theme = "@android:style/Theme.Material.NoActionBar"
+
+[package.metadata.android.application.activity]
+config_changes = "orientation|screenSize|keyboardHidden|screenLayout|density|uiMode"
+launch_mode = "singleTop"
+orientation = "unspecified"
+window_soft_input_mode = "adjustResize"

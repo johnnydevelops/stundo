@@ -1,0 +1,36 @@
+import { Button, LineEdit, VerticalBox } from "std-widgets.slint";
+
+export component AppWindow inherits Window {
+    title: "untisX";
+    preferred-width: 400px;
+    preferred-height: 800px;
+    background: #101418;
+
+    in-out property <string> server;
+    in-out property <string> school;
+    in-out property <string> username;
+    in-out property <string> password;
+    in property <string> status;
+    in property <bool> busy;
+
+    callback login();
+
+    VerticalBox {
+        alignment: center;
+        padding: 24px;
+        spacing: 12px;
+
+        Text { text: "untisX"; font-size: 32px; font-weight: 700; color: white; horizontal-alignment: center; }
+        LineEdit { placeholder-text: "Server (xyz.webuntis.com)"; text <=> root.server; }
+        LineEdit { placeholder-text: "School"; text <=> root.school; }
+        LineEdit { placeholder-text: "Username"; text <=> root.username; }
+        LineEdit { placeholder-text: "Password"; input-type: InputType.password; text <=> root.password; }
+        Button {
+            text: root.busy ? "Logging in…" : "Log in";
+            enabled: !root.busy;
+            primary: true;
+            clicked => { root.login(); }
+        }
+        Text { text: root.status; color: #a0aab4; wrap: word-wrap; horizontal-alignment: center; }
+    }
+}

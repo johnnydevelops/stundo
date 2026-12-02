@@ -23,9 +23,7 @@ use objc2_web_kit::{
     WKUserContentController, WKWebViewConfiguration, WKWebsiteDataStore,
 };
 
-// objc2-web-kit does not link WebKit on iOS by itself.
-#[link(name = "WebKit", kind = "framework")]
-unsafe extern "C" {}
+// WebKit is linked by the Xcode project (ios/project.yml), which links the static library.
 
 // objc2-web-kit 0.3 only declares WKWebView for AppKit; this is the UIKit one.
 extern_class!(

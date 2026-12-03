@@ -1,122 +1,214 @@
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: pt_BR\n"
 
-#: app/ui/app.slint:173
+#: app/ui/absence.slint:34
+msgid "Late by"
+msgstr "Atraso de"
+
+#: app/ui/absence.slint:43
+msgid "Absent until"
+msgstr "Ausente até"
+
+#: app/ui/absence.slint:47
+msgid "End of lesson"
+msgstr "Fim da aula"
+
+#: app/ui/absence.slint:47
+msgid "End of day"
+msgstr "Fim do dia"
+
+#: app/ui/absence.slint:52
+msgid "Reason"
+msgstr "Motivo"
+
+#: app/ui/absence.slint:61
+msgid "Note"
+msgstr "Observação"
+
+#: app/ui/absence.slint:65 app/ui/register.slint:373
+msgid "Note (optional)"
+msgstr "Observação (opcional)"
+
+#: app/ui/absence.slint:68
+msgid "Save"
+msgstr "Salvar"
+
+#: app/ui/absence.slint:76
+msgid "Mark present"
+msgstr "Marcar presença"
+
+#: app/ui/app.slint:175
 msgid "Today | My timetable"
 msgstr "Hoje | Meu horário"
 
-#: app/ui/app.slint:351 app/ui/app.slint:779 app/ui/app.slint:911
-#: app/ui/app.slint:351 app/ui/app.slint:779 app/ui/app.slint:911 app/ui/strings.slint:165
+#: app/ui/app.slint:353 app/ui/app.slint:786 app/ui/app.slint:931
+#: app/ui/app.slint:353 app/ui/app.slint:786 app/ui/app.slint:931 app/ui/strings.slint:167
 msgid "Homework"
 msgstr "Tarefas"
 
-#: app/ui/app.slint:357 app/ui/app.slint:781 app/ui/register.slint:201
+#: app/ui/app.slint:359 app/ui/app.slint:788 app/ui/register.slint:289
 msgid "Exams"
 msgstr "Provas"
 
-#: app/ui/app.slint:364 app/ui/app.slint:634 app/ui/app.slint:780
+#: app/ui/app.slint:366 app/ui/app.slint:641 app/ui/app.slint:787
 msgid "Class register"
 msgstr "Diário de classe"
 
-#: app/ui/app.slint:371 app/ui/app.slint:782 app/ui/register.slint:76
+#: app/ui/app.slint:373 app/ui/app.slint:789 app/ui/register.slint:81
 msgid "Grades"
 msgstr "Notas"
 
-#: app/ui/app.slint:376 app/ui/app.slint:775
+#: app/ui/app.slint:378 app/ui/app.slint:782
 msgid "Lesson topics"
 msgstr "Conteúdos das aulas"
 
-#: app/ui/app.slint:385 app/ui/strings.slint:180
-msgid "Absences of my class"
-msgstr "Faltas da minha turma"
+#: app/ui/app.slint:387 app/ui/strings.slint:199
+msgid "My class"
+msgstr "Minha turma"
 
-#: app/ui/app.slint:386 app/ui/app.slint:634 app/ui/excuses.slint:15
-#: app/ui/app.slint:386 app/ui/app.slint:634 app/ui/excuses.slint:15
+#: app/ui/app.slint:388 app/ui/app.slint:641 app/ui/excuses.slint:16
+#: app/ui/app.slint:388 app/ui/app.slint:641 app/ui/excuses.slint:16
 msgid "Beta"
 msgstr "Beta"
 
-#: app/ui/app.slint:392 app/ui/app.slint:783
+#: app/ui/app.slint:393 app/ui/app.slint:793
+msgid "Parents' day"
+msgstr "Reunião de pais"
+
+#: app/ui/app.slint:399 app/ui/app.slint:790
 msgid "My absences"
 msgstr "Minhas faltas"
 
-#: app/ui/app.slint:397 app/ui/app.slint:776
+#: app/ui/app.slint:404 app/ui/app.slint:783
 msgid "Office hours"
 msgstr "Horários de atendimento"
 
-#: app/ui/app.slint:403 app/ui/app.slint:784
+#: app/ui/app.slint:410 app/ui/app.slint:791 app/ui/register.slint:280
 msgid "Class services"
 msgstr "Serviços da turma"
 
-#: app/ui/app.slint:408 app/ui/app.slint:785
+#: app/ui/app.slint:415 app/ui/app.slint:792
 msgid "Messages"
 msgstr "Mensagens"
 
-#: app/ui/app.slint:413 app/ui/app.slint:786 app/ui/strings.slint:61
+#: app/ui/app.slint:420 app/ui/app.slint:794 app/ui/strings.slint:63
 msgid "Messages of the day"
 msgstr "Avisos do dia"
 
-#: app/ui/app.slint:421 app/ui/app.slint:777
+#: app/ui/app.slint:428 app/ui/app.slint:784
 msgid "School calendar"
 msgstr "Calendário escolar"
 
-#: app/ui/app.slint:426 app/ui/app.slint:778
+#: app/ui/app.slint:433 app/ui/app.slint:785
 msgid "Free rooms"
 msgstr "Salas livres"
 
-#: app/ui/app.slint:520 app/ui/pages.slint:348
+#: app/ui/app.slint:527 app/ui/pages.slint:393
 msgid "Settings"
 msgstr "Configurações"
 
-#: app/ui/app.slint:525
+#: app/ui/app.slint:532
 msgid "Add account"
 msgstr "Adicionar conta"
 
-#: app/ui/app.slint:548 app/ui/strings.slint:111
+#: app/ui/app.slint:555 app/ui/strings.slint:113
 msgid "Version"
 msgstr "Versão"
 
-#: app/ui/app.slint:555 app/ui/strings.slint:112
+#: app/ui/app.slint:562 app/ui/strings.slint:114
 msgid "License"
 msgstr "Licença"
 
-#: app/ui/app.slint:563 app/ui/strings.slint:114
+#: app/ui/app.slint:570 app/ui/strings.slint:116
 msgid "Stundo is not affiliated with Untis GmbH."
 msgstr "O Stundo não tem vínculo com a Untis GmbH."
 
-#: app/ui/app.slint:572
+#: app/ui/app.slint:579
 msgid "Sign out"
 msgstr "Sair"
 
-#: app/ui/app.slint:874 app/ui/pages.slint:125
+#: app/ui/app.slint:883 app/ui/strings.slint:191
+msgid "New message"
+msgstr "Nova mensagem"
+
+#: app/ui/app.slint:893 app/ui/pages.slint:170
 msgid "Grade calculator"
 msgstr "Calculadora de notas"
 
-#: app/ui/app.slint:916
+#: app/ui/app.slint:936
 msgid "This lesson"
 msgstr "Esta aula"
 
-#: app/ui/app.slint:916
+#: app/ui/app.slint:936
 msgid "Pending"
 msgstr "Pendentes"
 
-#: app/ui/app.slint:943 app/ui/strings.slint:58
+#: app/ui/app.slint:963 app/ui/strings.slint:60
 msgid "No homework"
 msgstr "Nenhuma tarefa"
 
-#: app/ui/app.slint:949
+#: app/ui/app.slint:969
 msgid "There is no homework for this lesson"
 msgstr "Não há tarefas para esta aula"
 
-#: app/ui/app.slint:949
+#: app/ui/app.slint:969
 msgid "There is no open homework for this subject"
 msgstr "Não há tarefas pendentes nesta matéria"
 
-#: app/ui/excuses.slint:32
+#: app/ui/compose.slint:38
+msgid "To"
+msgstr "Para"
+
+#: app/ui/compose.slint:53
+msgid "Search for a name"
+msgstr "Buscar um nome"
+
+#: app/ui/compose.slint:85
+msgid "Subject"
+msgstr "Assunto"
+
+#: app/ui/compose.slint:91
+msgid "Message"
+msgstr "Mensagem"
+
+#: app/ui/compose.slint:99
+msgid "Ask for a read confirmation"
+msgstr "Pedir confirmação de leitura"
+
+#: app/ui/compose.slint:103
+msgid "Don't allow replies"
+msgstr "Não permitir respostas"
+
+#: app/ui/compose.slint:107
+msgid "Send"
+msgstr "Enviar"
+
+#: app/ui/excuses.slint:24
+msgid "Absences"
+msgstr "Faltas"
+
+#: app/ui/excuses.slint:24 app/ui/register.slint:81
+msgid "Entries"
+msgstr "Registros"
+
+#: app/ui/excuses.slint:29 app/ui/strings.slint:152
+msgid "1 week"
+msgstr "1 semana"
+
+#: app/ui/excuses.slint:29
+msgid "4 weeks"
+msgstr "4 semanas"
+
+#: app/ui/excuses.slint:29
+msgid "3 months"
+msgstr "3 meses"
+
+#: app/ui/excuses.slint:43
 msgid "No open absences"
 msgstr "Nenhuma falta pendente"
 
-#: app/ui/excuses.slint:32 app/ui/picklist.slint:203 app/ui/strings.slint:155
-#: app/ui/excuses.slint:32 app/ui/picklist.slint:203 app/ui/strings.slint:155
+#: app/ui/excuses.slint:43 app/ui/picklist.slint:203 app/ui/strings.slint:157
+#: app/ui/excuses.slint:43 app/ui/picklist.slint:203 app/ui/strings.slint:157
 msgid "Nothing here yet"
 msgstr "Nada por aqui ainda"
 
@@ -180,167 +272,207 @@ msgstr "No WebUntis, abra seu perfil, vá até a aba “Compartilhamento” e mo
 msgid "Scan QR code"
 msgstr "Escanear QR code"
 
-#: app/ui/pages.slint:149
+#: app/ui/pages.slint:134 app/ui/strings.slint:192
+msgid "Reply"
+msgstr "Responder"
+
+#: app/ui/pages.slint:194
 msgid "Average"
 msgstr "Média"
 
-#: app/ui/pages.slint:170
+#: app/ui/pages.slint:215
 msgid "Grading scale"
 msgstr "Escala de notas"
 
-#: app/ui/pages.slint:184
+#: app/ui/pages.slint:229
 msgid "Target average"
 msgstr "Média desejada"
 
-#: app/ui/pages.slint:198
+#: app/ui/pages.slint:243
 msgid "Add a possible mark"
 msgstr "Adicionar nota possível"
 
-#: app/ui/pages.slint:364
+#: app/ui/pages.slint:409
 msgid "Notify about changes"
 msgstr "Avisar sobre mudanças"
 
-#: app/ui/pages.slint:365
+#: app/ui/pages.slint:410
 msgid "Substitutions, cancellations, room changes and new exams"
 msgstr "Substituições, aulas canceladas, trocas de sala e novas provas"
 
-#: app/ui/pages.slint:372
+#: app/ui/pages.slint:417
 msgid "Check every"
 msgstr "Verificar a cada"
 
-#: app/ui/pages.slint:404
+#: app/ui/pages.slint:449
 msgid "Homework reminders"
 msgstr "Lembretes de tarefas"
 
-#: app/ui/pages.slint:405
+#: app/ui/pages.slint:450
 msgid "For homework that isn't ticked off yet"
 msgstr "Para tarefas ainda não marcadas como feitas"
 
-#: app/ui/pages.slint:417
+#: app/ui/pages.slint:462
 msgid "Exam reminders"
 msgstr "Lembretes de provas"
 
-#: app/ui/pages.slint:418
+#: app/ui/pages.slint:463
 msgid "Choose how long before each exam"
 msgstr "Escolha quanto tempo antes de cada prova"
 
-#: app/ui/pages.slint:430
+#: app/ui/pages.slint:475
 msgid "Reminder time"
 msgstr "Horário do lembrete"
 
-#: app/ui/pages.slint:462
+#: app/ui/pages.slint:507
 msgid "Export to calendar"
 msgstr "Exportar para a agenda"
 
-#: app/ui/pages.slint:463
+#: app/ui/pages.slint:508
 msgid "Timetable of the next 8 weeks and exams as an .ics file"
 msgstr "Horário das próximas 8 semanas e provas em arquivo .ics"
 
-#: app/ui/pages.slint:467
+#: app/ui/pages.slint:512
 msgid "Export"
 msgstr "Exportar"
 
-#: app/ui/pages.slint:484
+#: app/ui/pages.slint:529
 msgid "Show timetable of"
 msgstr "Ver horário de"
 
-#: app/ui/pages.slint:493
+#: app/ui/pages.slint:538
 msgid "Search class, teacher or room"
 msgstr "Buscar turma, professor ou sala"
 
-#: app/ui/register.slint:49
+#: app/ui/register.slint:54
 msgid "Delete"
 msgstr "Excluir"
 
-#: app/ui/register.slint:76
+#: app/ui/register.slint:81
 msgid "Attendance"
 msgstr "Chamada"
 
-#: app/ui/register.slint:76
+#: app/ui/register.slint:81
 msgid "Lesson"
 msgstr "Aula"
 
-#: app/ui/register.slint:76
-msgid "Entries"
-msgstr "Registros"
-
-#: app/ui/register.slint:102
+#: app/ui/register.slint:117
 msgid "Attendance confirmed"
 msgstr "Chamada confirmada"
 
-#: app/ui/register.slint:111
+#: app/ui/register.slint:126
 msgid "Attendance can be taken once the lesson has begun."
 msgstr "A chamada pode ser feita quando a aula começar."
 
-#: app/ui/register.slint:134
+#: app/ui/register.slint:150
 msgid "Confirm attendance"
 msgstr "Confirmar chamada"
 
-#: app/ui/register.slint:152 app/ui/strings.slint:46
+#: app/ui/register.slint:168 app/ui/strings.slint:46
 msgid "Lesson topic"
 msgstr "Conteúdo"
 
-#: app/ui/register.slint:161
+#: app/ui/register.slint:177
 msgid "Save lesson topic"
 msgstr "Salvar conteúdo"
 
-#: app/ui/register.slint:170
+#: app/ui/register.slint:184
+msgid "Earlier topics"
+msgstr "Conteúdos anteriores"
+
+#: app/ui/register.slint:211
 msgid "No homework given in this lesson"
 msgstr "Nenhuma tarefa passada nesta aula"
 
-#: app/ui/register.slint:182
+#: app/ui/register.slint:223
 msgid "New homework"
 msgstr "Nova tarefa"
 
-#: app/ui/register.slint:185 app/ui/strings.slint:29
+#: app/ui/register.slint:226 app/ui/strings.slint:29
 msgid "Tomorrow"
 msgstr "Amanhã"
 
-#: app/ui/register.slint:185
+#: app/ui/register.slint:226
 msgid "In 1 week"
 msgstr "Em 1 semana"
 
-#: app/ui/register.slint:185
+#: app/ui/register.slint:226
 msgid "In 2 weeks"
 msgstr "Em 2 semanas"
 
-#: app/ui/register.slint:191
+#: app/ui/register.slint:232
 msgid "Give homework"
 msgstr "Passar tarefa"
 
-#: app/ui/register.slint:217
+#: app/ui/register.slint:242
+msgid "Notes for students"
+msgstr "Notas para os alunos"
+
+#: app/ui/register.slint:250 app/ui/strings.slint:49
+msgid "Notes for teachers"
+msgstr "Notas para os professores"
+
+#: app/ui/register.slint:258 app/ui/strings.slint:50
+msgid "Video call"
+msgstr "Videochamada"
+
+#: app/ui/register.slint:262
+msgid "Meeting link (optional)"
+msgstr "Link da reunião (opcional)"
+
+#: app/ui/register.slint:265
+msgid "Save notes"
+msgstr "Salvar notas"
+
+#: app/ui/register.slint:271 app/ui/strings.slint:44
+msgid "Room"
+msgstr "Sala"
+
+#: app/ui/register.slint:307
 msgid "Exam name"
 msgstr "Nome da prova"
 
-#: app/ui/register.slint:220
+#: app/ui/register.slint:311
 msgid "Topics (optional)"
 msgstr "Conteúdos (opcional)"
 
-#: app/ui/register.slint:223
+#: app/ui/register.slint:314 app/ui/register.slint:376
+msgid "Save changes"
+msgstr "Salvar alterações"
+
+#: app/ui/register.slint:314
 msgid "Plan exam"
 msgstr "Agendar prova"
 
-#: app/ui/register.slint:247
+#: app/ui/register.slint:321 app/ui/register.slint:382
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: app/ui/register.slint:339
 msgid "No entries for this lesson"
 msgstr "Nenhum registro nesta aula"
 
-#: app/ui/register.slint:259
+#: app/ui/register.slint:353
+msgid "Edit entry"
+msgstr "Editar registro"
+
+#: app/ui/register.slint:353
 msgid "New entry"
 msgstr "Novo registro"
 
-#: app/ui/register.slint:274
-msgid "Note (optional)"
-msgstr "Observação (opcional)"
+#: app/ui/register.slint:362
+msgid "Entries for the whole class are visible to the class and their parents."
+msgstr "Os registros para toda a turma ficam visíveis para a turma e os responsáveis."
 
-#: app/ui/register.slint:277 app/ui/strings.slint:178
+#: app/ui/register.slint:376 app/ui/strings.slint:180
 msgid "Add entry"
 msgstr "Adicionar registro"
 
-#: app/ui/register.slint:302
+#: app/ui/register.slint:403
 msgid "You can't enter grades for this lesson."
 msgstr "Você não pode lançar notas para esta aula."
 
-#: app/ui/register.slint:314
+#: app/ui/register.slint:415
 msgid "New column today"
 msgstr "Nova coluna hoje"
 
@@ -550,17 +682,13 @@ msgstr "Evento"
 msgid "Holiday"
 msgstr "Férias"
 
-#: app/ui/strings.slint:42 app/ui/strings.slint:108
+#: app/ui/strings.slint:42 app/ui/strings.slint:110
 msgid "Teacher"
 msgstr "Professor"
 
 #: app/ui/strings.slint:43
 msgid "instead of %x"
 msgstr "no lugar de %x"
-
-#: app/ui/strings.slint:44
-msgid "Room"
-msgstr "Sala"
 
 #: app/ui/strings.slint:45
 msgid "Class"
@@ -574,389 +702,433 @@ msgstr "Tarefas a entregar"
 msgid "Notes"
 msgstr "Anotações"
 
-#: app/ui/strings.slint:49
+#: app/ui/strings.slint:51
 msgid "Lesson information"
 msgstr "Informações da aula"
 
-#: app/ui/strings.slint:50
+#: app/ui/strings.slint:52
 msgid "Substitution note"
 msgstr "Observação da substituição"
 
-#: app/ui/strings.slint:51
+#: app/ui/strings.slint:53
 msgid "Type"
 msgstr "Tipo"
 
-#: app/ui/strings.slint:54
+#: app/ui/strings.slint:56
 msgid "Lessons today"
 msgstr "Aulas de hoje"
 
-#: app/ui/strings.slint:55
+#: app/ui/strings.slint:57
 msgid "Lessons on %x"
 msgstr "Aulas de %x"
 
-#: app/ui/strings.slint:56
+#: app/ui/strings.slint:58
 msgid "No lessons"
 msgstr "Sem aulas"
 
-#: app/ui/strings.slint:57
+#: app/ui/strings.slint:59
 msgid "No more lessons today"
 msgstr "Não há mais aulas hoje"
 
-#: app/ui/strings.slint:59
+#: app/ui/strings.slint:61
 msgid "Homework due soon"
 msgstr "Próximas tarefas"
 
-#: app/ui/strings.slint:60
+#: app/ui/strings.slint:62
 msgid "Upcoming exams"
 msgstr "Próximas provas"
 
-#: app/ui/strings.slint:62 app/ui/strings.slint:124
+#: app/ui/strings.slint:64 app/ui/strings.slint:126
 msgid "Now"
 msgstr "Agora"
 
-#: app/ui/strings.slint:63
+#: app/ui/strings.slint:65
 msgid "Next"
 msgstr "Próxima"
 
-#: app/ui/strings.slint:66
+#: app/ui/strings.slint:68
 msgid "Due %x"
 msgstr "Entrega %x"
 
-#: app/ui/strings.slint:67
+#: app/ui/strings.slint:69
 msgid "%x due"
 msgstr "%x para entregar"
 
-#: app/ui/strings.slint:68
+#: app/ui/strings.slint:70
 msgid "Given %x"
 msgstr "Passada em %x"
 
-#: app/ui/strings.slint:69
+#: app/ui/strings.slint:71
 msgid "Done"
 msgstr "Feito"
 
-#: app/ui/strings.slint:70
+#: app/ui/strings.slint:72
 msgid "Earlier"
 msgstr "Anteriores"
 
-#: app/ui/strings.slint:73
+#: app/ui/strings.slint:75
 msgid "Upcoming"
 msgstr "Próximas"
 
-#: app/ui/strings.slint:74
+#: app/ui/strings.slint:76
 msgid "Past"
 msgstr "Passadas"
 
-#: app/ui/strings.slint:75
+#: app/ui/strings.slint:77
 msgid "Grade %x"
 msgstr "Nota %x"
 
-#: app/ui/strings.slint:78
+#: app/ui/strings.slint:80 app/ui/strings.slint:188
 msgid "Whole class"
 msgstr "Turma toda"
 
-#: app/ui/strings.slint:79
+#: app/ui/strings.slint:81
 msgid "Entry"
 msgstr "Registro"
 
-#: app/ui/strings.slint:82
+#: app/ui/strings.slint:84
 msgid "Average %x"
 msgstr "Média %x"
 
-#: app/ui/strings.slint:83
+#: app/ui/strings.slint:85
 msgid "not graded yet"
 msgstr "ainda sem nota"
 
-#: app/ui/strings.slint:86
+#: app/ui/strings.slint:88
 msgid "Summary"
 msgstr "Resumo"
 
-#: app/ui/strings.slint:87
+#: app/ui/strings.slint:89
 msgid "Absences: %x"
 msgstr "Faltas: %x"
 
-#: app/ui/strings.slint:88
+#: app/ui/strings.slint:90
 msgid "excused"
 msgstr "justificada"
 
-#: app/ui/strings.slint:89
+#: app/ui/strings.slint:91
 msgid "unexcused"
 msgstr "não justificada"
 
-#: app/ui/strings.slint:90
+#: app/ui/strings.slint:92
 msgid "open"
 msgstr "em aberto"
 
-#: app/ui/strings.slint:93
+#: app/ui/strings.slint:95
 msgid "You"
 msgstr "Você"
 
-#: app/ui/strings.slint:94
+#: app/ui/strings.slint:96
 msgid "This week"
 msgstr "Esta semana"
 
-#: app/ui/strings.slint:95
+#: app/ui/strings.slint:97
 msgid "Whole school year"
 msgstr "Ano letivo inteiro"
 
-#: app/ui/strings.slint:98
+#: app/ui/strings.slint:100
 msgid "New"
 msgstr "Nova"
 
-#: app/ui/strings.slint:99
+#: app/ui/strings.slint:101
 msgid "From %x"
 msgstr "De %x"
 
-#: app/ui/strings.slint:100
+#: app/ui/strings.slint:102
 msgid "Attachment"
 msgstr "Anexo"
 
-#: app/ui/strings.slint:103
+#: app/ui/strings.slint:105
 msgid "School"
 msgstr "Escola"
 
-#: app/ui/strings.slint:104
+#: app/ui/strings.slint:106
 msgid "Server"
 msgstr "Servidor"
 
-#: app/ui/strings.slint:105
+#: app/ui/strings.slint:107
 msgid "User"
 msgstr "Usuário"
 
-#: app/ui/strings.slint:106
+#: app/ui/strings.slint:108
 msgid "Role"
 msgstr "Função"
 
-#: app/ui/strings.slint:107
+#: app/ui/strings.slint:109
 msgid "Student"
 msgstr "Aluno"
 
-#: app/ui/strings.slint:109
+#: app/ui/strings.slint:111
 msgid "Parent"
 msgstr "Responsável"
 
-#: app/ui/strings.slint:110
+#: app/ui/strings.slint:112
 msgid "Demo mode (fictional data)"
 msgstr "Modo demo (dados fictícios)"
 
-#: app/ui/strings.slint:113
+#: app/ui/strings.slint:115
 msgid "Source code"
 msgstr "Código-fonte"
 
-#: app/ui/strings.slint:115
+#: app/ui/strings.slint:117
 msgid "About"
 msgstr "Sobre"
 
-#: app/ui/strings.slint:118
+#: app/ui/strings.slint:120
 msgid "in %x days"
 msgstr "em %x dias"
 
-#: app/ui/strings.slint:119
+#: app/ui/strings.slint:121
 msgid "Next exam: %x"
 msgstr "Próxima prova: %x"
 
-#: app/ui/strings.slint:120
+#: app/ui/strings.slint:122
 msgid "%x periods missed"
 msgstr "%x aulas perdidas"
 
-#: app/ui/strings.slint:121
+#: app/ui/strings.slint:123
 msgid "By weekday"
 msgstr "Por dia da semana"
 
-#: app/ui/strings.slint:122
+#: app/ui/strings.slint:124
 msgid "Holidays"
 msgstr "Férias"
 
-#: app/ui/strings.slint:123
+#: app/ui/strings.slint:125
 msgid "School year %x"
 msgstr "Ano letivo %x"
 
-#: app/ui/strings.slint:125
+#: app/ui/strings.slint:127
 msgid "Period %x"
 msgstr "%xª aula"
 
-#: app/ui/strings.slint:126
+#: app/ui/strings.slint:128
 msgid "No free rooms at this time"
 msgstr "Nenhuma sala livre neste horário"
 
-#: app/ui/strings.slint:127
+#: app/ui/strings.slint:129
 msgid "weekly"
 msgstr "semanal"
 
-#: app/ui/strings.slint:128
+#: app/ui/strings.slint:130
 msgid "You need %x on the next exam"
 msgstr "Você precisa de %x na próxima prova"
 
-#: app/ui/strings.slint:129
+#: app/ui/strings.slint:131
 msgid "Not reachable with one more exam"
 msgstr "Inalcançável com mais uma prova"
 
-#: app/ui/strings.slint:130
+#: app/ui/strings.slint:132
 msgid "Target already reached"
 msgstr "Meta já alcançada"
 
-#: app/ui/strings.slint:131
+#: app/ui/strings.slint:133
 msgid "Exported %x entries"
 msgstr "%x itens exportados"
 
-#: app/ui/strings.slint:132
+#: app/ui/strings.slint:134
 msgid "Export failed"
 msgstr "Falha ao exportar"
 
-#: app/ui/strings.slint:133
+#: app/ui/strings.slint:135
 msgid "Classes"
 msgstr "Turmas"
 
-#: app/ui/strings.slint:134
+#: app/ui/strings.slint:136 app/ui/strings.slint:198
 msgid "Teachers"
 msgstr "Professores"
 
-#: app/ui/strings.slint:135
+#: app/ui/strings.slint:137
 msgid "Rooms"
 msgstr "Salas"
 
-#: app/ui/strings.slint:136
+#: app/ui/strings.slint:138 app/ui/strings.slint:195
 msgid "Students"
 msgstr "Alunos"
 
-#: app/ui/strings.slint:137
+#: app/ui/strings.slint:139
 msgid "Your class"
 msgstr "Sua turma"
 
-#: app/ui/strings.slint:138
+#: app/ui/strings.slint:140
 msgid "Downloading…"
 msgstr "Baixando…"
 
-#: app/ui/strings.slint:139
+#: app/ui/strings.slint:141
 msgid "All"
 msgstr "Todas"
 
-#: app/ui/strings.slint:140
+#: app/ui/strings.slint:142
 msgid "No marks yet"
 msgstr "Nenhuma nota ainda"
 
-#: app/ui/strings.slint:141
+#: app/ui/strings.slint:143
 msgid "possible"
 msgstr "possível"
 
-#: app/ui/strings.slint:142
+#: app/ui/strings.slint:144
 msgid "weight %x"
 msgstr "peso %x"
 
-#: app/ui/strings.slint:143
+#: app/ui/strings.slint:145
 msgid "Active"
 msgstr "Ativo"
 
-#: app/ui/strings.slint:144
+#: app/ui/strings.slint:146
 msgid "Homework given"
 msgstr "Tarefas passadas"
 
-#: app/ui/strings.slint:145
+#: app/ui/strings.slint:147
 msgid "Homework due tomorrow: %x"
 msgstr "Tarefa para amanhã: %x"
 
-#: app/ui/strings.slint:146
+#: app/ui/strings.slint:148
 msgid "Exam tomorrow: %x"
 msgstr "Prova amanhã: %x"
 
-#: app/ui/strings.slint:147
+#: app/ui/strings.slint:149
 msgid "Exam in %n days: %x"
 msgstr "Prova em %n dias: %x"
 
-#: app/ui/strings.slint:148
+#: app/ui/strings.slint:150
 msgid "%x days"
 msgstr "%x dias"
 
-#: app/ui/strings.slint:149
+#: app/ui/strings.slint:151
 msgid "1 day"
 msgstr "1 dia"
 
-#: app/ui/strings.slint:150
-msgid "1 week"
-msgstr "1 semana"
-
-#: app/ui/strings.slint:151
+#: app/ui/strings.slint:153
 msgid "2 weeks"
 msgstr "2 semanas"
 
-#: app/ui/strings.slint:152
+#: app/ui/strings.slint:154
 msgid "Homework due in %n days: %x"
 msgstr "Tarefa para daqui a %n dias: %x"
 
-#: app/ui/strings.slint:156
+#: app/ui/strings.slint:158
 msgid "Not available for your account"
 msgstr "Indisponível para sua conta"
 
-#: app/ui/strings.slint:157
+#: app/ui/strings.slint:159
 msgid "Could not reach the server. Check your connection."
 msgstr "Não foi possível acessar o servidor. Verifique sua conexão."
 
-#: app/ui/strings.slint:158
+#: app/ui/strings.slint:160
 msgid "Login failed. Check username and password."
 msgstr "Falha no login. Verifique usuário e senha."
 
-#: app/ui/strings.slint:159
+#: app/ui/strings.slint:161
 msgid "Offline: showing data saved %x"
 msgstr "Sem conexão: dados salvos em %x"
 
-#: app/ui/strings.slint:160
+#: app/ui/strings.slint:162
 msgid "Too many results. Keep typing."
 msgstr "Resultados demais. Continue digitando."
 
-#: app/ui/strings.slint:161
+#: app/ui/strings.slint:163
 msgid "No school found."
 msgstr "Nenhuma escola encontrada."
 
-#: app/ui/strings.slint:162
+#: app/ui/strings.slint:164
 msgid "Your school hasn't enabled app access. Ask your school's WebUntis administrator."
 msgstr "Sua escola não liberou o acesso por aplicativo. Fale com o administrador do WebUntis da sua escola."
 
-#: app/ui/strings.slint:163
+#: app/ui/strings.slint:165
 msgid "Sign in on the WebUntis website with Microsoft, open Profile → Sharing → Untis Mobile → Show, and paste the link under \"QR code link\"."
 msgstr "Entre no site do WebUntis com a Microsoft, abra Perfil → Compartilhamento → Untis Mobile → Mostrar e cole o link em \"Link do QR code\"."
 
-#: app/ui/strings.slint:164
+#: app/ui/strings.slint:166
 msgid "That doesn't look like a WebUntis QR link."
 msgstr "Isso não parece um link QR do WebUntis."
 
-#: app/ui/strings.slint:166
+#: app/ui/strings.slint:168
 msgid "Due this lesson"
 msgstr "Entrega nesta aula"
 
-#: app/ui/strings.slint:167
+#: app/ui/strings.slint:169
 msgid "Given this lesson"
 msgstr "Passada nesta aula"
 
-#: app/ui/strings.slint:170
+#: app/ui/strings.slint:172
 msgid "Absent"
 msgstr "Falta"
 
-#: app/ui/strings.slint:171
+#: app/ui/strings.slint:173
 msgid "Late"
 msgstr "Atraso"
 
-#: app/ui/strings.slint:172
+#: app/ui/strings.slint:174
 msgid "Present"
 msgstr "Presente"
 
-#: app/ui/strings.slint:174
+#: app/ui/strings.slint:176
 msgid "All (%x)"
 msgstr "Todos (%x)"
 
-#: app/ui/strings.slint:175
+#: app/ui/strings.slint:177
 msgid "Missing (%x)"
 msgstr "Faltando (%x)"
 
-#: app/ui/strings.slint:176
+#: app/ui/strings.slint:178
 msgid "Present (%x)"
 msgstr "Presentes (%x)"
 
-#: app/ui/strings.slint:177
+#: app/ui/strings.slint:179
 msgid "Open (%x)"
 msgstr "Pendentes (%x)"
 
-#: app/ui/strings.slint:179
+#: app/ui/strings.slint:181
 msgid "Remove mark"
 msgstr "Remover nota"
+
+#: app/ui/strings.slint:182
+msgid "%x min"
+msgstr "%x min"
+
+#: app/ui/strings.slint:183
+msgid "Late by %x min"
+msgstr "Atraso de %x min"
+
+#: app/ui/strings.slint:184
+msgid "until %x"
+msgstr "até %x"
+
+#: app/ui/strings.slint:185
+msgid "Exempt"
+msgstr "Dispensado"
+
+#: app/ui/strings.slint:186
+msgid "At an activity"
+msgstr "Em uma atividade"
+
+#: app/ui/strings.slint:187
+msgid "At an exam"
+msgstr "Em uma prova"
+
+#: app/ui/strings.slint:189
+msgid "Waiting to be sent: %x"
+msgstr "Aguardando envio: %x"
+
+#: app/ui/strings.slint:190
+msgid "Offline: changes are kept on this device and sent once you are online."
+msgstr "Offline: as alterações ficam salvas neste dispositivo e são enviadas quando você estiver online."
+
+#: app/ui/strings.slint:193
+msgid "%x recipients"
+msgstr "%x destinatários"
+
+#: app/ui/strings.slint:194
+msgid "Message sent"
+msgstr "Mensagem enviada"
+
+#: app/ui/strings.slint:196
+msgid "Parents"
+msgstr "Pais"
+
+#: app/ui/strings.slint:197
+msgid "Staff"
+msgstr "Funcionários"
 
 #: app/ui/timetable.slint:492
 msgid "Week view"

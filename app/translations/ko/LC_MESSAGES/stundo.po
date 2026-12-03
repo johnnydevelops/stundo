@@ -1,122 +1,214 @@
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: ko\n"
 
-#: app/ui/app.slint:173
+#: app/ui/absence.slint:34
+msgid "Late by"
+msgstr "지각 시간"
+
+#: app/ui/absence.slint:43
+msgid "Absent until"
+msgstr "결석 기간"
+
+#: app/ui/absence.slint:47
+msgid "End of lesson"
+msgstr "수업 끝까지"
+
+#: app/ui/absence.slint:47
+msgid "End of day"
+msgstr "하루 끝까지"
+
+#: app/ui/absence.slint:52
+msgid "Reason"
+msgstr "사유"
+
+#: app/ui/absence.slint:61
+msgid "Note"
+msgstr "메모"
+
+#: app/ui/absence.slint:65 app/ui/register.slint:373
+msgid "Note (optional)"
+msgstr "메모(선택)"
+
+#: app/ui/absence.slint:68
+msgid "Save"
+msgstr "저장"
+
+#: app/ui/absence.slint:76
+msgid "Mark present"
+msgstr "출석 처리"
+
+#: app/ui/app.slint:175
 msgid "Today | My timetable"
 msgstr "오늘 | 내 시간표"
 
-#: app/ui/app.slint:351 app/ui/app.slint:779 app/ui/app.slint:911
-#: app/ui/app.slint:351 app/ui/app.slint:779 app/ui/app.slint:911 app/ui/strings.slint:165
+#: app/ui/app.slint:353 app/ui/app.slint:786 app/ui/app.slint:931
+#: app/ui/app.slint:353 app/ui/app.slint:786 app/ui/app.slint:931 app/ui/strings.slint:167
 msgid "Homework"
 msgstr "숙제"
 
-#: app/ui/app.slint:357 app/ui/app.slint:781 app/ui/register.slint:201
+#: app/ui/app.slint:359 app/ui/app.slint:788 app/ui/register.slint:289
 msgid "Exams"
 msgstr "시험"
 
-#: app/ui/app.slint:364 app/ui/app.slint:634 app/ui/app.slint:780
+#: app/ui/app.slint:366 app/ui/app.slint:641 app/ui/app.slint:787
 msgid "Class register"
 msgstr "학급일지"
 
-#: app/ui/app.slint:371 app/ui/app.slint:782 app/ui/register.slint:76
+#: app/ui/app.slint:373 app/ui/app.slint:789 app/ui/register.slint:81
 msgid "Grades"
 msgstr "성적"
 
-#: app/ui/app.slint:376 app/ui/app.slint:775
+#: app/ui/app.slint:378 app/ui/app.slint:782
 msgid "Lesson topics"
 msgstr "수업 내용"
 
-#: app/ui/app.slint:385 app/ui/strings.slint:180
-msgid "Absences of my class"
-msgstr "우리 반 결석"
+#: app/ui/app.slint:387 app/ui/strings.slint:199
+msgid "My class"
+msgstr "우리 반"
 
-#: app/ui/app.slint:386 app/ui/app.slint:634 app/ui/excuses.slint:15
-#: app/ui/app.slint:386 app/ui/app.slint:634 app/ui/excuses.slint:15
+#: app/ui/app.slint:388 app/ui/app.slint:641 app/ui/excuses.slint:16
+#: app/ui/app.slint:388 app/ui/app.slint:641 app/ui/excuses.slint:16
 msgid "Beta"
 msgstr "베타"
 
-#: app/ui/app.slint:392 app/ui/app.slint:783
+#: app/ui/app.slint:393 app/ui/app.slint:793
+msgid "Parents' day"
+msgstr "학부모 상담"
+
+#: app/ui/app.slint:399 app/ui/app.slint:790
 msgid "My absences"
 msgstr "내 결석"
 
-#: app/ui/app.slint:397 app/ui/app.slint:776
+#: app/ui/app.slint:404 app/ui/app.slint:783
 msgid "Office hours"
 msgstr "상담 시간"
 
-#: app/ui/app.slint:403 app/ui/app.slint:784
+#: app/ui/app.slint:410 app/ui/app.slint:791 app/ui/register.slint:280
 msgid "Class services"
 msgstr "학급 당번"
 
-#: app/ui/app.slint:408 app/ui/app.slint:785
+#: app/ui/app.slint:415 app/ui/app.slint:792
 msgid "Messages"
 msgstr "메시지"
 
-#: app/ui/app.slint:413 app/ui/app.slint:786 app/ui/strings.slint:61
+#: app/ui/app.slint:420 app/ui/app.slint:794 app/ui/strings.slint:63
 msgid "Messages of the day"
 msgstr "오늘의 공지"
 
-#: app/ui/app.slint:421 app/ui/app.slint:777
+#: app/ui/app.slint:428 app/ui/app.slint:784
 msgid "School calendar"
 msgstr "학사 일정"
 
-#: app/ui/app.slint:426 app/ui/app.slint:778
+#: app/ui/app.slint:433 app/ui/app.slint:785
 msgid "Free rooms"
 msgstr "빈 교실"
 
-#: app/ui/app.slint:520 app/ui/pages.slint:348
+#: app/ui/app.slint:527 app/ui/pages.slint:393
 msgid "Settings"
 msgstr "설정"
 
-#: app/ui/app.slint:525
+#: app/ui/app.slint:532
 msgid "Add account"
 msgstr "계정 추가"
 
-#: app/ui/app.slint:548 app/ui/strings.slint:111
+#: app/ui/app.slint:555 app/ui/strings.slint:113
 msgid "Version"
 msgstr "버전"
 
-#: app/ui/app.slint:555 app/ui/strings.slint:112
+#: app/ui/app.slint:562 app/ui/strings.slint:114
 msgid "License"
 msgstr "라이선스"
 
-#: app/ui/app.slint:563 app/ui/strings.slint:114
+#: app/ui/app.slint:570 app/ui/strings.slint:116
 msgid "Stundo is not affiliated with Untis GmbH."
 msgstr "Stundo는 Untis GmbH와 관련이 없어요."
 
-#: app/ui/app.slint:572
+#: app/ui/app.slint:579
 msgid "Sign out"
 msgstr "로그아웃"
 
-#: app/ui/app.slint:874 app/ui/pages.slint:125
+#: app/ui/app.slint:883 app/ui/strings.slint:191
+msgid "New message"
+msgstr "새 메시지"
+
+#: app/ui/app.slint:893 app/ui/pages.slint:170
 msgid "Grade calculator"
 msgstr "성적 계산기"
 
-#: app/ui/app.slint:916
+#: app/ui/app.slint:936
 msgid "This lesson"
 msgstr "이번 수업"
 
-#: app/ui/app.slint:916
+#: app/ui/app.slint:936
 msgid "Pending"
 msgstr "미완료"
 
-#: app/ui/app.slint:943 app/ui/strings.slint:58
+#: app/ui/app.slint:963 app/ui/strings.slint:60
 msgid "No homework"
 msgstr "숙제 없음"
 
-#: app/ui/app.slint:949
+#: app/ui/app.slint:969
 msgid "There is no homework for this lesson"
 msgstr "이 수업에는 숙제가 없어요"
 
-#: app/ui/app.slint:949
+#: app/ui/app.slint:969
 msgid "There is no open homework for this subject"
 msgstr "이 과목에 남은 숙제가 없어요"
 
-#: app/ui/excuses.slint:32
+#: app/ui/compose.slint:38
+msgid "To"
+msgstr "받는 사람"
+
+#: app/ui/compose.slint:53
+msgid "Search for a name"
+msgstr "이름 검색"
+
+#: app/ui/compose.slint:85
+msgid "Subject"
+msgstr "제목"
+
+#: app/ui/compose.slint:91
+msgid "Message"
+msgstr "내용"
+
+#: app/ui/compose.slint:99
+msgid "Ask for a read confirmation"
+msgstr "읽음 확인 요청"
+
+#: app/ui/compose.slint:103
+msgid "Don't allow replies"
+msgstr "답장 허용 안 함"
+
+#: app/ui/compose.slint:107
+msgid "Send"
+msgstr "보내기"
+
+#: app/ui/excuses.slint:24
+msgid "Absences"
+msgstr "결석"
+
+#: app/ui/excuses.slint:24 app/ui/register.slint:81
+msgid "Entries"
+msgstr "기록"
+
+#: app/ui/excuses.slint:29 app/ui/strings.slint:152
+msgid "1 week"
+msgstr "1주"
+
+#: app/ui/excuses.slint:29
+msgid "4 weeks"
+msgstr "4주"
+
+#: app/ui/excuses.slint:29
+msgid "3 months"
+msgstr "3개월"
+
+#: app/ui/excuses.slint:43
 msgid "No open absences"
 msgstr "처리되지 않은 결석이 없습니다"
 
-#: app/ui/excuses.slint:32 app/ui/picklist.slint:203 app/ui/strings.slint:155
-#: app/ui/excuses.slint:32 app/ui/picklist.slint:203 app/ui/strings.slint:155
+#: app/ui/excuses.slint:43 app/ui/picklist.slint:203 app/ui/strings.slint:157
+#: app/ui/excuses.slint:43 app/ui/picklist.slint:203 app/ui/strings.slint:157
 msgid "Nothing here yet"
 msgstr "아직 아무것도 없어요"
 
@@ -180,167 +272,207 @@ msgstr "WebUntis에서 프로필을 열고 공유 탭에서 Untis Mobile용 QR �
 msgid "Scan QR code"
 msgstr "QR 코드 스캔"
 
-#: app/ui/pages.slint:149
+#: app/ui/pages.slint:134 app/ui/strings.slint:192
+msgid "Reply"
+msgstr "답장"
+
+#: app/ui/pages.slint:194
 msgid "Average"
 msgstr "평균"
 
-#: app/ui/pages.slint:170
+#: app/ui/pages.slint:215
 msgid "Grading scale"
 msgstr "성적 척도"
 
-#: app/ui/pages.slint:184
+#: app/ui/pages.slint:229
 msgid "Target average"
 msgstr "목표 평균"
 
-#: app/ui/pages.slint:198
+#: app/ui/pages.slint:243
 msgid "Add a possible mark"
 msgstr "예상 점수 추가"
 
-#: app/ui/pages.slint:364
+#: app/ui/pages.slint:409
 msgid "Notify about changes"
 msgstr "변경 알림"
 
-#: app/ui/pages.slint:365
+#: app/ui/pages.slint:410
 msgid "Substitutions, cancellations, room changes and new exams"
 msgstr "보강, 휴강, 교실 변경, 새 시험"
 
-#: app/ui/pages.slint:372
+#: app/ui/pages.slint:417
 msgid "Check every"
 msgstr "확인 주기"
 
-#: app/ui/pages.slint:404
+#: app/ui/pages.slint:449
 msgid "Homework reminders"
 msgstr "숙제 알림"
 
-#: app/ui/pages.slint:405
+#: app/ui/pages.slint:450
 msgid "For homework that isn't ticked off yet"
 msgstr "아직 체크하지 않은 숙제"
 
-#: app/ui/pages.slint:417
+#: app/ui/pages.slint:462
 msgid "Exam reminders"
 msgstr "시험 알림"
 
-#: app/ui/pages.slint:418
+#: app/ui/pages.slint:463
 msgid "Choose how long before each exam"
 msgstr "시험 며칠 전에 알릴지 선택하세요"
 
-#: app/ui/pages.slint:430
+#: app/ui/pages.slint:475
 msgid "Reminder time"
 msgstr "알림 시간"
 
-#: app/ui/pages.slint:462
+#: app/ui/pages.slint:507
 msgid "Export to calendar"
 msgstr "캘린더로 내보내기"
 
-#: app/ui/pages.slint:463
+#: app/ui/pages.slint:508
 msgid "Timetable of the next 8 weeks and exams as an .ics file"
 msgstr "앞으로 8주간의 시간표와 시험을 .ics 파일로"
 
-#: app/ui/pages.slint:467
+#: app/ui/pages.slint:512
 msgid "Export"
 msgstr "내보내기"
 
-#: app/ui/pages.slint:484
+#: app/ui/pages.slint:529
 msgid "Show timetable of"
 msgstr "시간표 보기"
 
-#: app/ui/pages.slint:493
+#: app/ui/pages.slint:538
 msgid "Search class, teacher or room"
 msgstr "반, 교사 또는 교실 검색"
 
-#: app/ui/register.slint:49
+#: app/ui/register.slint:54
 msgid "Delete"
 msgstr "삭제"
 
-#: app/ui/register.slint:76
+#: app/ui/register.slint:81
 msgid "Attendance"
 msgstr "출결"
 
-#: app/ui/register.slint:76
+#: app/ui/register.slint:81
 msgid "Lesson"
 msgstr "수업"
 
-#: app/ui/register.slint:76
-msgid "Entries"
-msgstr "기록"
-
-#: app/ui/register.slint:102
+#: app/ui/register.slint:117
 msgid "Attendance confirmed"
 msgstr "출결 확정됨"
 
-#: app/ui/register.slint:111
+#: app/ui/register.slint:126
 msgid "Attendance can be taken once the lesson has begun."
 msgstr "수업이 시작되면 출결을 체크할 수 있어요."
 
-#: app/ui/register.slint:134
+#: app/ui/register.slint:150
 msgid "Confirm attendance"
 msgstr "출결 확정"
 
-#: app/ui/register.slint:152 app/ui/strings.slint:46
+#: app/ui/register.slint:168 app/ui/strings.slint:46
 msgid "Lesson topic"
 msgstr "수업 내용"
 
-#: app/ui/register.slint:161
+#: app/ui/register.slint:177
 msgid "Save lesson topic"
 msgstr "수업 내용 저장"
 
-#: app/ui/register.slint:170
+#: app/ui/register.slint:184
+msgid "Earlier topics"
+msgstr "이전 수업 내용"
+
+#: app/ui/register.slint:211
 msgid "No homework given in this lesson"
 msgstr "이번 수업에 출제된 숙제가 없어요"
 
-#: app/ui/register.slint:182
+#: app/ui/register.slint:223
 msgid "New homework"
 msgstr "새 숙제"
 
-#: app/ui/register.slint:185 app/ui/strings.slint:29
+#: app/ui/register.slint:226 app/ui/strings.slint:29
 msgid "Tomorrow"
 msgstr "내일"
 
-#: app/ui/register.slint:185
+#: app/ui/register.slint:226
 msgid "In 1 week"
 msgstr "1주 후"
 
-#: app/ui/register.slint:185
+#: app/ui/register.slint:226
 msgid "In 2 weeks"
 msgstr "2주 후"
 
-#: app/ui/register.slint:191
+#: app/ui/register.slint:232
 msgid "Give homework"
 msgstr "숙제 내기"
 
-#: app/ui/register.slint:217
+#: app/ui/register.slint:242
+msgid "Notes for students"
+msgstr "학생용 메모"
+
+#: app/ui/register.slint:250 app/ui/strings.slint:49
+msgid "Notes for teachers"
+msgstr "교사용 메모"
+
+#: app/ui/register.slint:258 app/ui/strings.slint:50
+msgid "Video call"
+msgstr "화상 통화"
+
+#: app/ui/register.slint:262
+msgid "Meeting link (optional)"
+msgstr "회의 링크(선택)"
+
+#: app/ui/register.slint:265
+msgid "Save notes"
+msgstr "메모 저장"
+
+#: app/ui/register.slint:271 app/ui/strings.slint:44
+msgid "Room"
+msgstr "교실"
+
+#: app/ui/register.slint:307
 msgid "Exam name"
 msgstr "시험 이름"
 
-#: app/ui/register.slint:220
+#: app/ui/register.slint:311
 msgid "Topics (optional)"
 msgstr "내용 (선택)"
 
-#: app/ui/register.slint:223
+#: app/ui/register.slint:314 app/ui/register.slint:376
+msgid "Save changes"
+msgstr "변경 사항 저장"
+
+#: app/ui/register.slint:314
 msgid "Plan exam"
 msgstr "시험 계획"
 
-#: app/ui/register.slint:247
+#: app/ui/register.slint:321 app/ui/register.slint:382
+msgid "Cancel"
+msgstr "취소"
+
+#: app/ui/register.slint:339
 msgid "No entries for this lesson"
 msgstr "이번 수업 기록이 없어요"
 
-#: app/ui/register.slint:259
+#: app/ui/register.slint:353
+msgid "Edit entry"
+msgstr "기록 편집"
+
+#: app/ui/register.slint:353
 msgid "New entry"
 msgstr "새 기록"
 
-#: app/ui/register.slint:274
-msgid "Note (optional)"
-msgstr "메모(선택)"
+#: app/ui/register.slint:362
+msgid "Entries for the whole class are visible to the class and their parents."
+msgstr "학급 전체 기록은 학급 학생과 학부모에게 표시됩니다."
 
-#: app/ui/register.slint:277 app/ui/strings.slint:178
+#: app/ui/register.slint:376 app/ui/strings.slint:180
 msgid "Add entry"
 msgstr "기록 추가"
 
-#: app/ui/register.slint:302
+#: app/ui/register.slint:403
 msgid "You can't enter grades for this lesson."
 msgstr "이 수업의 성적은 입력할 수 없어요."
 
-#: app/ui/register.slint:314
+#: app/ui/register.slint:415
 msgid "New column today"
 msgstr "오늘 새 열"
 
@@ -550,17 +682,13 @@ msgstr "행사"
 msgid "Holiday"
 msgstr "휴일"
 
-#: app/ui/strings.slint:42 app/ui/strings.slint:108
+#: app/ui/strings.slint:42 app/ui/strings.slint:110
 msgid "Teacher"
 msgstr "교사"
 
 #: app/ui/strings.slint:43
 msgid "instead of %x"
 msgstr "%x 대신"
-
-#: app/ui/strings.slint:44
-msgid "Room"
-msgstr "교실"
 
 #: app/ui/strings.slint:45
 msgid "Class"
@@ -574,389 +702,433 @@ msgstr "제출할 숙제"
 msgid "Notes"
 msgstr "메모"
 
-#: app/ui/strings.slint:49
+#: app/ui/strings.slint:51
 msgid "Lesson information"
 msgstr "수업 정보"
 
-#: app/ui/strings.slint:50
+#: app/ui/strings.slint:52
 msgid "Substitution note"
 msgstr "보강 안내"
 
-#: app/ui/strings.slint:51
+#: app/ui/strings.slint:53
 msgid "Type"
 msgstr "유형"
 
-#: app/ui/strings.slint:54
+#: app/ui/strings.slint:56
 msgid "Lessons today"
 msgstr "오늘 수업"
 
-#: app/ui/strings.slint:55
+#: app/ui/strings.slint:57
 msgid "Lessons on %x"
 msgstr "%x 수업"
 
-#: app/ui/strings.slint:56
+#: app/ui/strings.slint:58
 msgid "No lessons"
 msgstr "수업 없음"
 
-#: app/ui/strings.slint:57
+#: app/ui/strings.slint:59
 msgid "No more lessons today"
 msgstr "오늘 수업이 끝났어요"
 
-#: app/ui/strings.slint:59
+#: app/ui/strings.slint:61
 msgid "Homework due soon"
 msgstr "곧 마감인 숙제"
 
-#: app/ui/strings.slint:60
+#: app/ui/strings.slint:62
 msgid "Upcoming exams"
 msgstr "다가오는 시험"
 
-#: app/ui/strings.slint:62 app/ui/strings.slint:124
+#: app/ui/strings.slint:64 app/ui/strings.slint:126
 msgid "Now"
 msgstr "지금"
 
-#: app/ui/strings.slint:63
+#: app/ui/strings.slint:65
 msgid "Next"
 msgstr "다음"
 
-#: app/ui/strings.slint:66
+#: app/ui/strings.slint:68
 msgid "Due %x"
 msgstr "%x 마감"
 
-#: app/ui/strings.slint:67
+#: app/ui/strings.slint:69
 msgid "%x due"
 msgstr "마감 %x개"
 
-#: app/ui/strings.slint:68
+#: app/ui/strings.slint:70
 msgid "Given %x"
 msgstr "%x 출제"
 
-#: app/ui/strings.slint:69
+#: app/ui/strings.slint:71
 msgid "Done"
 msgstr "완료"
 
-#: app/ui/strings.slint:70
+#: app/ui/strings.slint:72
 msgid "Earlier"
 msgstr "이전"
 
-#: app/ui/strings.slint:73
+#: app/ui/strings.slint:75
 msgid "Upcoming"
 msgstr "예정"
 
-#: app/ui/strings.slint:74
+#: app/ui/strings.slint:76
 msgid "Past"
 msgstr "지난 시험"
 
-#: app/ui/strings.slint:75
+#: app/ui/strings.slint:77
 msgid "Grade %x"
 msgstr "성적 %x"
 
-#: app/ui/strings.slint:78
+#: app/ui/strings.slint:80 app/ui/strings.slint:188
 msgid "Whole class"
 msgstr "학급 전체"
 
-#: app/ui/strings.slint:79
+#: app/ui/strings.slint:81
 msgid "Entry"
 msgstr "기록"
 
-#: app/ui/strings.slint:82
+#: app/ui/strings.slint:84
 msgid "Average %x"
 msgstr "평균 %x"
 
-#: app/ui/strings.slint:83
+#: app/ui/strings.slint:85
 msgid "not graded yet"
 msgstr "아직 채점 전"
 
-#: app/ui/strings.slint:86
+#: app/ui/strings.slint:88
 msgid "Summary"
 msgstr "요약"
 
-#: app/ui/strings.slint:87
+#: app/ui/strings.slint:89
 msgid "Absences: %x"
 msgstr "결석: %x"
 
-#: app/ui/strings.slint:88
+#: app/ui/strings.slint:90
 msgid "excused"
 msgstr "인정"
 
-#: app/ui/strings.slint:89
+#: app/ui/strings.slint:91
 msgid "unexcused"
 msgstr "미인정"
 
-#: app/ui/strings.slint:90
+#: app/ui/strings.slint:92
 msgid "open"
 msgstr "미처리"
 
-#: app/ui/strings.slint:93
+#: app/ui/strings.slint:95
 msgid "You"
 msgstr "나"
 
-#: app/ui/strings.slint:94
+#: app/ui/strings.slint:96
 msgid "This week"
 msgstr "이번 주"
 
-#: app/ui/strings.slint:95
+#: app/ui/strings.slint:97
 msgid "Whole school year"
 msgstr "학년 전체"
 
-#: app/ui/strings.slint:98
+#: app/ui/strings.slint:100
 msgid "New"
 msgstr "새 글"
 
-#: app/ui/strings.slint:99
+#: app/ui/strings.slint:101
 msgid "From %x"
 msgstr "보낸 사람: %x"
 
-#: app/ui/strings.slint:100
+#: app/ui/strings.slint:102
 msgid "Attachment"
 msgstr "첨부 파일"
 
-#: app/ui/strings.slint:103
+#: app/ui/strings.slint:105
 msgid "School"
 msgstr "학교"
 
-#: app/ui/strings.slint:104
+#: app/ui/strings.slint:106
 msgid "Server"
 msgstr "서버"
 
-#: app/ui/strings.slint:105
+#: app/ui/strings.slint:107
 msgid "User"
 msgstr "사용자"
 
-#: app/ui/strings.slint:106
+#: app/ui/strings.slint:108
 msgid "Role"
 msgstr "역할"
 
-#: app/ui/strings.slint:107
+#: app/ui/strings.slint:109
 msgid "Student"
 msgstr "학생"
 
-#: app/ui/strings.slint:109
+#: app/ui/strings.slint:111
 msgid "Parent"
 msgstr "학부모"
 
-#: app/ui/strings.slint:110
+#: app/ui/strings.slint:112
 msgid "Demo mode (fictional data)"
 msgstr "데모 모드 (가상 데이터)"
 
-#: app/ui/strings.slint:113
+#: app/ui/strings.slint:115
 msgid "Source code"
 msgstr "소스 코드"
 
-#: app/ui/strings.slint:115
+#: app/ui/strings.slint:117
 msgid "About"
 msgstr "정보"
 
-#: app/ui/strings.slint:118
+#: app/ui/strings.slint:120
 msgid "in %x days"
 msgstr "%x일 후"
 
-#: app/ui/strings.slint:119
+#: app/ui/strings.slint:121
 msgid "Next exam: %x"
 msgstr "다음 시험: %x"
 
-#: app/ui/strings.slint:120
+#: app/ui/strings.slint:122
 msgid "%x periods missed"
 msgstr "%x시간 결석"
 
-#: app/ui/strings.slint:121
+#: app/ui/strings.slint:123
 msgid "By weekday"
 msgstr "요일별"
 
-#: app/ui/strings.slint:122
+#: app/ui/strings.slint:124
 msgid "Holidays"
 msgstr "방학"
 
-#: app/ui/strings.slint:123
+#: app/ui/strings.slint:125
 msgid "School year %x"
 msgstr "%x학년도"
 
-#: app/ui/strings.slint:125
+#: app/ui/strings.slint:127
 msgid "Period %x"
 msgstr "%x교시"
 
-#: app/ui/strings.slint:126
+#: app/ui/strings.slint:128
 msgid "No free rooms at this time"
 msgstr "이 시간에 빈 교실이 없어요"
 
-#: app/ui/strings.slint:127
+#: app/ui/strings.slint:129
 msgid "weekly"
 msgstr "매주"
 
-#: app/ui/strings.slint:128
+#: app/ui/strings.slint:130
 msgid "You need %x on the next exam"
 msgstr "다음 시험에서 %x 필요해요"
 
-#: app/ui/strings.slint:129
+#: app/ui/strings.slint:131
 msgid "Not reachable with one more exam"
 msgstr "시험 한 번으로는 도달할 수 없어요"
 
-#: app/ui/strings.slint:130
+#: app/ui/strings.slint:132
 msgid "Target already reached"
 msgstr "이미 목표 달성"
 
-#: app/ui/strings.slint:131
+#: app/ui/strings.slint:133
 msgid "Exported %x entries"
 msgstr "%x개 항목을 내보냈어요"
 
-#: app/ui/strings.slint:132
+#: app/ui/strings.slint:134
 msgid "Export failed"
 msgstr "내보내기 실패"
 
-#: app/ui/strings.slint:133
+#: app/ui/strings.slint:135
 msgid "Classes"
 msgstr "반"
 
-#: app/ui/strings.slint:134
+#: app/ui/strings.slint:136 app/ui/strings.slint:198
 msgid "Teachers"
 msgstr "교사"
 
-#: app/ui/strings.slint:135
+#: app/ui/strings.slint:137
 msgid "Rooms"
 msgstr "교실"
 
-#: app/ui/strings.slint:136
+#: app/ui/strings.slint:138 app/ui/strings.slint:195
 msgid "Students"
 msgstr "학생"
 
-#: app/ui/strings.slint:137
+#: app/ui/strings.slint:139
 msgid "Your class"
 msgstr "내 반"
 
-#: app/ui/strings.slint:138
+#: app/ui/strings.slint:140
 msgid "Downloading…"
 msgstr "다운로드 중…"
 
-#: app/ui/strings.slint:139
+#: app/ui/strings.slint:141
 msgid "All"
 msgstr "전체"
 
-#: app/ui/strings.slint:140
+#: app/ui/strings.slint:142
 msgid "No marks yet"
 msgstr "아직 성적이 없어요"
 
-#: app/ui/strings.slint:141
+#: app/ui/strings.slint:143
 msgid "possible"
 msgstr "예상"
 
-#: app/ui/strings.slint:142
+#: app/ui/strings.slint:144
 msgid "weight %x"
 msgstr "비중 %x"
 
-#: app/ui/strings.slint:143
+#: app/ui/strings.slint:145
 msgid "Active"
 msgstr "사용 중"
 
-#: app/ui/strings.slint:144
+#: app/ui/strings.slint:146
 msgid "Homework given"
 msgstr "출제된 숙제"
 
-#: app/ui/strings.slint:145
+#: app/ui/strings.slint:147
 msgid "Homework due tomorrow: %x"
 msgstr "내일 마감 숙제: %x"
 
-#: app/ui/strings.slint:146
+#: app/ui/strings.slint:148
 msgid "Exam tomorrow: %x"
 msgstr "내일 시험: %x"
 
-#: app/ui/strings.slint:147
+#: app/ui/strings.slint:149
 msgid "Exam in %n days: %x"
 msgstr "%n일 후 시험: %x"
 
-#: app/ui/strings.slint:148
+#: app/ui/strings.slint:150
 msgid "%x days"
 msgstr "%x일"
 
-#: app/ui/strings.slint:149
+#: app/ui/strings.slint:151
 msgid "1 day"
 msgstr "1일"
 
-#: app/ui/strings.slint:150
-msgid "1 week"
-msgstr "1주"
-
-#: app/ui/strings.slint:151
+#: app/ui/strings.slint:153
 msgid "2 weeks"
 msgstr "2주"
 
-#: app/ui/strings.slint:152
+#: app/ui/strings.slint:154
 msgid "Homework due in %n days: %x"
 msgstr "%n일 후 마감 숙제: %x"
 
-#: app/ui/strings.slint:156
+#: app/ui/strings.slint:158
 msgid "Not available for your account"
 msgstr "이 계정에서는 사용할 수 없어요"
 
-#: app/ui/strings.slint:157
+#: app/ui/strings.slint:159
 msgid "Could not reach the server. Check your connection."
 msgstr "서버에 연결할 수 없어요. 인터넷 연결을 확인하세요."
 
-#: app/ui/strings.slint:158
+#: app/ui/strings.slint:160
 msgid "Login failed. Check username and password."
 msgstr "로그인에 실패했어요. 사용자 이름과 비밀번호를 확인하세요."
 
-#: app/ui/strings.slint:159
+#: app/ui/strings.slint:161
 msgid "Offline: showing data saved %x"
 msgstr "오프라인: %x에 저장된 데이터"
 
-#: app/ui/strings.slint:160
+#: app/ui/strings.slint:162
 msgid "Too many results. Keep typing."
 msgstr "결과가 너무 많아요. 계속 입력하세요."
 
-#: app/ui/strings.slint:161
+#: app/ui/strings.slint:163
 msgid "No school found."
 msgstr "학교를 찾을 수 없어요."
 
-#: app/ui/strings.slint:162
+#: app/ui/strings.slint:164
 msgid "Your school hasn't enabled app access. Ask your school's WebUntis administrator."
 msgstr "학교에서 앱 접근을 허용하지 않았어요. 학교의 WebUntis 관리자에게 문의하세요."
 
-#: app/ui/strings.slint:163
+#: app/ui/strings.slint:165
 msgid "Sign in on the WebUntis website with Microsoft, open Profile → Sharing → Untis Mobile → Show, and paste the link under \"QR code link\"."
 msgstr "WebUntis 웹사이트에 Microsoft로 로그인한 뒤 프로필 → 공유 → Untis Mobile → 표시를 열고, 링크를 \"QR 코드 링크\"에 붙여 넣으세요."
 
-#: app/ui/strings.slint:164
+#: app/ui/strings.slint:166
 msgid "That doesn't look like a WebUntis QR link."
 msgstr "WebUntis QR 링크가 아닌 것 같아요."
 
-#: app/ui/strings.slint:166
+#: app/ui/strings.slint:168
 msgid "Due this lesson"
 msgstr "이번 수업 마감"
 
-#: app/ui/strings.slint:167
+#: app/ui/strings.slint:169
 msgid "Given this lesson"
 msgstr "이번 수업 출제"
 
-#: app/ui/strings.slint:170
+#: app/ui/strings.slint:172
 msgid "Absent"
 msgstr "결석"
 
-#: app/ui/strings.slint:171
+#: app/ui/strings.slint:173
 msgid "Late"
 msgstr "지각"
 
-#: app/ui/strings.slint:172
+#: app/ui/strings.slint:174
 msgid "Present"
 msgstr "출석"
 
-#: app/ui/strings.slint:174
+#: app/ui/strings.slint:176
 msgid "All (%x)"
 msgstr "전체 (%x)"
 
-#: app/ui/strings.slint:175
+#: app/ui/strings.slint:177
 msgid "Missing (%x)"
 msgstr "결석·지각 (%x)"
 
-#: app/ui/strings.slint:176
+#: app/ui/strings.slint:178
 msgid "Present (%x)"
 msgstr "출석 (%x)"
 
-#: app/ui/strings.slint:177
+#: app/ui/strings.slint:179
 msgid "Open (%x)"
 msgstr "미처리 (%x)"
 
-#: app/ui/strings.slint:179
+#: app/ui/strings.slint:181
 msgid "Remove mark"
 msgstr "점수 삭제"
+
+#: app/ui/strings.slint:182
+msgid "%x min"
+msgstr "%x분"
+
+#: app/ui/strings.slint:183
+msgid "Late by %x min"
+msgstr "%x분 지각"
+
+#: app/ui/strings.slint:184
+msgid "until %x"
+msgstr "%x까지"
+
+#: app/ui/strings.slint:185
+msgid "Exempt"
+msgstr "면제"
+
+#: app/ui/strings.slint:186
+msgid "At an activity"
+msgstr "행사 참여 중"
+
+#: app/ui/strings.slint:187
+msgid "At an exam"
+msgstr "시험 중"
+
+#: app/ui/strings.slint:189
+msgid "Waiting to be sent: %x"
+msgstr "전송 대기: %x"
+
+#: app/ui/strings.slint:190
+msgid "Offline: changes are kept on this device and sent once you are online."
+msgstr "오프라인: 변경 사항은 이 기기에 저장되며 온라인 상태가 되면 전송됩니다."
+
+#: app/ui/strings.slint:193
+msgid "%x recipients"
+msgstr "받는 사람 %x명"
+
+#: app/ui/strings.slint:194
+msgid "Message sent"
+msgstr "메시지를 보냈습니다"
+
+#: app/ui/strings.slint:196
+msgid "Parents"
+msgstr "학부모"
+
+#: app/ui/strings.slint:197
+msgid "Staff"
+msgstr "교직원"
 
 #: app/ui/timetable.slint:492
 msgid "Week view"

@@ -1,122 +1,214 @@
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: nl\n"
 
-#: app/ui/app.slint:173
+#: app/ui/absence.slint:34
+msgid "Late by"
+msgstr "Te laat met"
+
+#: app/ui/absence.slint:43
+msgid "Absent until"
+msgstr "Afwezig tot"
+
+#: app/ui/absence.slint:47
+msgid "End of lesson"
+msgstr "Einde les"
+
+#: app/ui/absence.slint:47
+msgid "End of day"
+msgstr "Einde dag"
+
+#: app/ui/absence.slint:52
+msgid "Reason"
+msgstr "Reden"
+
+#: app/ui/absence.slint:61
+msgid "Note"
+msgstr "Notitie"
+
+#: app/ui/absence.slint:65 app/ui/register.slint:373
+msgid "Note (optional)"
+msgstr "Opmerking (optioneel)"
+
+#: app/ui/absence.slint:68
+msgid "Save"
+msgstr "Opslaan"
+
+#: app/ui/absence.slint:76
+msgid "Mark present"
+msgstr "Aanwezig melden"
+
+#: app/ui/app.slint:175
 msgid "Today | My timetable"
 msgstr "Vandaag | Mijn rooster"
 
-#: app/ui/app.slint:351 app/ui/app.slint:779 app/ui/app.slint:911
-#: app/ui/app.slint:351 app/ui/app.slint:779 app/ui/app.slint:911 app/ui/strings.slint:165
+#: app/ui/app.slint:353 app/ui/app.slint:786 app/ui/app.slint:931
+#: app/ui/app.slint:353 app/ui/app.slint:786 app/ui/app.slint:931 app/ui/strings.slint:167
 msgid "Homework"
 msgstr "Huiswerk"
 
-#: app/ui/app.slint:357 app/ui/app.slint:781 app/ui/register.slint:201
+#: app/ui/app.slint:359 app/ui/app.slint:788 app/ui/register.slint:289
 msgid "Exams"
 msgstr "Toetsen"
 
-#: app/ui/app.slint:364 app/ui/app.slint:634 app/ui/app.slint:780
+#: app/ui/app.slint:366 app/ui/app.slint:641 app/ui/app.slint:787
 msgid "Class register"
 msgstr "Klassenboek"
 
-#: app/ui/app.slint:371 app/ui/app.slint:782 app/ui/register.slint:76
+#: app/ui/app.slint:373 app/ui/app.slint:789 app/ui/register.slint:81
 msgid "Grades"
 msgstr "Cijfers"
 
-#: app/ui/app.slint:376 app/ui/app.slint:775
+#: app/ui/app.slint:378 app/ui/app.slint:782
 msgid "Lesson topics"
 msgstr "Lesinhoud"
 
-#: app/ui/app.slint:385 app/ui/strings.slint:180
-msgid "Absences of my class"
-msgstr "Afwezigheid van mijn klas"
+#: app/ui/app.slint:387 app/ui/strings.slint:199
+msgid "My class"
+msgstr "Mijn klas"
 
-#: app/ui/app.slint:386 app/ui/app.slint:634 app/ui/excuses.slint:15
-#: app/ui/app.slint:386 app/ui/app.slint:634 app/ui/excuses.slint:15
+#: app/ui/app.slint:388 app/ui/app.slint:641 app/ui/excuses.slint:16
+#: app/ui/app.slint:388 app/ui/app.slint:641 app/ui/excuses.slint:16
 msgid "Beta"
 msgstr "Bèta"
 
-#: app/ui/app.slint:392 app/ui/app.slint:783
+#: app/ui/app.slint:393 app/ui/app.slint:793
+msgid "Parents' day"
+msgstr "Ouderavond"
+
+#: app/ui/app.slint:399 app/ui/app.slint:790
 msgid "My absences"
 msgstr "Mijn afwezigheid"
 
-#: app/ui/app.slint:397 app/ui/app.slint:776
+#: app/ui/app.slint:404 app/ui/app.slint:783
 msgid "Office hours"
 msgstr "Spreekuren"
 
-#: app/ui/app.slint:403 app/ui/app.slint:784
+#: app/ui/app.slint:410 app/ui/app.slint:791 app/ui/register.slint:280
 msgid "Class services"
 msgstr "Klassendiensten"
 
-#: app/ui/app.slint:408 app/ui/app.slint:785
+#: app/ui/app.slint:415 app/ui/app.slint:792
 msgid "Messages"
 msgstr "Berichten"
 
-#: app/ui/app.slint:413 app/ui/app.slint:786 app/ui/strings.slint:61
+#: app/ui/app.slint:420 app/ui/app.slint:794 app/ui/strings.slint:63
 msgid "Messages of the day"
 msgstr "Mededelingen"
 
-#: app/ui/app.slint:421 app/ui/app.slint:777
+#: app/ui/app.slint:428 app/ui/app.slint:784
 msgid "School calendar"
 msgstr "Jaarkalender"
 
-#: app/ui/app.slint:426 app/ui/app.slint:778
+#: app/ui/app.slint:433 app/ui/app.slint:785
 msgid "Free rooms"
 msgstr "Vrije lokalen"
 
-#: app/ui/app.slint:520 app/ui/pages.slint:348
+#: app/ui/app.slint:527 app/ui/pages.slint:393
 msgid "Settings"
 msgstr "Instellingen"
 
-#: app/ui/app.slint:525
+#: app/ui/app.slint:532
 msgid "Add account"
 msgstr "Account toevoegen"
 
-#: app/ui/app.slint:548 app/ui/strings.slint:111
+#: app/ui/app.slint:555 app/ui/strings.slint:113
 msgid "Version"
 msgstr "Versie"
 
-#: app/ui/app.slint:555 app/ui/strings.slint:112
+#: app/ui/app.slint:562 app/ui/strings.slint:114
 msgid "License"
 msgstr "Licentie"
 
-#: app/ui/app.slint:563 app/ui/strings.slint:114
+#: app/ui/app.slint:570 app/ui/strings.slint:116
 msgid "Stundo is not affiliated with Untis GmbH."
 msgstr "Stundo is niet verbonden aan Untis GmbH."
 
-#: app/ui/app.slint:572
+#: app/ui/app.slint:579
 msgid "Sign out"
 msgstr "Afmelden"
 
-#: app/ui/app.slint:874 app/ui/pages.slint:125
+#: app/ui/app.slint:883 app/ui/strings.slint:191
+msgid "New message"
+msgstr "Nieuw bericht"
+
+#: app/ui/app.slint:893 app/ui/pages.slint:170
 msgid "Grade calculator"
 msgstr "Cijfercalculator"
 
-#: app/ui/app.slint:916
+#: app/ui/app.slint:936
 msgid "This lesson"
 msgstr "Deze les"
 
-#: app/ui/app.slint:916
+#: app/ui/app.slint:936
 msgid "Pending"
 msgstr "Open"
 
-#: app/ui/app.slint:943 app/ui/strings.slint:58
+#: app/ui/app.slint:963 app/ui/strings.slint:60
 msgid "No homework"
 msgstr "Geen huiswerk"
 
-#: app/ui/app.slint:949
+#: app/ui/app.slint:969
 msgid "There is no homework for this lesson"
 msgstr "Er is geen huiswerk voor deze les"
 
-#: app/ui/app.slint:949
+#: app/ui/app.slint:969
 msgid "There is no open homework for this subject"
 msgstr "Er staat geen huiswerk open voor dit vak"
 
-#: app/ui/excuses.slint:32
+#: app/ui/compose.slint:38
+msgid "To"
+msgstr "Aan"
+
+#: app/ui/compose.slint:53
+msgid "Search for a name"
+msgstr "Zoek een naam"
+
+#: app/ui/compose.slint:85
+msgid "Subject"
+msgstr "Onderwerp"
+
+#: app/ui/compose.slint:91
+msgid "Message"
+msgstr "Bericht"
+
+#: app/ui/compose.slint:99
+msgid "Ask for a read confirmation"
+msgstr "Leesbevestiging vragen"
+
+#: app/ui/compose.slint:103
+msgid "Don't allow replies"
+msgstr "Geen antwoorden toestaan"
+
+#: app/ui/compose.slint:107
+msgid "Send"
+msgstr "Versturen"
+
+#: app/ui/excuses.slint:24
+msgid "Absences"
+msgstr "Afwezigheden"
+
+#: app/ui/excuses.slint:24 app/ui/register.slint:81
+msgid "Entries"
+msgstr "Aantekeningen"
+
+#: app/ui/excuses.slint:29 app/ui/strings.slint:152
+msgid "1 week"
+msgstr "1 week"
+
+#: app/ui/excuses.slint:29
+msgid "4 weeks"
+msgstr "4 weken"
+
+#: app/ui/excuses.slint:29
+msgid "3 months"
+msgstr "3 maanden"
+
+#: app/ui/excuses.slint:43
 msgid "No open absences"
 msgstr "Geen openstaande afwezigheden"
 
-#: app/ui/excuses.slint:32 app/ui/picklist.slint:203 app/ui/strings.slint:155
-#: app/ui/excuses.slint:32 app/ui/picklist.slint:203 app/ui/strings.slint:155
+#: app/ui/excuses.slint:43 app/ui/picklist.slint:203 app/ui/strings.slint:157
+#: app/ui/excuses.slint:43 app/ui/picklist.slint:203 app/ui/strings.slint:157
 msgid "Nothing here yet"
 msgstr "Hier staat nog niets"
 
@@ -180,167 +272,207 @@ msgstr "Open in WebUntis je profiel, ga naar het tabblad 'Delen' en laat de QR-c
 msgid "Scan QR code"
 msgstr "QR-code scannen"
 
-#: app/ui/pages.slint:149
+#: app/ui/pages.slint:134 app/ui/strings.slint:192
+msgid "Reply"
+msgstr "Beantwoorden"
+
+#: app/ui/pages.slint:194
 msgid "Average"
 msgstr "Gemiddelde"
 
-#: app/ui/pages.slint:170
+#: app/ui/pages.slint:215
 msgid "Grading scale"
 msgstr "Cijferschaal"
 
-#: app/ui/pages.slint:184
+#: app/ui/pages.slint:229
 msgid "Target average"
 msgstr "Streefgemiddelde"
 
-#: app/ui/pages.slint:198
+#: app/ui/pages.slint:243
 msgid "Add a possible mark"
 msgstr "Mogelijk cijfer toevoegen"
 
-#: app/ui/pages.slint:364
+#: app/ui/pages.slint:409
 msgid "Notify about changes"
 msgstr "Melding bij wijzigingen"
 
-#: app/ui/pages.slint:365
+#: app/ui/pages.slint:410
 msgid "Substitutions, cancellations, room changes and new exams"
 msgstr "Vervangingen, uitval, lokaalwijzigingen en nieuwe toetsen"
 
-#: app/ui/pages.slint:372
+#: app/ui/pages.slint:417
 msgid "Check every"
 msgstr "Controleren elke"
 
-#: app/ui/pages.slint:404
+#: app/ui/pages.slint:449
 msgid "Homework reminders"
 msgstr "Huiswerkherinneringen"
 
-#: app/ui/pages.slint:405
+#: app/ui/pages.slint:450
 msgid "For homework that isn't ticked off yet"
 msgstr "Voor huiswerk dat nog niet is afgevinkt"
 
-#: app/ui/pages.slint:417
+#: app/ui/pages.slint:462
 msgid "Exam reminders"
 msgstr "Toetsherinneringen"
 
-#: app/ui/pages.slint:418
+#: app/ui/pages.slint:463
 msgid "Choose how long before each exam"
 msgstr "Kies hoe lang voor elke toets"
 
-#: app/ui/pages.slint:430
+#: app/ui/pages.slint:475
 msgid "Reminder time"
 msgstr "Tijdstip van herinnering"
 
-#: app/ui/pages.slint:462
+#: app/ui/pages.slint:507
 msgid "Export to calendar"
 msgstr "Exporteren naar agenda"
 
-#: app/ui/pages.slint:463
+#: app/ui/pages.slint:508
 msgid "Timetable of the next 8 weeks and exams as an .ics file"
 msgstr "Rooster van de komende 8 weken en toetsen als .ics-bestand"
 
-#: app/ui/pages.slint:467
+#: app/ui/pages.slint:512
 msgid "Export"
 msgstr "Exporteren"
 
-#: app/ui/pages.slint:484
+#: app/ui/pages.slint:529
 msgid "Show timetable of"
 msgstr "Rooster tonen van"
 
-#: app/ui/pages.slint:493
+#: app/ui/pages.slint:538
 msgid "Search class, teacher or room"
 msgstr "Klas, docent of lokaal zoeken"
 
-#: app/ui/register.slint:49
+#: app/ui/register.slint:54
 msgid "Delete"
 msgstr "Verwijderen"
 
-#: app/ui/register.slint:76
+#: app/ui/register.slint:81
 msgid "Attendance"
 msgstr "Aanwezigheid"
 
-#: app/ui/register.slint:76
+#: app/ui/register.slint:81
 msgid "Lesson"
 msgstr "Les"
 
-#: app/ui/register.slint:76
-msgid "Entries"
-msgstr "Aantekeningen"
-
-#: app/ui/register.slint:102
+#: app/ui/register.slint:117
 msgid "Attendance confirmed"
 msgstr "Aanwezigheid bevestigd"
 
-#: app/ui/register.slint:111
+#: app/ui/register.slint:126
 msgid "Attendance can be taken once the lesson has begun."
 msgstr "Je kunt de aanwezigheid registreren zodra de les begonnen is."
 
-#: app/ui/register.slint:134
+#: app/ui/register.slint:150
 msgid "Confirm attendance"
 msgstr "Aanwezigheid bevestigen"
 
-#: app/ui/register.slint:152 app/ui/strings.slint:46
+#: app/ui/register.slint:168 app/ui/strings.slint:46
 msgid "Lesson topic"
 msgstr "Lesinhoud"
 
-#: app/ui/register.slint:161
+#: app/ui/register.slint:177
 msgid "Save lesson topic"
 msgstr "Lesinhoud opslaan"
 
-#: app/ui/register.slint:170
+#: app/ui/register.slint:184
+msgid "Earlier topics"
+msgstr "Eerdere lesinhoud"
+
+#: app/ui/register.slint:211
 msgid "No homework given in this lesson"
 msgstr "Geen huiswerk opgegeven in deze les"
 
-#: app/ui/register.slint:182
+#: app/ui/register.slint:223
 msgid "New homework"
 msgstr "Nieuw huiswerk"
 
-#: app/ui/register.slint:185 app/ui/strings.slint:29
+#: app/ui/register.slint:226 app/ui/strings.slint:29
 msgid "Tomorrow"
 msgstr "Morgen"
 
-#: app/ui/register.slint:185
+#: app/ui/register.slint:226
 msgid "In 1 week"
 msgstr "Over 1 week"
 
-#: app/ui/register.slint:185
+#: app/ui/register.slint:226
 msgid "In 2 weeks"
 msgstr "Over 2 weken"
 
-#: app/ui/register.slint:191
+#: app/ui/register.slint:232
 msgid "Give homework"
 msgstr "Huiswerk opgeven"
 
-#: app/ui/register.slint:217
+#: app/ui/register.slint:242
+msgid "Notes for students"
+msgstr "Notities voor leerlingen"
+
+#: app/ui/register.slint:250 app/ui/strings.slint:49
+msgid "Notes for teachers"
+msgstr "Notities voor docenten"
+
+#: app/ui/register.slint:258 app/ui/strings.slint:50
+msgid "Video call"
+msgstr "Videogesprek"
+
+#: app/ui/register.slint:262
+msgid "Meeting link (optional)"
+msgstr "Vergaderlink (optioneel)"
+
+#: app/ui/register.slint:265
+msgid "Save notes"
+msgstr "Notities opslaan"
+
+#: app/ui/register.slint:271 app/ui/strings.slint:44
+msgid "Room"
+msgstr "Lokaal"
+
+#: app/ui/register.slint:307
 msgid "Exam name"
 msgstr "Naam van de toets"
 
-#: app/ui/register.slint:220
+#: app/ui/register.slint:311
 msgid "Topics (optional)"
 msgstr "Lesstof (optioneel)"
 
-#: app/ui/register.slint:223
+#: app/ui/register.slint:314 app/ui/register.slint:376
+msgid "Save changes"
+msgstr "Wijzigingen opslaan"
+
+#: app/ui/register.slint:314
 msgid "Plan exam"
 msgstr "Toets plannen"
 
-#: app/ui/register.slint:247
+#: app/ui/register.slint:321 app/ui/register.slint:382
+msgid "Cancel"
+msgstr "Annuleren"
+
+#: app/ui/register.slint:339
 msgid "No entries for this lesson"
 msgstr "Geen aantekeningen voor deze les"
 
-#: app/ui/register.slint:259
+#: app/ui/register.slint:353
+msgid "Edit entry"
+msgstr "Aantekening bewerken"
+
+#: app/ui/register.slint:353
 msgid "New entry"
 msgstr "Nieuwe aantekening"
 
-#: app/ui/register.slint:274
-msgid "Note (optional)"
-msgstr "Opmerking (optioneel)"
+#: app/ui/register.slint:362
+msgid "Entries for the whole class are visible to the class and their parents."
+msgstr "Notities voor de hele klas zijn zichtbaar voor de klas en hun ouders."
 
-#: app/ui/register.slint:277 app/ui/strings.slint:178
+#: app/ui/register.slint:376 app/ui/strings.slint:180
 msgid "Add entry"
 msgstr "Aantekening toevoegen"
 
-#: app/ui/register.slint:302
+#: app/ui/register.slint:403
 msgid "You can't enter grades for this lesson."
 msgstr "Je kunt voor deze les geen cijfers invoeren."
 
-#: app/ui/register.slint:314
+#: app/ui/register.slint:415
 msgid "New column today"
 msgstr "Nieuwe kolom vandaag"
 
@@ -550,17 +682,13 @@ msgstr "Activiteit"
 msgid "Holiday"
 msgstr "Vrij"
 
-#: app/ui/strings.slint:42 app/ui/strings.slint:108
+#: app/ui/strings.slint:42 app/ui/strings.slint:110
 msgid "Teacher"
 msgstr "Docent"
 
 #: app/ui/strings.slint:43
 msgid "instead of %x"
 msgstr "i.p.v. %x"
-
-#: app/ui/strings.slint:44
-msgid "Room"
-msgstr "Lokaal"
 
 #: app/ui/strings.slint:45
 msgid "Class"
@@ -574,389 +702,433 @@ msgstr "In te leveren huiswerk"
 msgid "Notes"
 msgstr "Notities"
 
-#: app/ui/strings.slint:49
+#: app/ui/strings.slint:51
 msgid "Lesson information"
 msgstr "Lesinformatie"
 
-#: app/ui/strings.slint:50
+#: app/ui/strings.slint:52
 msgid "Substitution note"
 msgstr "Vervangingstekst"
 
-#: app/ui/strings.slint:51
+#: app/ui/strings.slint:53
 msgid "Type"
 msgstr "Soort"
 
-#: app/ui/strings.slint:54
+#: app/ui/strings.slint:56
 msgid "Lessons today"
 msgstr "Lessen vandaag"
 
-#: app/ui/strings.slint:55
+#: app/ui/strings.slint:57
 msgid "Lessons on %x"
 msgstr "Lessen op %x"
 
-#: app/ui/strings.slint:56
+#: app/ui/strings.slint:58
 msgid "No lessons"
 msgstr "Geen lessen"
 
-#: app/ui/strings.slint:57
+#: app/ui/strings.slint:59
 msgid "No more lessons today"
 msgstr "Vandaag geen lessen meer"
 
-#: app/ui/strings.slint:59
+#: app/ui/strings.slint:61
 msgid "Homework due soon"
 msgstr "Huiswerk voor binnenkort"
 
-#: app/ui/strings.slint:60
+#: app/ui/strings.slint:62
 msgid "Upcoming exams"
 msgstr "Komende toetsen"
 
-#: app/ui/strings.slint:62 app/ui/strings.slint:124
+#: app/ui/strings.slint:64 app/ui/strings.slint:126
 msgid "Now"
 msgstr "Nu"
 
-#: app/ui/strings.slint:63
+#: app/ui/strings.slint:65
 msgid "Next"
 msgstr "Volgende"
 
-#: app/ui/strings.slint:66
+#: app/ui/strings.slint:68
 msgid "Due %x"
 msgstr "Voor %x"
 
-#: app/ui/strings.slint:67
+#: app/ui/strings.slint:69
 msgid "%x due"
 msgstr "%x open"
 
-#: app/ui/strings.slint:68
+#: app/ui/strings.slint:70
 msgid "Given %x"
 msgstr "Opgegeven %x"
 
-#: app/ui/strings.slint:69
+#: app/ui/strings.slint:71
 msgid "Done"
 msgstr "Klaar"
 
-#: app/ui/strings.slint:70
+#: app/ui/strings.slint:72
 msgid "Earlier"
 msgstr "Eerder"
 
-#: app/ui/strings.slint:73
+#: app/ui/strings.slint:75
 msgid "Upcoming"
 msgstr "Komend"
 
-#: app/ui/strings.slint:74
+#: app/ui/strings.slint:76
 msgid "Past"
 msgstr "Voorbij"
 
-#: app/ui/strings.slint:75
+#: app/ui/strings.slint:77
 msgid "Grade %x"
 msgstr "Cijfer %x"
 
-#: app/ui/strings.slint:78
+#: app/ui/strings.slint:80 app/ui/strings.slint:188
 msgid "Whole class"
 msgstr "Hele klas"
 
-#: app/ui/strings.slint:79
+#: app/ui/strings.slint:81
 msgid "Entry"
 msgstr "Aantekening"
 
-#: app/ui/strings.slint:82
+#: app/ui/strings.slint:84
 msgid "Average %x"
 msgstr "Gem. %x"
 
-#: app/ui/strings.slint:83
+#: app/ui/strings.slint:85
 msgid "not graded yet"
 msgstr "nog geen cijfer"
 
-#: app/ui/strings.slint:86
+#: app/ui/strings.slint:88
 msgid "Summary"
 msgstr "Overzicht"
 
-#: app/ui/strings.slint:87
+#: app/ui/strings.slint:89
 msgid "Absences: %x"
 msgstr "Afwezigheid: %x"
 
-#: app/ui/strings.slint:88
+#: app/ui/strings.slint:90
 msgid "excused"
 msgstr "geoorloofd"
 
-#: app/ui/strings.slint:89
+#: app/ui/strings.slint:91
 msgid "unexcused"
 msgstr "ongeoorloofd"
 
-#: app/ui/strings.slint:90
+#: app/ui/strings.slint:92
 msgid "open"
 msgstr "open"
 
-#: app/ui/strings.slint:93
+#: app/ui/strings.slint:95
 msgid "You"
 msgstr "Jij"
 
-#: app/ui/strings.slint:94
+#: app/ui/strings.slint:96
 msgid "This week"
 msgstr "Deze week"
 
-#: app/ui/strings.slint:95
+#: app/ui/strings.slint:97
 msgid "Whole school year"
 msgstr "Hele schooljaar"
 
-#: app/ui/strings.slint:98
+#: app/ui/strings.slint:100
 msgid "New"
 msgstr "Nieuw"
 
-#: app/ui/strings.slint:99
+#: app/ui/strings.slint:101
 msgid "From %x"
 msgstr "Van %x"
 
-#: app/ui/strings.slint:100
+#: app/ui/strings.slint:102
 msgid "Attachment"
 msgstr "Bijlage"
 
-#: app/ui/strings.slint:103
+#: app/ui/strings.slint:105
 msgid "School"
 msgstr "School"
 
-#: app/ui/strings.slint:104
+#: app/ui/strings.slint:106
 msgid "Server"
 msgstr "Server"
 
-#: app/ui/strings.slint:105
+#: app/ui/strings.slint:107
 msgid "User"
 msgstr "Gebruiker"
 
-#: app/ui/strings.slint:106
+#: app/ui/strings.slint:108
 msgid "Role"
 msgstr "Rol"
 
-#: app/ui/strings.slint:107
+#: app/ui/strings.slint:109
 msgid "Student"
 msgstr "Leerling"
 
-#: app/ui/strings.slint:109
+#: app/ui/strings.slint:111
 msgid "Parent"
 msgstr "Ouder"
 
-#: app/ui/strings.slint:110
+#: app/ui/strings.slint:112
 msgid "Demo mode (fictional data)"
 msgstr "Demomodus (verzonnen gegevens)"
 
-#: app/ui/strings.slint:113
+#: app/ui/strings.slint:115
 msgid "Source code"
 msgstr "Broncode"
 
-#: app/ui/strings.slint:115
+#: app/ui/strings.slint:117
 msgid "About"
 msgstr "Over"
 
-#: app/ui/strings.slint:118
+#: app/ui/strings.slint:120
 msgid "in %x days"
 msgstr "over %x dagen"
 
-#: app/ui/strings.slint:119
+#: app/ui/strings.slint:121
 msgid "Next exam: %x"
 msgstr "Volgende toets: %x"
 
-#: app/ui/strings.slint:120
+#: app/ui/strings.slint:122
 msgid "%x periods missed"
 msgstr "%x lesuren gemist"
 
-#: app/ui/strings.slint:121
+#: app/ui/strings.slint:123
 msgid "By weekday"
 msgstr "Per weekdag"
 
-#: app/ui/strings.slint:122
+#: app/ui/strings.slint:124
 msgid "Holidays"
 msgstr "Vakanties"
 
-#: app/ui/strings.slint:123
+#: app/ui/strings.slint:125
 msgid "School year %x"
 msgstr "Schooljaar %x"
 
-#: app/ui/strings.slint:125
+#: app/ui/strings.slint:127
 msgid "Period %x"
 msgstr "Lesuur %x"
 
-#: app/ui/strings.slint:126
+#: app/ui/strings.slint:128
 msgid "No free rooms at this time"
 msgstr "Op dit moment geen vrije lokalen"
 
-#: app/ui/strings.slint:127
+#: app/ui/strings.slint:129
 msgid "weekly"
 msgstr "wekelijks"
 
-#: app/ui/strings.slint:128
+#: app/ui/strings.slint:130
 msgid "You need %x on the next exam"
 msgstr "Je hebt een %x nodig voor de volgende toets"
 
-#: app/ui/strings.slint:129
+#: app/ui/strings.slint:131
 msgid "Not reachable with one more exam"
 msgstr "Niet haalbaar met nog één toets"
 
-#: app/ui/strings.slint:130
+#: app/ui/strings.slint:132
 msgid "Target already reached"
 msgstr "Doel al bereikt"
 
-#: app/ui/strings.slint:131
+#: app/ui/strings.slint:133
 msgid "Exported %x entries"
 msgstr "%x items geëxporteerd"
 
-#: app/ui/strings.slint:132
+#: app/ui/strings.slint:134
 msgid "Export failed"
 msgstr "Exporteren mislukt"
 
-#: app/ui/strings.slint:133
+#: app/ui/strings.slint:135
 msgid "Classes"
 msgstr "Klassen"
 
-#: app/ui/strings.slint:134
+#: app/ui/strings.slint:136 app/ui/strings.slint:198
 msgid "Teachers"
 msgstr "Docenten"
 
-#: app/ui/strings.slint:135
+#: app/ui/strings.slint:137
 msgid "Rooms"
 msgstr "Lokalen"
 
-#: app/ui/strings.slint:136
+#: app/ui/strings.slint:138 app/ui/strings.slint:195
 msgid "Students"
 msgstr "Leerlingen"
 
-#: app/ui/strings.slint:137
+#: app/ui/strings.slint:139
 msgid "Your class"
 msgstr "Jouw klas"
 
-#: app/ui/strings.slint:138
+#: app/ui/strings.slint:140
 msgid "Downloading…"
 msgstr "Downloaden…"
 
-#: app/ui/strings.slint:139
+#: app/ui/strings.slint:141
 msgid "All"
 msgstr "Alle"
 
-#: app/ui/strings.slint:140
+#: app/ui/strings.slint:142
 msgid "No marks yet"
 msgstr "Nog geen cijfers"
 
-#: app/ui/strings.slint:141
+#: app/ui/strings.slint:143
 msgid "possible"
 msgstr "mogelijk"
 
-#: app/ui/strings.slint:142
+#: app/ui/strings.slint:144
 msgid "weight %x"
 msgstr "weging %x"
 
-#: app/ui/strings.slint:143
+#: app/ui/strings.slint:145
 msgid "Active"
 msgstr "Actief"
 
-#: app/ui/strings.slint:144
+#: app/ui/strings.slint:146
 msgid "Homework given"
 msgstr "Opgegeven huiswerk"
 
-#: app/ui/strings.slint:145
+#: app/ui/strings.slint:147
 msgid "Homework due tomorrow: %x"
 msgstr "Huiswerk voor morgen: %x"
 
-#: app/ui/strings.slint:146
+#: app/ui/strings.slint:148
 msgid "Exam tomorrow: %x"
 msgstr "Toets morgen: %x"
 
-#: app/ui/strings.slint:147
+#: app/ui/strings.slint:149
 msgid "Exam in %n days: %x"
 msgstr "Toets over %n dagen: %x"
 
-#: app/ui/strings.slint:148
+#: app/ui/strings.slint:150
 msgid "%x days"
 msgstr "%x dagen"
 
-#: app/ui/strings.slint:149
+#: app/ui/strings.slint:151
 msgid "1 day"
 msgstr "1 dag"
 
-#: app/ui/strings.slint:150
-msgid "1 week"
-msgstr "1 week"
-
-#: app/ui/strings.slint:151
+#: app/ui/strings.slint:153
 msgid "2 weeks"
 msgstr "2 weken"
 
-#: app/ui/strings.slint:152
+#: app/ui/strings.slint:154
 msgid "Homework due in %n days: %x"
 msgstr "Huiswerk over %n dagen: %x"
 
-#: app/ui/strings.slint:156
+#: app/ui/strings.slint:158
 msgid "Not available for your account"
 msgstr "Niet beschikbaar voor je account"
 
-#: app/ui/strings.slint:157
+#: app/ui/strings.slint:159
 msgid "Could not reach the server. Check your connection."
 msgstr "Server niet bereikbaar. Controleer je verbinding."
 
-#: app/ui/strings.slint:158
+#: app/ui/strings.slint:160
 msgid "Login failed. Check username and password."
 msgstr "Inloggen mislukt. Controleer je gebruikersnaam en wachtwoord."
 
-#: app/ui/strings.slint:159
+#: app/ui/strings.slint:161
 msgid "Offline: showing data saved %x"
 msgstr "Offline: gegevens van %x"
 
-#: app/ui/strings.slint:160
+#: app/ui/strings.slint:162
 msgid "Too many results. Keep typing."
 msgstr "Te veel resultaten. Typ verder."
 
-#: app/ui/strings.slint:161
+#: app/ui/strings.slint:163
 msgid "No school found."
 msgstr "Geen school gevonden."
 
-#: app/ui/strings.slint:162
+#: app/ui/strings.slint:164
 msgid "Your school hasn't enabled app access. Ask your school's WebUntis administrator."
 msgstr "Je school heeft app-toegang niet ingeschakeld. Vraag het aan de WebUntis-beheerder van je school."
 
-#: app/ui/strings.slint:163
+#: app/ui/strings.slint:165
 msgid "Sign in on the WebUntis website with Microsoft, open Profile → Sharing → Untis Mobile → Show, and paste the link under \"QR code link\"."
 msgstr "Log op de WebUntis-website in met Microsoft, open Profiel → Delen → Untis Mobile → Tonen en plak de link onder \"QR-codelink\"."
 
-#: app/ui/strings.slint:164
+#: app/ui/strings.slint:166
 msgid "That doesn't look like a WebUntis QR link."
 msgstr "Dat lijkt geen WebUntis-QR-link."
 
-#: app/ui/strings.slint:166
+#: app/ui/strings.slint:168
 msgid "Due this lesson"
 msgstr "Voor deze les"
 
-#: app/ui/strings.slint:167
+#: app/ui/strings.slint:169
 msgid "Given this lesson"
 msgstr "Opgegeven in deze les"
 
-#: app/ui/strings.slint:170
+#: app/ui/strings.slint:172
 msgid "Absent"
 msgstr "Afwezig"
 
-#: app/ui/strings.slint:171
+#: app/ui/strings.slint:173
 msgid "Late"
 msgstr "Te laat"
 
-#: app/ui/strings.slint:172
+#: app/ui/strings.slint:174
 msgid "Present"
 msgstr "Aanwezig"
 
-#: app/ui/strings.slint:174
+#: app/ui/strings.slint:176
 msgid "All (%x)"
 msgstr "Alle (%x)"
 
-#: app/ui/strings.slint:175
+#: app/ui/strings.slint:177
 msgid "Missing (%x)"
 msgstr "Ontbrekend (%x)"
 
-#: app/ui/strings.slint:176
+#: app/ui/strings.slint:178
 msgid "Present (%x)"
 msgstr "Aanwezig (%x)"
 
-#: app/ui/strings.slint:177
+#: app/ui/strings.slint:179
 msgid "Open (%x)"
 msgstr "Open (%x)"
 
-#: app/ui/strings.slint:179
+#: app/ui/strings.slint:181
 msgid "Remove mark"
 msgstr "Cijfer verwijderen"
+
+#: app/ui/strings.slint:182
+msgid "%x min"
+msgstr "%x min"
+
+#: app/ui/strings.slint:183
+msgid "Late by %x min"
+msgstr "%x min te laat"
+
+#: app/ui/strings.slint:184
+msgid "until %x"
+msgstr "tot %x"
+
+#: app/ui/strings.slint:185
+msgid "Exempt"
+msgstr "Vrijgesteld"
+
+#: app/ui/strings.slint:186
+msgid "At an activity"
+msgstr "Bij een activiteit"
+
+#: app/ui/strings.slint:187
+msgid "At an exam"
+msgstr "Bij een toets"
+
+#: app/ui/strings.slint:189
+msgid "Waiting to be sent: %x"
+msgstr "Wacht op verzending: %x"
+
+#: app/ui/strings.slint:190
+msgid "Offline: changes are kept on this device and sent once you are online."
+msgstr "Offline: wijzigingen blijven op dit apparaat en worden verstuurd zodra je online bent."
+
+#: app/ui/strings.slint:193
+msgid "%x recipients"
+msgstr "%x ontvangers"
+
+#: app/ui/strings.slint:194
+msgid "Message sent"
+msgstr "Bericht verstuurd"
+
+#: app/ui/strings.slint:196
+msgid "Parents"
+msgstr "Ouders"
+
+#: app/ui/strings.slint:197
+msgid "Staff"
+msgstr "Personeel"
 
 #: app/ui/timetable.slint:492
 msgid "Week view"

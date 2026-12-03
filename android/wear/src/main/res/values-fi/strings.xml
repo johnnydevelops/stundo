@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_label">Lukujärjestys</string>
+    <string name="tile_description">Nykyinen tai seuraava tuntisi ja mitä sen jälkeen tulee</string>
+    <string name="complication_label">Seuraava tunti</string>
+    <string name="now">Nyt</string>
+    <string name="next">Seuraava</string>
+    <string name="today">Tänään</string>
+    <string name="tomorrow">Huomenna</string>
+    <string name="homework">Läksyt</string>
+    <string name="exams">Kokeet</string>
+    <string name="no_data">Avaa Stundo puhelimellasi</string>
+    <string name="no_data_hint">Lukujärjestyksesi näkyy tässä, kun Stundo on ladannut sen puhelimellasi.</string>
+    <string name="no_lessons">Ei tulevia tunteja</string>
+    <string name="no_homework">Ei tekemättömiä läksyjä</string>
+    <string name="no_exams">Ei tulevia kokeita</string>
+    <string name="cancelled">Peruttu</string>
+    <string name="preview_subject">Fysiikka</string>
+    <string name="exam">Koe</string>
+    <string name="until">%s asti</string>
+    <string name="updated">Päivitetty %s</string>
+    <string name="exam_today">Tänään</string>
+    <string name="exam_tomorrow">Huomenna</string>
+    <plurals name="exam_in_days">
+        <item quantity="one">%d päivän päästä</item>
+        <item quantity="other">%d päivän päästä</item>
+    </plurals>
+</resources>

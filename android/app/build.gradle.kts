@@ -5,27 +5,12 @@ plugins {
     id("com.android.application")
 }
 
-// The Cargo workspace is the parent of `android/`.
-val workspaceDir: File = rootProject.projectDir.parentFile
-
-/** `version` from `[workspace.package]` in the root Cargo.toml. */
-val appVersion: String = Regex("""(?m)^version\s*=\s*"([^"]+)"""")
-    .find(workspaceDir.resolve("Cargo.toml").readText())
-    ?.groupValues?.get(1) ?: "0.0.0"
-
-/** 1.2.3 -> 10203 */
-val appVersionCode: Int = appVersion.split(".").map { it.takeWhile(Char::isDigit).toIntOrNull() ?: 0 }
-    .let { (it + listOf(0, 0, 0)).take(3) }
-    .let { (major, minor, patch) -> major * 10000 + minor * 100 + patch }
-    .coerceAtLeast(1)
-
-// Release signing: android/keystore.properties (gitignored) points at android/release.keystore.
-val keystorePropsFile: File = rootProject.file("keystore.properties")
-val keystoreProps = Properties().apply {
-    if (keystorePropsFile.isFile) keystorePropsFile.inputStream().use { load(it) }
-}
-val hasReleaseKey = keystorePropsFile.isFile &&
-    listOf("storeFile", "storePassword", "keyAlias", "keyPassword").all { keystoreProps.getProperty(it) != null }
+// Version and release key: see the root build.gradle.kts (shared with :wear).
+val workspaceDir: File by rootProject.extra
+val appVersion: String by rootProject.extra
+val appVersionCode: Int by rootProject.extra
+val keystoreProps: Properties by rootProject.extra
+val hasReleaseKey: Boolean by rootProject.extra
 
 android {
     namespace = "dev.johnnydevelops.stundo"
@@ -82,6 +67,8 @@ dependencies {
     implementation("androidx.core:core-ktx:1.17.0")
     implementation("androidx.work:work-runtime-ktx:2.11.2")
     implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
+    // Data Layer: hands watch.json to the Wear OS app (WatchSync).
+    implementation("com.google.android.gms:play-services-wearable:20.0.1")
 }
 
 // ---------------------------------------------------------------------------
@@ -154,19 +141,3 @@ androidComponents {
         variant.sources.jniLibs?.addGeneratedSourceDirectory(task, CargoNdkTask::outDir)
     }
 }
-
-// Release builds must be signed with the project key: fail early and clearly without it.
-val checkReleaseSigning = tasks.register("checkReleaseSigning") {
-    val ok = hasReleaseKey
-    val path = keystorePropsFile.path
-    doLast {
-        if (!ok) {
-            throw GradleException(
-                "Release signing is not configured: $path is missing or incomplete.\n" +
-                    "It needs storeFile, storePassword, keyAlias and keyPassword " +
-                    "(see README, \"Android\")."
-            )
-        }
-    }
-}
-tasks.matching { it.name == "preReleaseBuild" }.configureEach { dependsOn(checkReleaseSigning) }

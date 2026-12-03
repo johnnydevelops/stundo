@@ -103,7 +103,8 @@ pub trait Platform: Send + Sync {
     fn supports_change_notifications(&self) -> bool {
         true
     }
-    /// Tells the home-screen widget to redraw from the latest cached data.
+    /// Tells the home-screen widget to redraw from the latest cached data, and hands
+    /// the latest `watch.json` ([`crate::watch`]) to a paired watch.
     fn refresh_widget(&self);
 
     /// Where exported/downloaded files go (must be shareable via `share_file`).

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_label">Plan lekcji</string>
+    <string name="tile_description">Twoja bieżąca lub następna lekcja i to, co potem</string>
+    <string name="complication_label">Następna lekcja</string>
+    <string name="now">Teraz</string>
+    <string name="next">Następnie</string>
+    <string name="today">Dziś</string>
+    <string name="tomorrow">Jutro</string>
+    <string name="homework">Zadania</string>
+    <string name="exams">Sprawdziany</string>
+    <string name="no_data">Otwórz Stundo na telefonie</string>
+    <string name="no_data_hint">Plan lekcji pojawi się tutaj, gdy Stundo wczyta go na telefonie.</string>
+    <string name="no_lessons">Brak nadchodzących lekcji</string>
+    <string name="no_homework">Brak otwartych zadań</string>
+    <string name="no_exams">Brak nadchodzących sprawdzianów</string>
+    <string name="cancelled">Odwołane</string>
+    <string name="preview_subject">Fizyka</string>
+    <string name="exam">Sprawdzian</string>
+    <string name="until">do %s</string>
+    <string name="updated">Zaktualizowano %s</string>
+    <string name="exam_today">Dziś</string>
+    <string name="exam_tomorrow">Jutro</string>
+    <plurals name="exam_in_days">
+        <item quantity="one">Za %d dzień</item>
+        <item quantity="few">Za %d dni</item>
+        <item quantity="many">Za %d dni</item>
+        <item quantity="other">Za %d dnia</item>
+    </plurals>
+</resources>

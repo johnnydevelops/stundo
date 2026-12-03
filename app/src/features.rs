@@ -137,7 +137,11 @@ pub fn wire(ui: &AppWindow) {
     // --- lists ---
     app.on_row_toggled(|kind, action, value| {
         if kind == ListKind::Homework {
-            store().set_homework_done(homework_id(action), value);
+            let id = homework_id(action);
+            store().set_homework_done(id, value);
+            if crate::watch::set_homework_done(store().dir(), id, value) {
+                crate::platform::get().refresh_widget();
+            }
             with_ui_now(|ui| {
                 refresh_homework(ui);
                 if let Some(hw) = st(|s| s.homework.clone()) {

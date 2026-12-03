@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_label">Schema</string>
+    <string name="tile_description">Din pågående eller nästa lektion och vad som kommer sedan</string>
+    <string name="complication_label">Nästa lektion</string>
+    <string name="now">Nu</string>
+    <string name="next">Nästa</string>
+    <string name="today">Idag</string>
+    <string name="tomorrow">Imorgon</string>
+    <string name="homework">Läxor</string>
+    <string name="exams">Prov</string>
+    <string name="no_data">Öppna Stundo på din telefon</string>
+    <string name="no_data_hint">Ditt schema visas här när Stundo på din telefon har laddat det.</string>
+    <string name="no_lessons">Inga kommande lektioner</string>
+    <string name="no_homework">Inga ogjorda läxor</string>
+    <string name="no_exams">Inga kommande prov</string>
+    <string name="cancelled">Inställd</string>
+    <string name="preview_subject">Fysik</string>
+    <string name="exam">Prov</string>
+    <string name="until">till %s</string>
+    <string name="updated">Uppdaterad %s</string>
+    <string name="exam_today">Idag</string>
+    <string name="exam_tomorrow">Imorgon</string>
+    <plurals name="exam_in_days">
+        <item quantity="one">Om %d dag</item>
+        <item quantity="other">Om %d dagar</item>
+    </plurals>
+</resources>

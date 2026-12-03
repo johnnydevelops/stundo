@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_label">시간표</string>
+    <string name="tile_description">지금 또는 다음 수업과 그 이후 일정</string>
+    <string name="complication_label">다음 수업</string>
+    <string name="now">지금</string>
+    <string name="next">다음</string>
+    <string name="today">오늘</string>
+    <string name="tomorrow">내일</string>
+    <string name="homework">숙제</string>
+    <string name="exams">시험</string>
+    <string name="no_data">휴대폰에서 Stundo를 여세요</string>
+    <string name="no_data_hint">휴대폰의 Stundo가 시간표를 불러오면 여기에 표시돼요.</string>
+    <string name="no_lessons">예정된 수업 없음</string>
+    <string name="no_homework">남은 숙제 없음</string>
+    <string name="no_exams">예정된 시험 없음</string>
+    <string name="cancelled">휴강</string>
+    <string name="preview_subject">물리</string>
+    <string name="exam">시험</string>
+    <string name="until">%s까지</string>
+    <string name="updated">%s 업데이트됨</string>
+    <string name="exam_today">오늘</string>
+    <string name="exam_tomorrow">내일</string>
+    <plurals name="exam_in_days">
+        <item quantity="other">%d일 후</item>
+    </plurals>
+</resources>

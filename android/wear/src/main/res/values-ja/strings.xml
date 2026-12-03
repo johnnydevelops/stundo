@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_label">時間割</string>
+    <string name="tile_description">現在または次の授業とその後の予定</string>
+    <string name="complication_label">次の授業</string>
+    <string name="now">現在</string>
+    <string name="next">次</string>
+    <string name="today">今日</string>
+    <string name="tomorrow">明日</string>
+    <string name="homework">宿題</string>
+    <string name="exams">テスト</string>
+    <string name="no_data">スマホで Stundo を開いてください</string>
+    <string name="no_data_hint">スマホの Stundo で読み込むと、ここに時間割が表示されます。</string>
+    <string name="no_lessons">今後の授業はありません</string>
+    <string name="no_homework">未完了の宿題はありません</string>
+    <string name="no_exams">今後のテストはありません</string>
+    <string name="cancelled">休講</string>
+    <string name="preview_subject">物理</string>
+    <string name="exam">テスト</string>
+    <string name="until">%s まで</string>
+    <string name="updated">%s に更新</string>
+    <string name="exam_today">今日</string>
+    <string name="exam_tomorrow">明日</string>
+    <plurals name="exam_in_days">
+        <item quantity="other">%d日後</item>
+    </plurals>
+</resources>

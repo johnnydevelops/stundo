@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Merged with the keys Xcode generates (GENERATE_INFOPLIST_FILE, INFOPLIST_KEY_*). -->
+<plist version="1.0">
+<dict>
+	<!-- Read by SnapshotStore (StundoWatchShared). -->
+	<key>StundoAppGroup</key>
+	<string>group.$(STUNDO_BUNDLE_ID)</string>
+	<key>WKApplication</key>
+	<true/>
+	<key>WKCompanionAppBundleIdentifier</key>
+	<string>$(STUNDO_BUNDLE_ID)</string>
+</dict>
+</plist>

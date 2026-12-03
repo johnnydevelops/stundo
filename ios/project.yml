@@ -4,12 +4,17 @@ options:
   bundleIdPrefix: dev.johnnydevelops
   deploymentTarget:
     iOS: "16.0"
+    watchOS: "10.0"
+  developmentLanguage: en
 settings:
   base:
     DEVELOPMENT_TEAM: P6W2HPMYUF
     CODE_SIGN_STYLE: Automatic
     MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "3"
+    # The iPhone app's bundle id; the watch app, its complications and the App Group
+    # derive theirs from it (scripts/ios.sh overrides it with STUNDO_BUNDLE).
+    STUNDO_BUNDLE_ID: dev.johnnydevelops.stundo
 targets:
   Stundo:
     type: application
@@ -43,7 +48,7 @@ targets:
                 UISceneDelegateClassName: SlintWindowSceneDelegate
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.johnnydevelops.stundo
+        PRODUCT_BUNDLE_IDENTIFIER: $(STUNDO_BUNDLE_ID)
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         LIBRARY_SEARCH_PATHS: $(BUILT_PRODUCTS_DIR)/rust
@@ -64,7 +69,68 @@ targets:
       - sdk: SystemConfiguration.framework
       - sdk: UserNotifications.framework
       - sdk: WebKit.framework
+      - sdk: WatchConnectivity.framework
+      # The Apple Watch app, embedded in Stundo.app/Watch.
+      - target: StundoWatch
     preBuildScripts:
       - name: Build Rust
         script: '"$SRCROOT/build-rust.sh"'
         basedOnDependencyAnalysis: false
+
+  # Apple Watch app (single-target watchOS app, embedded in the iOS app). It shows the
+  # snapshot the phone sends (app/src/watch.rs -> Stundo/WatchBridge.m).
+  StundoWatch:
+    type: application
+    platform: watchOS
+    sources:
+      - path: StundoWatch
+      - path: StundoWatchShared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(STUNDO_BUNDLE_ID).watchkitapp
+        PRODUCT_NAME: StundoWatch
+        INFOPLIST_FILE: StundoWatch/Info.plist
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Stundo
+        CODE_SIGN_ENTITLEMENTS: StundoWatch/StundoWatch.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        TARGETED_DEVICE_FAMILY: "4"
+        SWIFT_VERSION: "5.0"
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+        SWIFT_EMIT_LOC_STRINGS: YES
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
+        DEAD_CODE_STRIPPING: YES
+      configs:
+        # The sample snapshot (STUNDO_WATCH_SAMPLE=1) is for Debug builds only.
+        Release:
+          EXCLUDED_SOURCE_FILE_NAMES: sample-watch.json
+    dependencies:
+      - sdk: WatchConnectivity.framework
+      - sdk: WidgetKit.framework
+      - target: StundoWatchWidgets
+
+  # Complications (WidgetKit accessory widgets), embedded in the watch app.
+  StundoWatchWidgets:
+    type: app-extension
+    platform: watchOS
+    sources:
+      - path: StundoWatchWidgets
+      - path: StundoWatchShared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(STUNDO_BUNDLE_ID).watchkitapp.widgets
+        INFOPLIST_FILE: StundoWatchWidgets/Info.plist
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Stundo
+        CODE_SIGN_ENTITLEMENTS: StundoWatchWidgets/StundoWatchWidgets.entitlements
+        TARGETED_DEVICE_FAMILY: "4"
+        SWIFT_VERSION: "5.0"
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+        SWIFT_EMIT_LOC_STRINGS: YES
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
+        DEAD_CODE_STRIPPING: YES
+        SKIP_INSTALL: YES
+    dependencies:
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework

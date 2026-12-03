@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_label">課表</string>
+    <string name="tile_description">你目前或下一節課，以及之後的課</string>
+    <string name="complication_label">下一節課</string>
+    <string name="now">現在</string>
+    <string name="next">接下來</string>
+    <string name="today">今天</string>
+    <string name="tomorrow">明天</string>
+    <string name="homework">作業</string>
+    <string name="exams">考試</string>
+    <string name="no_data">在手機上開啟 Stundo</string>
+    <string name="no_data_hint">手機上的 Stundo 載入課表後，就會顯示在這裡。</string>
+    <string name="no_lessons">接下來沒有課</string>
+    <string name="no_homework">沒有未完成的作業</string>
+    <string name="no_exams">沒有即將到來的考試</string>
+    <string name="cancelled">停課</string>
+    <string name="preview_subject">物理</string>
+    <string name="exam">考試</string>
+    <string name="until">到 %s</string>
+    <string name="updated">更新於 %s</string>
+    <string name="exam_today">今天</string>
+    <string name="exam_tomorrow">明天</string>
+    <plurals name="exam_in_days">
+        <item quantity="other">%d 天後</item>
+    </plurals>
+</resources>

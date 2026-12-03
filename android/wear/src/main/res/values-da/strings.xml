@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_label">Skema</string>
+    <string name="tile_description">Din nuværende eller næste lektion og det, der kommer bagefter</string>
+    <string name="complication_label">Næste lektion</string>
+    <string name="now">Nu</string>
+    <string name="next">Næste</string>
+    <string name="today">I dag</string>
+    <string name="tomorrow">I morgen</string>
+    <string name="homework">Lektier</string>
+    <string name="exams">Prøver</string>
+    <string name="no_data">Åbn Stundo på din telefon</string>
+    <string name="no_data_hint">Dit skema vises her, når Stundo på din telefon har indlæst det.</string>
+    <string name="no_lessons">Ingen kommende lektioner</string>
+    <string name="no_homework">Ingen åbne lektier</string>
+    <string name="no_exams">Ingen kommende prøver</string>
+    <string name="cancelled">Aflyst</string>
+    <string name="preview_subject">Fysik</string>
+    <string name="exam">Prøve</string>
+    <string name="until">til %s</string>
+    <string name="updated">Opdateret %s</string>
+    <string name="exam_today">I dag</string>
+    <string name="exam_tomorrow">I morgen</string>
+    <plurals name="exam_in_days">
+        <item quantity="one">Om %d dag</item>
+        <item quantity="other">Om %d dage</item>
+    </plurals>
+</resources>

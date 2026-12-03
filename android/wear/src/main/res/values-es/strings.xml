@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_label">Horario</string>
+    <string name="tile_description">Tu clase actual o la siguiente y lo que viene después</string>
+    <string name="complication_label">Próxima clase</string>
+    <string name="now">Ahora</string>
+    <string name="next">Siguiente</string>
+    <string name="today">Hoy</string>
+    <string name="tomorrow">Mañana</string>
+    <string name="homework">Deberes</string>
+    <string name="exams">Exámenes</string>
+    <string name="no_data">Abre Stundo en el móvil</string>
+    <string name="no_data_hint">Tu horario aparecerá aquí cuando Stundo lo haya cargado en el móvil.</string>
+    <string name="no_lessons">No hay próximas clases</string>
+    <string name="no_homework">Sin deberes pendientes</string>
+    <string name="no_exams">No hay próximos exámenes</string>
+    <string name="cancelled">Cancelada</string>
+    <string name="preview_subject">Física</string>
+    <string name="exam">Examen</string>
+    <string name="until">hasta las %s</string>
+    <string name="updated">Actualizado %s</string>
+    <string name="exam_today">Hoy</string>
+    <string name="exam_tomorrow">Mañana</string>
+    <plurals name="exam_in_days">
+        <item quantity="one">En %d día</item>
+        <item quantity="many">En %d días</item>
+        <item quantity="other">En %d días</item>
+    </plurals>
+</resources>

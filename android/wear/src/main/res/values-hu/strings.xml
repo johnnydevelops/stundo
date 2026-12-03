@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_label">Órarend</string>
+    <string name="tile_description">Az aktuális vagy következő órád és ami utána jön</string>
+    <string name="complication_label">Következő óra</string>
+    <string name="now">Most</string>
+    <string name="next">Következik</string>
+    <string name="today">Ma</string>
+    <string name="tomorrow">Holnap</string>
+    <string name="homework">Házi</string>
+    <string name="exams">Dolgozatok</string>
+    <string name="no_data">Nyisd meg a Stundót a telefonodon</string>
+    <string name="no_data_hint">Az órarended itt jelenik meg, amint a telefonodon a Stundo betöltötte.</string>
+    <string name="no_lessons">Nincs közelgő óra</string>
+    <string name="no_homework">Nincs hátralévő házi</string>
+    <string name="no_exams">Nincs közelgő dolgozat</string>
+    <string name="cancelled">Elmarad</string>
+    <string name="preview_subject">Fizika</string>
+    <string name="exam">Dolgozat</string>
+    <string name="until">%s-ig</string>
+    <string name="updated">Frissítve: %s</string>
+    <string name="exam_today">Ma</string>
+    <string name="exam_tomorrow">Holnap</string>
+    <plurals name="exam_in_days">
+        <item quantity="one">%d nap múlva</item>
+        <item quantity="other">%d nap múlva</item>
+    </plurals>
+</resources>

@@ -7,6 +7,9 @@
 #                                        launch on a connected device
 #   scripts/ios.sh debug-sim [<udid>]    Debug build for the Simulator (default: booted),
 #                                        install and launch
+#   scripts/ios.sh watch-sim [<udid>]    Debug build of the Apple Watch app for the watchOS
+#                                        Simulator (default: a booted watch, else the
+#                                        first available one), install and launch
 #   scripts/ios.sh archive               Release archive -> ios/build/Stundo.xcarchive
 #   scripts/ios.sh export                App Store .ipa from the archive -> ios/build/export
 #                                        (writes the file only, uploads nothing)
@@ -25,16 +28,24 @@ BUILD=build
 # Build settings overriding the project's team / bundle id, if set.
 OVERRIDES=()
 [ -n "${STUNDO_TEAM:-}" ] && OVERRIDES+=("DEVELOPMENT_TEAM=$STUNDO_TEAM")
-[ -n "${STUNDO_BUNDLE:-}" ] && OVERRIDES+=("PRODUCT_BUNDLE_IDENTIFIER=$STUNDO_BUNDLE")
+# The watch app and its complications derive their bundle ids from STUNDO_BUNDLE_ID.
+[ -n "${STUNDO_BUNDLE:-}" ] && OVERRIDES+=("STUNDO_BUNDLE_ID=$STUNDO_BUNDLE")
 ARCHIVE="$BUILD/Stundo.xcarchive"
 
 usage() {
-    sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'
     exit 2
 }
 
 project() {
     xcodegen --quiet
+}
+
+# UDID of the first watchOS Simulator device in `xcrun simctl list devices <filter>`.
+watch_udid() {
+    xcrun simctl list devices "$1" |
+        sed -n '/^-- watchOS/,/^-- /p' |
+        sed -n 's/.*(\([0-9A-F-]\{36\}\)).*/\1/p' | head -n 1
 }
 
 case "${1:-}" in
@@ -51,11 +62,29 @@ case "${1:-}" in
     debug-sim)
         udid="${2:-booted}"
         project
+        # No -sdk: it would also apply to the embedded watch app.
         xcodebuild -project Stundo.xcodeproj -scheme Stundo -configuration Debug \
-            -sdk iphonesimulator -destination "generic/platform=iOS Simulator" \
+            -destination "generic/platform=iOS Simulator" \
             -derivedDataPath "$BUILD" ${OVERRIDES[@]+"${OVERRIDES[@]}"} -quiet build
         xcrun simctl install "$udid" "$BUILD/Build/Products/Debug-iphonesimulator/Stundo.app"
         xcrun simctl launch --terminate-running-process "$udid" "$BUNDLE"
+        ;;
+    watch-sim)
+        udid="${2:-}"
+        [ -n "$udid" ] || udid="$(watch_udid booted)"
+        [ -n "$udid" ] || udid="$(watch_udid available)"
+        [ -n "$udid" ] || {
+            echo "no watchOS Simulator device: create one in Xcode or with simctl" >&2
+            exit 1
+        }
+        project
+        # No -sdk here either: the scheme also builds the companion iPhone app.
+        xcodebuild -project Stundo.xcodeproj -scheme StundoWatch -configuration Debug \
+            -destination "generic/platform=watchOS Simulator" \
+            -derivedDataPath "$BUILD" ${OVERRIDES[@]+"${OVERRIDES[@]}"} -quiet build
+        xcrun simctl bootstatus "$udid" -b >/dev/null
+        xcrun simctl install "$udid" "$BUILD/Build/Products/Debug-watchsimulator/StundoWatch.app"
+        xcrun simctl launch --terminate-running-process "$udid" "$BUNDLE.watchkitapp"
         ;;
     archive)
         project

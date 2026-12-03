@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_label">Rozvrh</string>
+    <string name="tile_description">Tvoje aktuální nebo další hodina a co následuje</string>
+    <string name="complication_label">Další hodina</string>
+    <string name="now">Teď</string>
+    <string name="next">Následuje</string>
+    <string name="today">Dnes</string>
+    <string name="tomorrow">Zítra</string>
+    <string name="homework">Úkoly</string>
+    <string name="exams">Písemky</string>
+    <string name="no_data">Otevři Stundo v telefonu</string>
+    <string name="no_data_hint">Rozvrh se tu zobrazí, jakmile ho Stundo v telefonu načte.</string>
+    <string name="no_lessons">Žádné nadcházející hodiny</string>
+    <string name="no_homework">Žádné nesplněné úkoly</string>
+    <string name="no_exams">Žádné nadcházející písemky</string>
+    <string name="cancelled">Odpadá</string>
+    <string name="preview_subject">Fyzika</string>
+    <string name="exam">Písemka</string>
+    <string name="until">do %s</string>
+    <string name="updated">Aktualizováno %s</string>
+    <string name="exam_today">Dnes</string>
+    <string name="exam_tomorrow">Zítra</string>
+    <plurals name="exam_in_days">
+        <item quantity="one">Za %d den</item>
+        <item quantity="few">Za %d dny</item>
+        <item quantity="many">Za %d dne</item>
+        <item quantity="other">Za %d dní</item>
+    </plurals>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_label">Urnik</string>
+    <string name="tile_description">Tvoja trenutna ali naslednja ura in kaj sledi</string>
+    <string name="complication_label">Naslednja ura</string>
+    <string name="now">Zdaj</string>
+    <string name="next">Naslednje</string>
+    <string name="today">Danes</string>
+    <string name="tomorrow">Jutri</string>
+    <string name="homework">Naloge</string>
+    <string name="exams">Preizkusi</string>
+    <string name="no_data">Odpri Stundo na telefonu</string>
+    <string name="no_data_hint">Urnik se prikaže tukaj, ko ga Stundo naloži na telefonu.</string>
+    <string name="no_lessons">Ni prihajajočih ur</string>
+    <string name="no_homework">Ni odprtih nalog</string>
+    <string name="no_exams">Ni prihajajočih preizkusov</string>
+    <string name="cancelled">Odpade</string>
+    <string name="preview_subject">Fizika</string>
+    <string name="exam">Preizkus</string>
+    <string name="until">do %s</string>
+    <string name="updated">Posodobljeno %s</string>
+    <string name="exam_today">Danes</string>
+    <string name="exam_tomorrow">Jutri</string>
+    <plurals name="exam_in_days">
+        <item quantity="one">Čez %d dan</item>
+        <item quantity="two">Čez %d dni</item>
+        <item quantity="few">Čez %d dni</item>
+        <item quantity="other">Čez %d dni</item>
+    </plurals>
+</resources>

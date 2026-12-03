@@ -9,6 +9,7 @@ slint::include_modules!();
 pub mod background;
 mod locale;
 pub mod platform;
+pub mod watch;
 mod store;
 mod views;
 
@@ -571,8 +572,26 @@ fn apply_today(ui: &AppWindow, d: &TodayData) {
         let w = views::widget_data(day, &list, now, &tr);
         if let Ok(json) = serde_json::to_vec_pretty(&w) {
             store().write_file("widget.json", &json);
-            platform::get().refresh_widget();
         }
+        // Watch: today and the next school day, open homework, upcoming exams.
+        let mut days = vec![watch::WatchDay {
+            date: t.to_string(),
+            lessons: views::widget_data(t, entries, now, &tr).lessons,
+        }];
+        if let Some((n, l)) = next {
+            days.push(watch::WatchDay {
+                date: n.to_string(),
+                lessons: views::widget_data(n, l, now, &tr).lessons,
+            });
+        }
+        let homework = d
+            .homework
+            .as_ref()
+            .map(|h| watch::homework(h, &store().homework_done(), t))
+            .unwrap_or_default();
+        let exams = d.exams.as_deref().map(|e| watch::exams(e, now)).unwrap_or_default();
+        watch::WatchData::new(app_now(), days, homework, exams).write(store().dir());
+        platform::get().refresh_widget();
     }
 }
 

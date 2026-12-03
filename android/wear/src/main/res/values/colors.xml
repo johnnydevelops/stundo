@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The phone app's palette (android/app/src/main/res/values/colors.xml). -->
+    <color name="ic_launcher_background">#16191C</color>
+    <color name="accent_now">#FFFF6A3D</color>
+    <color name="state_changed">#FF2EC4A0</color>
+    <color name="state_cancelled">#FFFF4D4D</color>
+    <color name="state_exam">#FFFFB020</color>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_label">Orar</string>
+    <string name="tile_description">Ora ta curentă sau următoare și ce urmează</string>
+    <string name="complication_label">Ora următoare</string>
+    <string name="now">Acum</string>
+    <string name="next">Următoarea</string>
+    <string name="today">Azi</string>
+    <string name="tomorrow">Mâine</string>
+    <string name="homework">Teme</string>
+    <string name="exams">Teste</string>
+    <string name="no_data">Deschide Stundo pe telefon</string>
+    <string name="no_data_hint">Orarul tău apare aici după ce Stundo îl încarcă pe telefon.</string>
+    <string name="no_lessons">Nicio oră următoare</string>
+    <string name="no_homework">Nicio temă de făcut</string>
+    <string name="no_exams">Niciun test în curând</string>
+    <string name="cancelled">Anulată</string>
+    <string name="preview_subject">Fizică</string>
+    <string name="exam">Test</string>
+    <string name="until">până la %s</string>
+    <string name="updated">Actualizat %s</string>
+    <string name="exam_today">Azi</string>
+    <string name="exam_tomorrow">Mâine</string>
+    <plurals name="exam_in_days">
+        <item quantity="one">Peste %d zi</item>
+        <item quantity="few">Peste %d zile</item>
+        <item quantity="other">Peste %d de zile</item>
+    </plurals>
+</resources>

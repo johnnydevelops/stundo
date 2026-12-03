@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_label">Raspored</string>
+    <string name="tile_description">Tvoj trenutni ili sljedeći sat i što slijedi</string>
+    <string name="complication_label">Sljedeći sat</string>
+    <string name="now">Sada</string>
+    <string name="next">Sljedeće</string>
+    <string name="today">Danas</string>
+    <string name="tomorrow">Sutra</string>
+    <string name="homework">Zadaće</string>
+    <string name="exams">Ispiti</string>
+    <string name="no_data">Otvori Stundo na mobitelu</string>
+    <string name="no_data_hint">Raspored će se pojaviti ovdje čim ga Stundo učita na mobitelu.</string>
+    <string name="no_lessons">Nema nadolazećih sati</string>
+    <string name="no_homework">Nema otvorenih zadaća</string>
+    <string name="no_exams">Nema nadolazećih ispita</string>
+    <string name="cancelled">Otkazano</string>
+    <string name="preview_subject">Fizika</string>
+    <string name="exam">Ispit</string>
+    <string name="until">do %s</string>
+    <string name="updated">Ažurirano %s</string>
+    <string name="exam_today">Danas</string>
+    <string name="exam_tomorrow">Sutra</string>
+    <plurals name="exam_in_days">
+        <item quantity="one">Za %d dan</item>
+        <item quantity="few">Za %d dana</item>
+        <item quantity="other">Za %d dana</item>
+    </plurals>
+</resources>

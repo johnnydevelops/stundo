@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_label">Stundenplan</string>
+    <string name="tile_description">Deine aktuelle oder nächste Stunde und was danach kommt</string>
+    <string name="complication_label">Nächste Stunde</string>
+    <string name="now">Jetzt</string>
+    <string name="next">Als Nächstes</string>
+    <string name="today">Heute</string>
+    <string name="tomorrow">Morgen</string>
+    <string name="homework">Hausaufgaben</string>
+    <string name="exams">Prüfungen</string>
+    <string name="no_data">Öffne Stundo auf deinem Handy</string>
+    <string name="no_data_hint">Dein Stundenplan erscheint hier, sobald Stundo auf deinem Handy ihn geladen hat.</string>
+    <string name="no_lessons">Keine anstehenden Stunden</string>
+    <string name="no_homework">Keine offenen Hausaufgaben</string>
+    <string name="no_exams">Keine anstehenden Prüfungen</string>
+    <string name="cancelled">Entfall</string>
+    <string name="preview_subject">Physik</string>
+    <string name="exam">Prüfung</string>
+    <string name="until">bis %s</string>
+    <string name="updated">Aktualisiert %s</string>
+    <string name="exam_today">Heute</string>
+    <string name="exam_tomorrow">Morgen</string>
+    <plurals name="exam_in_days">
+        <item quantity="one">In %d Tag</item>
+        <item quantity="other">In %d Tagen</item>
+    </plurals>
+</resources>

@@ -196,7 +196,11 @@ object Bridge {
         Log.i(TAG, "background sync every $interval min")
     }
 
-    @JvmStatic fun refreshWidget() = StundoWidget.requestUpdate(app)
+    /** Called after Rust rewrote widget.json / watch.json: home-screen widget and watch. */
+    @JvmStatic fun refreshWidget() {
+        StundoWidget.requestUpdate(app)
+        WatchSync.push(app)
+    }
 
     // --- Helpers ------------------------------------------------------------------------
 

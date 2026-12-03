@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Stundo</string>
+    <string name="tile_label">Timetable</string>
+    <string name="tile_description">Your current or next lesson and what comes after</string>
+    <string name="complication_label">Next lesson</string>
+    <string name="now">Now</string>
+    <string name="next">Next</string>
+    <string name="today">Today</string>
+    <string name="tomorrow">Tomorrow</string>
+    <string name="homework">Homework</string>
+    <string name="exams">Exams</string>
+    <string name="no_data">Open Stundo on your phone</string>
+    <string name="no_data_hint">Your timetable appears here once Stundo on your phone has loaded it.</string>
+    <string name="no_lessons">No upcoming lessons</string>
+    <string name="no_homework">No open homework</string>
+    <string name="no_exams">No upcoming exams</string>
+    <string name="cancelled">Cancelled</string>
+    <string name="preview_subject">Physics</string>
+    <string name="exam">Exam</string>
+    <string name="until">until %s</string>
+    <string name="updated">Updated %s</string>
+    <string name="exam_today">Today</string>
+    <string name="exam_tomorrow">Tomorrow</string>
+    <plurals name="exam_in_days">
+        <item quantity="one">In %d day</item>
+        <item quantity="other">In %d days</item>
+    </plurals>
+</resources>

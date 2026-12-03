@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "updated": "2026-12-03T07:12:00+01:00",
+  "days": [
+    {"date": "2026-12-03", "lessons": [
+      {"start":"08:00","end":"08:45","subject":"Mathematik","teacher":"HUB","room":"R104","state":"regular","color":"#4f8ef7"},
+      {"start":"08:50","end":"09:35","subject":"Deutsch","teacher":"MAI","room":"R104","state":"changed","color":"#e8a33d"},
+      {"start":"09:55","end":"10:40","subject":"Englisch","teacher":"SCH","room":"R201","state":"cancelled","color":"#7cc576"},
+      {"start":"10:45","end":"11:30","subject":"Physik","teacher":"WEB","room":"PH1","state":"exam","color":"#c45ad6"},
+      {"start":"11:35","end":"12:20","subject":"Sport","teacher":"KOC","room":"TH","state":"regular","color":"#8a939c"}
+    ]},
+    {"date": "2026-12-04", "lessons": [
+      {"start":"08:00","end":"09:35","subject":"Biologie","teacher":"LAN","room":"BIO2","state":"regular","color":"#3dbb9e"},
+      {"start":"09:55","end":"10:40","subject":"Geschichte","teacher":"FRI","room":"R110","state":"event","color":"#d6705a"}
+    ]}
+  ],
+  "homework": [
+    {"id": 101, "due": "2026-12-04", "subject": "M", "text": "S. 42, Nr. 3–7"},
+    {"id": 102, "due": "2026-12-08", "subject": "E", "text": "Read chapter 4 and write a summary (150 words)"}
+  ],
+  "exams": [
+    {"date":"2026-12-10","start":"08:00","end":"09:35","subject":"M","title":"M Schulaufgabe","room":"R104"},
+    {"date":"2026-12-17","start":"10:45","end":"11:30","subject":"PH","title":"PH Stegreifaufgabe","room":"PH1"}
+  ]
+}

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_label">Ders programı</string>
+    <string name="tile_description">Şu anki veya sıradaki dersin ve sonrası</string>
+    <string name="complication_label">Sıradaki ders</string>
+    <string name="now">Şimdi</string>
+    <string name="next">Sonraki</string>
+    <string name="today">Bugün</string>
+    <string name="tomorrow">Yarın</string>
+    <string name="homework">Ödevler</string>
+    <string name="exams">Sınavlar</string>
+    <string name="no_data">Telefonunda Stundo\'yu aç</string>
+    <string name="no_data_hint">Telefonundaki Stundo yükledikten sonra ders programın burada görünür.</string>
+    <string name="no_lessons">Yaklaşan ders yok</string>
+    <string name="no_homework">Bekleyen ödev yok</string>
+    <string name="no_exams">Yaklaşan sınav yok</string>
+    <string name="cancelled">İptal</string>
+    <string name="preview_subject">Fizik</string>
+    <string name="exam">Sınav</string>
+    <string name="until">Bitiş: %s</string>
+    <string name="updated">Güncellendi: %s</string>
+    <string name="exam_today">Bugün</string>
+    <string name="exam_tomorrow">Yarın</string>
+    <plurals name="exam_in_days">
+        <item quantity="one">%d gün sonra</item>
+        <item quantity="other">%d gün sonra</item>
+    </plurals>
+</resources>

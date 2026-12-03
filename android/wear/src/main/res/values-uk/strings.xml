@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_label">Розклад</string>
+    <string name="tile_description">Твій поточний або наступний урок і що буде далі</string>
+    <string name="complication_label">Наступний урок</string>
+    <string name="now">Зараз</string>
+    <string name="next">Далі</string>
+    <string name="today">Сьогодні</string>
+    <string name="tomorrow">Завтра</string>
+    <string name="homework">Завдання</string>
+    <string name="exams">Контрольні</string>
+    <string name="no_data">Відкрий Stundo на телефоні</string>
+    <string name="no_data_hint">Розклад з’явиться тут, щойно Stundo завантажить його на телефоні.</string>
+    <string name="no_lessons">Уроків більше немає</string>
+    <string name="no_homework">Немає невиконаних завдань</string>
+    <string name="no_exams">Контрольних не заплановано</string>
+    <string name="cancelled">Скасовано</string>
+    <string name="preview_subject">Фізика</string>
+    <string name="exam">Контрольна</string>
+    <string name="until">до %s</string>
+    <string name="updated">Оновлено %s</string>
+    <string name="exam_today">Сьогодні</string>
+    <string name="exam_tomorrow">Завтра</string>
+    <plurals name="exam_in_days">
+        <item quantity="one">Через %d день</item>
+        <item quantity="few">Через %d дні</item>
+        <item quantity="many">Через %d днів</item>
+        <item quantity="other">Через %d дня</item>
+    </plurals>
+</resources>

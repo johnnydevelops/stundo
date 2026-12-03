@@ -2,7 +2,8 @@
 //!
 //! The app writes `widget.json` (see [`WidgetData`], built with [`widget_data`])
 //! whenever today's timetable is loaded; the Android widget renders it. The background
-//! worker calls [`check_changes`] periodically to refresh that file and to report new
+//! worker calls [`check_changes`] periodically to refresh that file (and `watch.json`,
+//! see [`crate::watch`]) and to report new
 //! substitutions/cancellations as notifications.
 //!
 //! Runs without Slint (on Android in the WorkManager thread), so nothing here may touch
@@ -125,6 +126,7 @@ fn process(
     if let Ok(json) = serde_json::to_vec(&widget) {
         write_atomic(&dir.join(WIDGET_FILE), &json);
     }
+    update_watch(dir, tt, exams, now);
     let previous: Option<Seen> = std::fs::read(dir.join(SEEN_FILE))
         .ok()
         .and_then(|b| serde_json::from_slice(&b).ok());
@@ -380,6 +382,26 @@ fn day_lessons(tt: &Timetable, date: NaiveDate) -> Vec<WidgetLesson> {
         .collect()
 }
 
+/// Refreshes the timetable and exams in `watch.json` from a background check; homework
+/// (not loaded in the background) is kept from the previous snapshot.
+fn update_watch(dir: &Path, tt: &Timetable, exams: &[Exam], now: DateTime<Local>) {
+    let today = now.date_naive();
+    let mut dates: Vec<NaiveDate> = tt.days.iter().map(|d| d.date).filter(|d| *d >= today).collect();
+    dates.sort();
+    dates.dedup();
+    let days = dates
+        .into_iter()
+        .map(|d| crate::watch::WatchDay { date: d.to_string(), lessons: day_lessons(tt, d) })
+        .collect();
+    let homework = crate::watch::WatchData::read(dir)
+        .map(|w| w.homework)
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|h| h.due.as_str() >= today.to_string().as_str())
+        .collect();
+    let exams = crate::watch::exams(exams, now.naive_local());
+    crate::watch::WatchData::new(now, days, homework, exams).write(dir);
+}
 
 // ---------------------------------------------------------------------------
 // Change detection

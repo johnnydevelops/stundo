@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_label">Timeplan</string>
+    <string name="tile_description">Timen du har nå eller neste time, og det som kommer etterpå</string>
+    <string name="complication_label">Neste time</string>
+    <string name="now">Nå</string>
+    <string name="next">Neste</string>
+    <string name="today">I dag</string>
+    <string name="tomorrow">I morgen</string>
+    <string name="homework">Lekser</string>
+    <string name="exams">Prøver</string>
+    <string name="no_data">Åpne Stundo på telefonen</string>
+    <string name="no_data_hint">Timeplanen din vises her når Stundo på telefonen har lastet den inn.</string>
+    <string name="no_lessons">Ingen kommende timer</string>
+    <string name="no_homework">Ingen uferdige lekser</string>
+    <string name="no_exams">Ingen kommende prøver</string>
+    <string name="cancelled">Avlyst</string>
+    <string name="preview_subject">Fysikk</string>
+    <string name="exam">Prøve</string>
+    <string name="until">til %s</string>
+    <string name="updated">Oppdatert %s</string>
+    <string name="exam_today">I dag</string>
+    <string name="exam_tomorrow">I morgen</string>
+    <plurals name="exam_in_days">
+        <item quantity="one">Om %d dag</item>
+        <item quantity="other">Om %d dager</item>
+    </plurals>
+</resources>

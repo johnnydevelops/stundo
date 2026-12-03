@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_label">Rooster</string>
+    <string name="tile_description">Je huidige of volgende les en wat daarna komt</string>
+    <string name="complication_label">Volgende les</string>
+    <string name="now">Nu</string>
+    <string name="next">Volgende</string>
+    <string name="today">Vandaag</string>
+    <string name="tomorrow">Morgen</string>
+    <string name="homework">Huiswerk</string>
+    <string name="exams">Toetsen</string>
+    <string name="no_data">Open Stundo op je telefoon</string>
+    <string name="no_data_hint">Je rooster verschijnt hier zodra Stundo op je telefoon het heeft geladen.</string>
+    <string name="no_lessons">Geen komende lessen</string>
+    <string name="no_homework">Geen open huiswerk</string>
+    <string name="no_exams">Geen komende toetsen</string>
+    <string name="cancelled">Uitval</string>
+    <string name="preview_subject">Natuurkunde</string>
+    <string name="exam">Toets</string>
+    <string name="until">tot %s</string>
+    <string name="updated">Bijgewerkt %s</string>
+    <string name="exam_today">Vandaag</string>
+    <string name="exam_tomorrow">Morgen</string>
+    <plurals name="exam_in_days">
+        <item quantity="one">Over %d dag</item>
+        <item quantity="other">Over %d dagen</item>
+    </plurals>
+</resources>

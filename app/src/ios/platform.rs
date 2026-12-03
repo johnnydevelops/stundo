@@ -17,6 +17,12 @@ use crate::platform::{Platform, ScanCallback, SsoCallback};
 
 pub struct IosPlatform;
 
+unsafe extern "C" {
+    /// `ios/Stundo/WatchBridge.m`: sends the snapshot file at `path` to the paired
+    /// Apple Watch (WatchConnectivity application context). Any thread.
+    fn stundo_watch_sync(path: *const std::ffi::c_char);
+}
+
 /// Runs `f` on the main thread (UIKit only works there): right away if we are on it,
 /// otherwise through the Slint event loop, which runs on the main thread on iOS.
 fn on_main(f: impl FnOnce(MainThreadMarker) + Send + 'static) {
@@ -174,8 +180,14 @@ impl Platform for IosPlatform {
     // Background change checks are not part of the iOS app (yet).
     fn set_background_sync(&self, _enabled: bool, _interval_minutes: u32) {}
 
-    // No widget on iOS (yet).
-    fn refresh_widget(&self) {}
+    // No home-screen widget on iOS (yet); hands `watch.json` to the Apple Watch app.
+    fn refresh_widget(&self) {
+        let path = crate::store().dir().join(crate::watch::WATCH_FILE);
+        if let Ok(c) = std::ffi::CString::new(path.to_string_lossy().as_bytes()) {
+            // SAFETY: a valid NUL-terminated path; the callee copies what it needs.
+            unsafe { stundo_watch_sync(c.as_ptr()) };
+        }
+    }
 
     fn export_dir(&self) -> PathBuf {
         PathBuf::from(NSTemporaryDirectory().to_string()).join("exports")

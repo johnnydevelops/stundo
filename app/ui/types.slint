@@ -26,6 +26,28 @@ export struct Row {
     checked: bool,
 }
 
+// A row with explicit choices (class register: attendance, excuse status, marks).
+export struct PickRow {
+    section: string,
+    meta: string,
+    title: string,
+    subtitle: string,
+    // Current value shown on the right (e.g. the mark).
+    badge: string,
+    badge-tone: Tone,
+    choices: [string],
+    // Colour of each choice when selected (missing: accent).
+    tones: [Tone],
+    selected: int,
+    // Index passed back to Rust.
+    index: int,
+    // Choices shown (grades: only for the row being edited).
+    open: bool,
+    enabled: bool,
+    // Optional link under the choices (e.g. "Entry"); empty = none.
+    extra: string,
+}
+
 // One bar of a small chart (e.g. absences per weekday).
 export struct ChartBar {
     label: string,

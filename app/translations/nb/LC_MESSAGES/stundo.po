@@ -10,7 +10,7 @@ msgstr "I dag | Min timeplan"
 msgid "Homework"
 msgstr "Lekser"
 
-#: app/ui/app.slint:349 app/ui/app.slint:766 app/ui/register.slint:196
+#: app/ui/app.slint:349 app/ui/app.slint:766 app/ui/register.slint:197
 msgid "Exams"
 msgstr "Prøver"
 
@@ -18,7 +18,7 @@ msgstr "Prøver"
 msgid "Class register"
 msgstr "Klassebok"
 
-#: app/ui/app.slint:363 app/ui/app.slint:767 app/ui/register.slint:73
+#: app/ui/app.slint:363 app/ui/app.slint:767 app/ui/register.slint:74
 msgid "Grades"
 msgstr "Karakterer"
 
@@ -26,7 +26,7 @@ msgstr "Karakterer"
 msgid "Lesson topics"
 msgstr "Lærestoff"
 
-#: app/ui/app.slint:377 app/ui/strings.slint:175
+#: app/ui/app.slint:377 app/ui/strings.slint:180
 msgid "Absences of my class"
 msgstr "Fravær i klassen min"
 
@@ -58,7 +58,7 @@ msgstr "Skolerute"
 msgid "Free rooms"
 msgstr "Ledige rom"
 
-#: app/ui/app.slint:511 app/ui/pages.slint:346
+#: app/ui/app.slint:511 app/ui/pages.slint:348
 msgid "Settings"
 msgstr "Innstillinger"
 
@@ -82,7 +82,7 @@ msgstr "Stundo er ikke tilknyttet Untis GmbH."
 msgid "Sign out"
 msgstr "Logg ut"
 
-#: app/ui/app.slint:859 app/ui/pages.slint:123
+#: app/ui/app.slint:859 app/ui/pages.slint:125
 msgid "Grade calculator"
 msgstr "Karakterkalkulator"
 
@@ -106,9 +106,14 @@ msgstr "Det er ingen lekser til denne timen"
 msgid "There is no open homework for this subject"
 msgstr "Det er ingen uferdige lekser i dette faget"
 
-#: app/ui/excuses.slint:24
-msgid "Tap an absence to change whether it is excused."
-msgstr "Trykk på et fravær for å endre om det er gyldig."
+#: app/ui/excuses.slint:31
+msgid "No open absences"
+msgstr "Ingen åpne fravær"
+
+#: app/ui/excuses.slint:31 app/ui/picklist.slint:155 app/ui/strings.slint:155
+#: app/ui/excuses.slint:31 app/ui/picklist.slint:155 app/ui/strings.slint:155
+msgid "Nothing here yet"
+msgstr "Ingenting her ennå"
 
 #: app/ui/login.slint:32
 msgid "Find your school to sign in."
@@ -170,101 +175,101 @@ msgstr "Åpne profilen din i WebUntis, gå til fanen Deling og vis QR-koden for 
 msgid "Scan QR code"
 msgstr "Skann QR-kode"
 
-#: app/ui/pages.slint:147
+#: app/ui/pages.slint:149
 msgid "Average"
 msgstr "Gjennomsnitt"
 
-#: app/ui/pages.slint:168
+#: app/ui/pages.slint:170
 msgid "Grading scale"
 msgstr "Karakterskala"
 
-#: app/ui/pages.slint:182
+#: app/ui/pages.slint:184
 msgid "Target average"
 msgstr "Ønsket snitt"
 
-#: app/ui/pages.slint:196
+#: app/ui/pages.slint:198
 msgid "Add a possible mark"
 msgstr "Legg til mulig karakter"
 
-#: app/ui/pages.slint:362
+#: app/ui/pages.slint:364
 msgid "Notify about changes"
 msgstr "Varsle om endringer"
 
-#: app/ui/pages.slint:363
+#: app/ui/pages.slint:365
 msgid "Substitutions, cancellations, room changes and new exams"
 msgstr "Vikarer, avlysninger, romendringer og nye prøver"
 
-#: app/ui/pages.slint:370
+#: app/ui/pages.slint:372
 msgid "Check every"
 msgstr "Sjekk hvert"
 
-#: app/ui/pages.slint:402
+#: app/ui/pages.slint:404
 msgid "Homework reminders"
 msgstr "Leksepåminnelser"
 
-#: app/ui/pages.slint:403
+#: app/ui/pages.slint:405
 msgid "For homework that isn't ticked off yet"
 msgstr "For lekser som ikke er krysset av ennå"
 
-#: app/ui/pages.slint:415
+#: app/ui/pages.slint:417
 msgid "Exam reminders"
 msgstr "Prøvepåminnelser"
 
-#: app/ui/pages.slint:416
+#: app/ui/pages.slint:418
 msgid "Choose how long before each exam"
 msgstr "Velg hvor lenge før hver prøve"
 
-#: app/ui/pages.slint:428
+#: app/ui/pages.slint:430
 msgid "Reminder time"
 msgstr "Tidspunkt for påminnelse"
 
-#: app/ui/pages.slint:460
+#: app/ui/pages.slint:462
 msgid "Export to calendar"
 msgstr "Eksporter til kalender"
 
-#: app/ui/pages.slint:461
+#: app/ui/pages.slint:463
 msgid "Timetable of the next 8 weeks and exams as an .ics file"
 msgstr "Timeplanen for de neste 8 ukene og prøver som .ics-fil"
 
-#: app/ui/pages.slint:465
+#: app/ui/pages.slint:467
 msgid "Export"
 msgstr "Eksporter"
 
-#: app/ui/pages.slint:482
+#: app/ui/pages.slint:484
 msgid "Show timetable of"
 msgstr "Vis timeplan for"
 
-#: app/ui/pages.slint:491
+#: app/ui/pages.slint:493
 msgid "Search class, teacher or room"
 msgstr "Søk etter klasse, lærer eller rom"
 
-#: app/ui/register.slint:48
+#: app/ui/register.slint:49
 msgid "Delete"
 msgstr "Slett"
 
-#: app/ui/register.slint:73
+#: app/ui/register.slint:74
 msgid "Attendance"
 msgstr "Oppmøte"
 
-#: app/ui/register.slint:73
+#: app/ui/register.slint:74
 msgid "Lesson"
 msgstr "Time"
 
-#: app/ui/register.slint:73
+#: app/ui/register.slint:74
 msgid "Entries"
 msgstr "Merknader"
 
-#: app/ui/register.slint:107
-msgid "Confirm attendance"
-msgstr "Bekreft oppmøte"
-
-#: app/ui/register.slint:117
+#: app/ui/register.slint:100
 msgid "Attendance confirmed"
 msgstr "Oppmøte bekreftet"
 
-#: app/ui/register.slint:126
+#: app/ui/register.slint:109
 msgid "Attendance can be taken once the lesson has begun."
 msgstr "Du kan føre oppmøte når timen har begynt."
+
+#: app/ui/register.slint:130
+msgid "Confirm attendance"
+msgstr "Bekreft oppmøte"
 
 #: app/ui/register.slint:148 app/ui/strings.slint:46
 msgid "Lesson topic"
@@ -294,47 +299,43 @@ msgstr "Om 1 uke"
 msgid "In 2 weeks"
 msgstr "Om 2 uker"
 
-#: app/ui/register.slint:186
+#: app/ui/register.slint:187
 msgid "Give homework"
 msgstr "Gi lekse"
 
-#: app/ui/register.slint:211
+#: app/ui/register.slint:213
 msgid "Exam name"
 msgstr "Navn på prøven"
 
-#: app/ui/register.slint:214
+#: app/ui/register.slint:216
 msgid "Topics (optional)"
 msgstr "Lærestoff (valgfritt)"
 
-#: app/ui/register.slint:217
+#: app/ui/register.slint:219
 msgid "Plan exam"
 msgstr "Planlegg prøve"
 
-#: app/ui/register.slint:241
+#: app/ui/register.slint:243
 msgid "No entries for this lesson"
 msgstr "Ingen merknader for denne timen"
 
-#: app/ui/register.slint:253
+#: app/ui/register.slint:255
 msgid "New entry"
 msgstr "Ny merknad"
 
-#: app/ui/register.slint:266
+#: app/ui/register.slint:270
 msgid "Note (optional)"
 msgstr "Kommentar (valgfritt)"
 
-#: app/ui/register.slint:269
+#: app/ui/register.slint:273 app/ui/strings.slint:178
 msgid "Add entry"
 msgstr "Legg til merknad"
 
-#: app/ui/register.slint:303
-msgid "Remove mark"
-msgstr "Fjern karakter"
-
-#: app/ui/register.slint:317
+#: app/ui/register.slint:298
 msgid "You can't enter grades for this lesson."
 msgstr "Du kan ikke sette karakterer for denne timen."
 
-#: app/ui/register.slint:327
+#: app/ui/register.slint:310
 msgid "New column today"
 msgstr "Ny kolonne i dag"
 
@@ -876,10 +877,6 @@ msgstr "2 uker"
 msgid "Homework due in %n days: %x"
 msgstr "Lekse om %n dager: %x"
 
-#: app/ui/strings.slint:155 app/ui/widgets.slint:504
-msgid "Nothing here yet"
-msgstr "Ingenting her ennå"
-
 #: app/ui/strings.slint:156
 msgid "Not available for your account"
 msgstr "Ikke tilgjengelig for kontoen din"
@@ -933,16 +930,28 @@ msgid "Late"
 msgstr "For sent"
 
 #: app/ui/strings.slint:172
-msgid "%x present"
-msgstr "Til stede: %x"
-
-#: app/ui/strings.slint:173
-msgid "%x absent"
-msgstr "Fraværende: %x"
+msgid "Present"
+msgstr "Til stede"
 
 #: app/ui/strings.slint:174
-msgid "%x late"
-msgstr "For sent: %x"
+msgid "All (%x)"
+msgstr "Alle (%x)"
+
+#: app/ui/strings.slint:175
+msgid "Missing (%x)"
+msgstr "Mangler (%x)"
+
+#: app/ui/strings.slint:176
+msgid "Present (%x)"
+msgstr "Til stede (%x)"
+
+#: app/ui/strings.slint:177
+msgid "Open (%x)"
+msgstr "Åpne (%x)"
+
+#: app/ui/strings.slint:179
+msgid "Remove mark"
+msgstr "Fjern karakter"
 
 #: app/ui/timetable.slint:478
 msgid "Week view"

@@ -1,5 +1,5 @@
 // All state shared with Rust.
-import { Screen, ListKind, School, Row, ListState, DayHeader, Period, Lesson, HomeLesson, LessonDetail, ChartBar } from "types.slint";
+import { Screen, ListKind, School, Row, ListState, DayHeader, Period, Lesson, HomeLesson, LessonDetail, ChartBar, PickRow } from "types.slint";
 
 export global App {
     in-out property <Screen> screen: Screen.search;
@@ -163,9 +163,11 @@ export global App {
     in property <string> reg-subtitle;
     in property <ListState> reg-state;
     in property <bool> reg-busy;
-    in property <string> reg-summary;
-    // Students: `action` = index, `badge` = absent/late, `tone` colours it.
-    in property <[Row]> reg-students;
+    // Students (filtered by `reg-filter`): choices present/absent/late, `extra` = entry.
+    in property <[PickRow]> reg-students;
+    // Attendance filter: 0 all, 1 missing (absent or late), 2 present; labels with counts.
+    in-out property <int> reg-filter;
+    in property <[string]> reg-filter-labels;
     in property <bool> reg-can-absences;
     in property <bool> reg-checked;
     in property <bool> reg-can-topic;
@@ -183,7 +185,10 @@ export global App {
     in-out property <int> reg-ev-reason: 0;
     callback open-register();
     callback reg-reload();
-    callback reg-student-clicked(int);
+    callback reg-set-attendance(int, int);
+    callback reg-filter-changed(int);
+    // Opens "Entries" with this student picked.
+    callback reg-student-entry(int);
     callback reg-confirm-checked();
     callback reg-save-topic(string);
     callback reg-add-homework(string, int);
@@ -195,16 +200,13 @@ export global App {
     in property <bool> reg-can-grade;
     in property <[string]> reg-grade-columns;
     in-out property <int> reg-grade-column;
-    // Students: `action` = index, `badge` = mark in the selected column.
-    in property <[Row]> reg-grade-rows;
-    // The student whose mark is being picked ("" = none) and the marks to pick from.
-    in property <string> reg-grade-student;
-    in property <[string]> reg-grade-marks;
+    // Students: `badge` = mark in the selected column; the open row offers the marks.
+    in property <[PickRow]> reg-grade-rows;
     in property <[string]> reg-grade-types;
     callback reg-grade-select-column(int);
     callback reg-grade-student-clicked(int);
-    callback reg-grade-set-mark(int);
-    callback reg-grade-remove();
+    callback reg-grade-set-mark(int, int);
+    callback reg-grade-remove(int);
     callback reg-grade-new-column(int);
 
     // Exams of the lesson (register tab "Lesson").
@@ -218,11 +220,15 @@ export global App {
     // Class teachers: absences of the own class, to excuse them.
     in property <bool> class-teacher;
     in property <string> excuses-title;
-    in property <[Row]> excuse-rows;
+    // Choices: the school's excuse statuses. Filter: 0 open, 1 all.
+    in property <[PickRow]> excuse-rows;
+    in-out property <int> excuse-filter;
+    in property <[string]> excuse-filter-labels;
     in property <ListState> excuses-state;
     callback open-excuses();
     callback excuses-reload();
-    callback excuse-clicked(int);
+    callback excuse-set(int, int);
+    callback excuse-filter-changed(int);
 
     // Home extras
     in property <string> exam-countdown;

@@ -1370,6 +1370,15 @@ pub fn screenshot_mode(ui: &AppWindow) -> bool {
                                     "register-grades" => 3,
                                     _ => 0,
                                 });
+                                // Grades: show the mark picker of one student.
+                                if screen == "register-grades" {
+                                    let weak = ui.as_weak();
+                                    slint::Timer::single_shot(std::time::Duration::from_millis(1500), move || {
+                                        if let Some(ui) = weak.upgrade() {
+                                            ui.global::<App>().invoke_reg_grade_student_clicked(1);
+                                        }
+                                    });
+                                }
                             }
                         });
                     }

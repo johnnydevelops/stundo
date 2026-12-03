@@ -6,6 +6,7 @@ import { Screen, Row } from "types.slint";
 import { App } from "state.slint";
 import { TopBar, Banner, RowItem, PushedPage, TextField, PrimaryButton, ListPage } from "widgets.slint";
 import { Chips } from "pages.slint";
+import { PickList } from "picklist.slint";
 
 component SectionTitle inherits Text {
     color: Theme.text-2;
@@ -83,31 +84,13 @@ export component RegisterPage inherits PushedPage {
             }
         }
 
-        // --- Attendance ---
+        // --- Attendance: one tap on present / absent / late per student ---
         if App.reg-tab == 0: VerticalLayout {
             vertical-stretch: 1;
-            HorizontalLayout {
-                padding-left: Theme.pad;
-                padding-right: Theme.pad;
-                padding-bottom: 8px;
-                spacing: 8px;
-                Text {
-                    text: App.reg-summary;
-                    color: Theme.text-2;
-                    font-size: 14px;
-                    vertical-alignment: center;
-                    wrap: word-wrap;
-                }
-            }
-            if App.reg-can-absences && !App.reg-checked: HorizontalLayout {
-                padding-left: Theme.pad;
-                padding-right: Theme.pad;
-                padding-bottom: 8px;
-                PrimaryButton {
-                    text: @tr("Confirm attendance");
-                    busy: App.reg-busy;
-                    clicked => { App.reg-confirm-checked(); }
-                }
+            Chips {
+                items: App.reg-filter-labels;
+                selected: App.reg-filter;
+                chosen(i) => { App.reg-filter-changed(i); }
             }
             if App.reg-checked: HorizontalLayout {
                 padding-left: Theme.pad;
@@ -127,11 +110,30 @@ export component RegisterPage inherits PushedPage {
                     tone: Tone.info;
                 }
             }
-            ListPage {
+            PickList {
                 vertical-stretch: 1;
                 rows: App.reg-students;
                 state: App.reg-state;
-                row-clicked(a) => { App.reg-student-clicked(a); }
+                icons: [@image-url("icons/check.svg"), @image-url("icons/close.svg"), @image-url("icons/clock.svg")];
+                extra-icon: @image-url("icons/note-add.svg");
+                // The confirm button below takes the bottom inset.
+                pad-bottom: App.reg-can-absences && !App.reg-checked ? 0px : App.inset-bottom;
+                picked(i, c) => { App.reg-set-attendance(i, c); }
+                extra(i) => { App.reg-student-entry(i); }
+            }
+            if App.reg-can-absences && !App.reg-checked: Rectangle {
+                background: Theme.bg;
+                VerticalLayout {
+                    padding-left: Theme.pad;
+                    padding-right: Theme.pad;
+                    padding-top: 8px;
+                    padding-bottom: 8px + App.inset-bottom;
+                    PrimaryButton {
+                        text: @tr("Confirm attendance");
+                        busy: App.reg-busy;
+                        clicked => { App.reg-confirm-checked(); }
+                    }
+                }
             }
         }
 
@@ -180,6 +182,7 @@ export component RegisterPage inherits PushedPage {
                     Chips {
                         items: [@tr("Tomorrow"), @tr("In 1 week"), @tr("In 2 weeks")];
                         selected: App.reg-hw-due;
+                        inset: 0px;
                         chosen(i) => { App.reg-hw-due = i; }
                     }
                     PrimaryButton {
@@ -205,6 +208,7 @@ export component RegisterPage inherits PushedPage {
                     Chips {
                         items: App.reg-exam-types;
                         selected: App.reg-exam-type;
+                        inset: 0px;
                         chosen(i) => { App.reg-exam-type = i; }
                     }
                     exname := TextField {
@@ -255,11 +259,13 @@ export component RegisterPage inherits PushedPage {
                     Chips {
                         items: App.reg-student-names;
                         selected: App.reg-ev-student;
+                        inset: 0px;
                         chosen(i) => { App.reg-ev-student = i; }
                     }
                     Chips {
                         items: App.reg-reasons;
                         selected: App.reg-ev-reason;
+                        inset: 0px;
                         chosen(i) => { App.reg-ev-reason = i; }
                     }
                     ev := TextField {
@@ -278,37 +284,13 @@ export component RegisterPage inherits PushedPage {
             }
         }
 
-        // --- Grades of the lesson (Unterricht) ---
+        // --- Grades of the lesson (Unterricht): tap a student, pick the mark below ---
         if App.reg-tab == 3: VerticalLayout {
             vertical-stretch: 1;
             if App.reg-grade-columns.length > 0: Chips {
                 items: App.reg-grade-columns;
                 selected: App.reg-grade-column;
                 chosen(i) => { App.reg-grade-select-column(i); }
-            }
-            if App.reg-grade-student != "": VerticalLayout {
-                vertical-stretch: 0;
-                padding-left: Theme.pad;
-                padding-right: Theme.pad;
-                padding-bottom: 8px;
-                spacing: 6px;
-                SectionTitle {
-                    text: App.reg-grade-student;
-                }
-                Chips {
-                    items: App.reg-grade-marks;
-                    selected: -1;
-                    chosen(i) => { App.reg-grade-set-mark(i); }
-                }
-                Text {
-                    text: @tr("Remove mark");
-                    color: Theme.bad;
-                    font-size: 14px;
-                    font-weight: 700;
-                    TouchArea {
-                        clicked => { App.reg-grade-remove(); }
-                    }
-                }
             }
             if !App.reg-can-grade && !App.reg-state.loading: HorizontalLayout {
                 padding-left: Theme.pad;
@@ -321,12 +303,14 @@ export component RegisterPage inherits PushedPage {
             }
             if App.reg-can-grade: VerticalLayout {
                 vertical-stretch: 0;
-                padding-left: Theme.pad;
-                padding-right: Theme.pad;
                 padding-bottom: 6px;
                 spacing: 4px;
-                SectionTitle {
-                    text: @tr("New column today");
+                // Chips pad themselves; only the title needs the page inset.
+                HorizontalLayout {
+                    padding-left: Theme.pad;
+                    SectionTitle {
+                        text: @tr("New column today");
+                    }
                 }
                 Chips {
                     items: App.reg-grade-types;
@@ -334,11 +318,13 @@ export component RegisterPage inherits PushedPage {
                     chosen(i) => { App.reg-grade-new-column(i); }
                 }
             }
-            ListPage {
+            PickList {
                 vertical-stretch: 1;
                 rows: App.reg-grade-rows;
                 state: App.reg-state;
-                row-clicked(a) => { App.reg-grade-student-clicked(a); }
+                clicked(i) => { App.reg-grade-student-clicked(i); }
+                picked(i, m) => { App.reg-grade-set-mark(i, m); }
+                extra(i) => { App.reg-grade-remove(i); }
             }
         }
     }

@@ -1,0 +1,247 @@
+// Lists whose rows carry their choices on the row itself (class register: attendance,
+// excuse status, marks), so a change is one tap on the value you want, not a cycle.
+import { ListView, Spinner } from "std-widgets.slint";
+import { Theme, Tone } from "theme.slint";
+import { PickRow, ListState } from "types.slint";
+import { App } from "state.slint";
+import { Banner, EmptyState, Icon } from "widgets.slint";
+
+// One choice pill. Selected: filled in its tone.
+component Pill inherits Rectangle {
+    in property <string> text;
+    in property <bool> selected;
+    in property <Tone> tone;
+    in property <bool> enabled: true;
+    // Shown instead of the text (which stays the accessible label).
+    in property <image> icon;
+    property <bool> has-icon: root.icon.width > 0;
+    callback clicked();
+    property <color> fill: root.tone == Tone.neutral ? Theme.accent : Theme.tone-color(root.tone);
+    height: root.has-icon ? 38px : 34px;
+    width: root.has-icon ? 46px : max(48px, t.preferred-width + 26px);
+    border-radius: 17px;
+    border-width: root.selected ? 0px : 1px;
+    border-color: Theme.surface-2;
+    background: root.selected ? root.fill : (ta.pressed ? Theme.surface-2 : Theme.bg);
+    opacity: root.enabled ? 1 : 0.5;
+    animate background { duration: 150ms; }
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-checked: root.selected;
+    t := Text {
+        x: 0;
+        width: parent.width;
+        text: root.text;
+        visible: !root.has-icon;
+        color: root.selected ? Theme.on-accent : Theme.text;
+        font-size: 14px;
+        font-weight: 600;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    if root.has-icon: Icon {
+        width: 20px;
+        height: 20px;
+        source: root.icon;
+        tint: root.selected ? Theme.on-accent : Theme.text-2;
+    }
+    ta := TouchArea {
+        enabled: root.enabled;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component PickRowItem inherits VerticalLayout {
+    in property <PickRow> item;
+    in property <length> extra-bottom;
+    // Icons for the choices: then they sit on the name's line, and `extra-icon` replaces
+    // the extra link text.
+    in property <[image]> icons;
+    in property <image> extra-icon;
+    property <bool> inline: root.icons.length > 0;
+    callback clicked(int);
+    callback picked(int, int);
+    callback extra(int);
+    padding-left: Theme.pad;
+    padding-right: Theme.pad;
+    padding-bottom: 8px + root.extra-bottom;
+    if root.item.section != "": VerticalLayout {
+        padding-top: 16px;
+        padding-bottom: 8px;
+        padding-left: 4px;
+        Text {
+            text: root.item.section;
+            color: Theme.text-2;
+            font-size: 14px;
+            font-weight: 700;
+        }
+    }
+    Rectangle {
+        border-radius: Theme.radius;
+        background: Theme.surface;
+        clip: true;
+        // Tapping the card itself (grades: open the mark picker).
+        TouchArea {
+            enabled: root.item.enabled;
+            clicked => { root.clicked(root.item.index); }
+        }
+        VerticalLayout {
+            padding: root.inline ? 8px : 12px;
+            padding-left: 14px;
+            spacing: 10px;
+            HorizontalLayout {
+                spacing: 8px;
+                VerticalLayout {
+                    spacing: 3px;
+                    alignment: center;
+                    if root.item.meta != "": Text {
+                        text: root.item.meta;
+                        color: Theme.text-2;
+                        font-size: Theme.font-small;
+                        overflow: elide;
+                    }
+                    Text {
+                        text: root.item.title;
+                        color: Theme.text;
+                        font-size: Theme.font-body;
+                        font-weight: 600;
+                        wrap: word-wrap;
+                    }
+                    if root.item.subtitle != "": Text {
+                        text: root.item.subtitle;
+                        color: Theme.text-2;
+                        font-size: 13px;
+                        wrap: word-wrap;
+                    }
+                }
+                if root.inline && root.item.open: HorizontalLayout {
+                    spacing: 6px;
+                    alignment: end;
+                    for c[j] in root.item.choices: VerticalLayout {
+                        alignment: center;
+                        Pill {
+                            text: c;
+                            icon: root.icons[j];
+                            selected: j == root.item.selected;
+                            tone: root.item.tones[j];
+                            enabled: root.item.enabled;
+                            clicked => { root.picked(root.item.index, j); }
+                        }
+                    }
+                }
+                if root.inline && root.item.extra != "": VerticalLayout {
+                    alignment: center;
+                    Rectangle {
+                        width: 40px;
+                        height: 38px;
+                        border-radius: 19px;
+                        background: eta.pressed ? Theme.surface-2 : transparent;
+                        accessible-role: button;
+                        accessible-label: root.item.extra;
+                        Icon {
+                            source: root.extra-icon;
+                            tint: Theme.accent;
+                        }
+                        eta := TouchArea {
+                            clicked => { root.extra(root.item.index); }
+                        }
+                    }
+                }
+                if root.item.badge != "": VerticalLayout {
+                    alignment: center;
+                    Rectangle {
+                        height: 30px;
+                        width: max(40px, bt.preferred-width + 20px);
+                        border-radius: 8px;
+                        background: Theme.tone-color(root.item.badge-tone).with-alpha(0.15);
+                        bt := Text {
+                            text: root.item.badge;
+                            color: Theme.tone-color(root.item.badge-tone);
+                            font-size: 15px;
+                            font-weight: 700;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+            }
+            if !root.inline && root.item.open && root.item.choices.length > 0: Flickable {
+                height: 34px;
+                content-width: max(self.width, pills.preferred-width);
+                pills := HorizontalLayout {
+                    spacing: 8px;
+                    alignment: start;
+                    for c[j] in root.item.choices: Pill {
+                        text: c;
+                        selected: j == root.item.selected;
+                        tone: root.item.tones[j];
+                        enabled: root.item.enabled;
+                        clicked => { root.picked(root.item.index, j); }
+                    }
+                }
+            }
+            if !root.inline && root.item.extra != "": HorizontalLayout {
+                alignment: start;
+                Text {
+                    text: root.item.extra;
+                    color: Theme.accent;
+                    font-size: 14px;
+                    font-weight: 700;
+                    TouchArea {
+                        clicked => { root.extra(root.item.index); }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component PickList inherits VerticalLayout {
+    in property <[PickRow]> rows;
+    in property <ListState> state;
+    in property <image> empty-icon: @image-url("icons/info.svg");
+    in property <string> empty-text: @tr("Nothing here yet");
+    in property <length> pad-bottom: App.inset-bottom;
+    // See PickRowItem.
+    in property <[image]> icons;
+    in property <image> extra-icon;
+    callback clicked(int);
+    callback picked(int, int);
+    callback extra(int);
+    if root.state.error != "": VerticalLayout {
+        padding-left: Theme.pad;
+        padding-right: Theme.pad;
+        padding-bottom: 8px;
+        Banner {
+            text: root.state.error;
+            tone: Tone.bad;
+        }
+    }
+    if root.rows.length == 0 && root.state.loading: HorizontalLayout {
+        alignment: center;
+        padding-top: 48px;
+        VerticalLayout {
+            alignment: start;
+            Spinner {
+                indeterminate: true;
+                width: 32px;
+                height: 32px;
+            }
+        }
+    }
+    if root.rows.length == 0 && !root.state.loading && root.state.error == "": EmptyState {
+        text: root.empty-text;
+        icon: root.empty-icon;
+    }
+    if root.rows.length > 0: ListView {
+        for r[i] in root.rows: PickRowItem {
+            item: r;
+            icons: root.icons;
+            extra-icon: root.extra-icon;
+            extra-bottom: i == root.rows.length - 1 ? root.pad-bottom : 0px;
+            clicked(a) => { root.clicked(a); }
+            picked(a, c) => { root.picked(a, c); }
+            extra(a) => { root.extra(a); }
+        }
+    }
+}

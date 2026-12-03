@@ -10,7 +10,7 @@ msgstr "Heute | Mein Stundenplan"
 msgid "Homework"
 msgstr "Hausaufgaben"
 
-#: app/ui/app.slint:349 app/ui/app.slint:766 app/ui/register.slint:196
+#: app/ui/app.slint:349 app/ui/app.slint:766 app/ui/register.slint:197
 msgid "Exams"
 msgstr "Prüfungen"
 
@@ -18,7 +18,7 @@ msgstr "Prüfungen"
 msgid "Class register"
 msgstr "Klassenbuch"
 
-#: app/ui/app.slint:363 app/ui/app.slint:767 app/ui/register.slint:73
+#: app/ui/app.slint:363 app/ui/app.slint:767 app/ui/register.slint:74
 msgid "Grades"
 msgstr "Noten"
 
@@ -26,7 +26,7 @@ msgstr "Noten"
 msgid "Lesson topics"
 msgstr "Lehrstoff"
 
-#: app/ui/app.slint:377 app/ui/strings.slint:175
+#: app/ui/app.slint:377 app/ui/strings.slint:180
 msgid "Absences of my class"
 msgstr "Abwesenheiten meiner Klasse"
 
@@ -58,7 +58,7 @@ msgstr "Schuljahreskalender"
 msgid "Free rooms"
 msgstr "Freie Räume"
 
-#: app/ui/app.slint:511 app/ui/pages.slint:346
+#: app/ui/app.slint:511 app/ui/pages.slint:348
 msgid "Settings"
 msgstr "Einstellungen"
 
@@ -82,7 +82,7 @@ msgstr "Stundo steht in keiner Verbindung zur Untis GmbH."
 msgid "Sign out"
 msgstr "Abmelden"
 
-#: app/ui/app.slint:859 app/ui/pages.slint:123
+#: app/ui/app.slint:859 app/ui/pages.slint:125
 msgid "Grade calculator"
 msgstr "Notenrechner"
 
@@ -106,9 +106,14 @@ msgstr "Für diese Stunde gibt es keine Hausaufgaben"
 msgid "There is no open homework for this subject"
 msgstr "In diesem Fach sind keine Hausaufgaben offen"
 
-#: app/ui/excuses.slint:24
-msgid "Tap an absence to change whether it is excused."
-msgstr "Tippe auf eine Abwesenheit, um zu ändern, ob sie entschuldigt ist."
+#: app/ui/excuses.slint:31
+msgid "No open absences"
+msgstr "Keine offenen Abwesenheiten"
+
+#: app/ui/excuses.slint:31 app/ui/picklist.slint:155 app/ui/strings.slint:155
+#: app/ui/excuses.slint:31 app/ui/picklist.slint:155 app/ui/strings.slint:155
+msgid "Nothing here yet"
+msgstr "Hier ist noch nichts"
 
 #: app/ui/login.slint:32
 msgid "Find your school to sign in."
@@ -170,101 +175,101 @@ msgstr "Öffne in WebUntis dein Profil, wechsle zu „Freigaben“ und lass dir 
 msgid "Scan QR code"
 msgstr "QR-Code scannen"
 
-#: app/ui/pages.slint:147
+#: app/ui/pages.slint:149
 msgid "Average"
 msgstr "Durchschnitt"
 
-#: app/ui/pages.slint:168
+#: app/ui/pages.slint:170
 msgid "Grading scale"
 msgstr "Notenskala"
 
-#: app/ui/pages.slint:182
+#: app/ui/pages.slint:184
 msgid "Target average"
 msgstr "Ziel-Durchschnitt"
 
-#: app/ui/pages.slint:196
+#: app/ui/pages.slint:198
 msgid "Add a possible mark"
 msgstr "Mögliche Note hinzufügen"
 
-#: app/ui/pages.slint:362
+#: app/ui/pages.slint:364
 msgid "Notify about changes"
 msgstr "Über Änderungen benachrichtigen"
 
-#: app/ui/pages.slint:363
+#: app/ui/pages.slint:365
 msgid "Substitutions, cancellations, room changes and new exams"
 msgstr "Vertretungen, Entfälle, Raumänderungen und neue Prüfungen"
 
-#: app/ui/pages.slint:370
+#: app/ui/pages.slint:372
 msgid "Check every"
 msgstr "Prüfen alle"
 
-#: app/ui/pages.slint:402
+#: app/ui/pages.slint:404
 msgid "Homework reminders"
 msgstr "Hausaufgaben-Erinnerungen"
 
-#: app/ui/pages.slint:403
+#: app/ui/pages.slint:405
 msgid "For homework that isn't ticked off yet"
 msgstr "Für Hausaufgaben, die noch nicht abgehakt sind"
 
-#: app/ui/pages.slint:415
+#: app/ui/pages.slint:417
 msgid "Exam reminders"
 msgstr "Prüfungs-Erinnerungen"
 
-#: app/ui/pages.slint:416
+#: app/ui/pages.slint:418
 msgid "Choose how long before each exam"
 msgstr "Wähle, wie lange vor jeder Prüfung"
 
-#: app/ui/pages.slint:428
+#: app/ui/pages.slint:430
 msgid "Reminder time"
 msgstr "Uhrzeit der Erinnerung"
 
-#: app/ui/pages.slint:460
+#: app/ui/pages.slint:462
 msgid "Export to calendar"
 msgstr "In Kalender exportieren"
 
-#: app/ui/pages.slint:461
+#: app/ui/pages.slint:463
 msgid "Timetable of the next 8 weeks and exams as an .ics file"
 msgstr "Stundenplan der nächsten 8 Wochen und Prüfungen als .ics-Datei"
 
-#: app/ui/pages.slint:465
+#: app/ui/pages.slint:467
 msgid "Export"
 msgstr "Exportieren"
 
-#: app/ui/pages.slint:482
+#: app/ui/pages.slint:484
 msgid "Show timetable of"
 msgstr "Stundenplan anzeigen von"
 
-#: app/ui/pages.slint:491
+#: app/ui/pages.slint:493
 msgid "Search class, teacher or room"
 msgstr "Klasse, Lehrkraft oder Raum suchen"
 
-#: app/ui/register.slint:48
+#: app/ui/register.slint:49
 msgid "Delete"
 msgstr "Löschen"
 
-#: app/ui/register.slint:73
+#: app/ui/register.slint:74
 msgid "Attendance"
 msgstr "Anwesenheit"
 
-#: app/ui/register.slint:73
+#: app/ui/register.slint:74
 msgid "Lesson"
 msgstr "Stunde"
 
-#: app/ui/register.slint:73
+#: app/ui/register.slint:74
 msgid "Entries"
 msgstr "Einträge"
 
-#: app/ui/register.slint:107
-msgid "Confirm attendance"
-msgstr "Anwesenheit bestätigen"
-
-#: app/ui/register.slint:117
+#: app/ui/register.slint:100
 msgid "Attendance confirmed"
 msgstr "Anwesenheit bestätigt"
 
-#: app/ui/register.slint:126
+#: app/ui/register.slint:109
 msgid "Attendance can be taken once the lesson has begun."
 msgstr "Die Anwesenheit kann erfasst werden, sobald die Stunde begonnen hat."
+
+#: app/ui/register.slint:130
+msgid "Confirm attendance"
+msgstr "Anwesenheit bestätigen"
 
 #: app/ui/register.slint:148 app/ui/strings.slint:46
 msgid "Lesson topic"
@@ -294,47 +299,43 @@ msgstr "In 1 Woche"
 msgid "In 2 weeks"
 msgstr "In 2 Wochen"
 
-#: app/ui/register.slint:186
+#: app/ui/register.slint:187
 msgid "Give homework"
 msgstr "Hausaufgabe aufgeben"
 
-#: app/ui/register.slint:211
+#: app/ui/register.slint:213
 msgid "Exam name"
 msgstr "Name der Prüfung"
 
-#: app/ui/register.slint:214
+#: app/ui/register.slint:216
 msgid "Topics (optional)"
 msgstr "Lehrstoff (optional)"
 
-#: app/ui/register.slint:217
+#: app/ui/register.slint:219
 msgid "Plan exam"
 msgstr "Prüfung planen"
 
-#: app/ui/register.slint:241
+#: app/ui/register.slint:243
 msgid "No entries for this lesson"
 msgstr "Keine Einträge für diese Stunde"
 
-#: app/ui/register.slint:253
+#: app/ui/register.slint:255
 msgid "New entry"
 msgstr "Neuer Eintrag"
 
-#: app/ui/register.slint:266
+#: app/ui/register.slint:270
 msgid "Note (optional)"
 msgstr "Notiz (optional)"
 
-#: app/ui/register.slint:269
+#: app/ui/register.slint:273 app/ui/strings.slint:178
 msgid "Add entry"
 msgstr "Eintrag hinzufügen"
 
-#: app/ui/register.slint:303
-msgid "Remove mark"
-msgstr "Note löschen"
-
-#: app/ui/register.slint:317
+#: app/ui/register.slint:298
 msgid "You can't enter grades for this lesson."
 msgstr "Du kannst für diese Stunde keine Noten eintragen."
 
-#: app/ui/register.slint:327
+#: app/ui/register.slint:310
 msgid "New column today"
 msgstr "Neue Spalte heute"
 
@@ -876,10 +877,6 @@ msgstr "2 Wochen"
 msgid "Homework due in %n days: %x"
 msgstr "Hausaufgabe in %n Tagen fällig: %x"
 
-#: app/ui/strings.slint:155 app/ui/widgets.slint:504
-msgid "Nothing here yet"
-msgstr "Hier ist noch nichts"
-
 #: app/ui/strings.slint:156
 msgid "Not available for your account"
 msgstr "Für dein Konto nicht verfügbar"
@@ -933,16 +930,28 @@ msgid "Late"
 msgstr "Verspätet"
 
 #: app/ui/strings.slint:172
-msgid "%x present"
-msgstr "%x anwesend"
-
-#: app/ui/strings.slint:173
-msgid "%x absent"
-msgstr "%x abwesend"
+msgid "Present"
+msgstr "Anwesend"
 
 #: app/ui/strings.slint:174
-msgid "%x late"
-msgstr "%x verspätet"
+msgid "All (%x)"
+msgstr "Alle (%x)"
+
+#: app/ui/strings.slint:175
+msgid "Missing (%x)"
+msgstr "Fehlend (%x)"
+
+#: app/ui/strings.slint:176
+msgid "Present (%x)"
+msgstr "Anwesend (%x)"
+
+#: app/ui/strings.slint:177
+msgid "Open (%x)"
+msgstr "Offen (%x)"
+
+#: app/ui/strings.slint:179
+msgid "Remove mark"
+msgstr "Note löschen"
 
 #: app/ui/timetable.slint:478
 msgid "Week view"

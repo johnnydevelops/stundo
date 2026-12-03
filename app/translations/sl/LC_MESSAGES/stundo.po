@@ -10,7 +10,7 @@ msgstr "Danes | Moj urnik"
 msgid "Homework"
 msgstr "Domače naloge"
 
-#: app/ui/app.slint:349 app/ui/app.slint:766 app/ui/register.slint:196
+#: app/ui/app.slint:349 app/ui/app.slint:766 app/ui/register.slint:197
 msgid "Exams"
 msgstr "Preizkusi"
 
@@ -18,7 +18,7 @@ msgstr "Preizkusi"
 msgid "Class register"
 msgstr "Razredni dnevnik"
 
-#: app/ui/app.slint:363 app/ui/app.slint:767 app/ui/register.slint:73
+#: app/ui/app.slint:363 app/ui/app.slint:767 app/ui/register.slint:74
 msgid "Grades"
 msgstr "Ocene"
 
@@ -26,7 +26,7 @@ msgstr "Ocene"
 msgid "Lesson topics"
 msgstr "Učna snov"
 
-#: app/ui/app.slint:377 app/ui/strings.slint:175
+#: app/ui/app.slint:377 app/ui/strings.slint:180
 msgid "Absences of my class"
 msgstr "Izostanki mojega razreda"
 
@@ -58,7 +58,7 @@ msgstr "Šolski koledar"
 msgid "Free rooms"
 msgstr "Proste učilnice"
 
-#: app/ui/app.slint:511 app/ui/pages.slint:346
+#: app/ui/app.slint:511 app/ui/pages.slint:348
 msgid "Settings"
 msgstr "Nastavitve"
 
@@ -82,7 +82,7 @@ msgstr "Stundo ni povezan s podjetjem Untis GmbH."
 msgid "Sign out"
 msgstr "Odjava"
 
-#: app/ui/app.slint:859 app/ui/pages.slint:123
+#: app/ui/app.slint:859 app/ui/pages.slint:125
 msgid "Grade calculator"
 msgstr "Kalkulator ocen"
 
@@ -106,9 +106,14 @@ msgstr "Za to uro ni domače naloge"
 msgid "There is no open homework for this subject"
 msgstr "Pri tem predmetu ni odprtih nalog"
 
-#: app/ui/excuses.slint:24
-msgid "Tap an absence to change whether it is excused."
-msgstr "Tapni izostanek, da spremeniš, ali je opravičen."
+#: app/ui/excuses.slint:31
+msgid "No open absences"
+msgstr "Ni odprtih odsotnosti"
+
+#: app/ui/excuses.slint:31 app/ui/picklist.slint:155 app/ui/strings.slint:155
+#: app/ui/excuses.slint:31 app/ui/picklist.slint:155 app/ui/strings.slint:155
+msgid "Nothing here yet"
+msgstr "Tu še ni ničesar"
 
 #: app/ui/login.slint:32
 msgid "Find your school to sign in."
@@ -170,101 +175,101 @@ msgstr "V WebUntisu odpri svoj profil, pojdi na zavihek za deljenje in prikaži 
 msgid "Scan QR code"
 msgstr "Skeniraj QR kodo"
 
-#: app/ui/pages.slint:147
+#: app/ui/pages.slint:149
 msgid "Average"
 msgstr "Povprečje"
 
-#: app/ui/pages.slint:168
+#: app/ui/pages.slint:170
 msgid "Grading scale"
 msgstr "Ocenjevalna lestvica"
 
-#: app/ui/pages.slint:182
+#: app/ui/pages.slint:184
 msgid "Target average"
 msgstr "Ciljno povprečje"
 
-#: app/ui/pages.slint:196
+#: app/ui/pages.slint:198
 msgid "Add a possible mark"
 msgstr "Dodaj možno oceno"
 
-#: app/ui/pages.slint:362
+#: app/ui/pages.slint:364
 msgid "Notify about changes"
 msgstr "Obveščaj o spremembah"
 
-#: app/ui/pages.slint:363
+#: app/ui/pages.slint:365
 msgid "Substitutions, cancellations, room changes and new exams"
 msgstr "Nadomeščanja, odpadle ure, menjave učilnic in novi preizkusi"
 
-#: app/ui/pages.slint:370
+#: app/ui/pages.slint:372
 msgid "Check every"
 msgstr "Preverjaj vsakih"
 
-#: app/ui/pages.slint:402
+#: app/ui/pages.slint:404
 msgid "Homework reminders"
 msgstr "Opomniki za naloge"
 
-#: app/ui/pages.slint:403
+#: app/ui/pages.slint:405
 msgid "For homework that isn't ticked off yet"
 msgstr "Za naloge, ki še niso odkljukane"
 
-#: app/ui/pages.slint:415
+#: app/ui/pages.slint:417
 msgid "Exam reminders"
 msgstr "Opomniki za preizkuse"
 
-#: app/ui/pages.slint:416
+#: app/ui/pages.slint:418
 msgid "Choose how long before each exam"
 msgstr "Izberi, koliko pred vsakim preizkusom"
 
-#: app/ui/pages.slint:428
+#: app/ui/pages.slint:430
 msgid "Reminder time"
 msgstr "Čas opomnika"
 
-#: app/ui/pages.slint:460
+#: app/ui/pages.slint:462
 msgid "Export to calendar"
 msgstr "Izvozi v koledar"
 
-#: app/ui/pages.slint:461
+#: app/ui/pages.slint:463
 msgid "Timetable of the next 8 weeks and exams as an .ics file"
 msgstr "Urnik za naslednjih 8 tednov in preizkusi kot datoteka .ics"
 
-#: app/ui/pages.slint:465
+#: app/ui/pages.slint:467
 msgid "Export"
 msgstr "Izvozi"
 
-#: app/ui/pages.slint:482
+#: app/ui/pages.slint:484
 msgid "Show timetable of"
 msgstr "Prikaži urnik za"
 
-#: app/ui/pages.slint:491
+#: app/ui/pages.slint:493
 msgid "Search class, teacher or room"
 msgstr "Išči razred, učitelja ali učilnico"
 
-#: app/ui/register.slint:48
+#: app/ui/register.slint:49
 msgid "Delete"
 msgstr "Izbriši"
 
-#: app/ui/register.slint:73
+#: app/ui/register.slint:74
 msgid "Attendance"
 msgstr "Prisotnost"
 
-#: app/ui/register.slint:73
+#: app/ui/register.slint:74
 msgid "Lesson"
 msgstr "Ura"
 
-#: app/ui/register.slint:73
+#: app/ui/register.slint:74
 msgid "Entries"
 msgstr "Vpisi"
 
-#: app/ui/register.slint:107
-msgid "Confirm attendance"
-msgstr "Potrdi prisotnost"
-
-#: app/ui/register.slint:117
+#: app/ui/register.slint:100
 msgid "Attendance confirmed"
 msgstr "Prisotnost potrjena"
 
-#: app/ui/register.slint:126
+#: app/ui/register.slint:109
 msgid "Attendance can be taken once the lesson has begun."
 msgstr "Prisotnost lahko vpišeš, ko se ura začne."
+
+#: app/ui/register.slint:130
+msgid "Confirm attendance"
+msgstr "Potrdi prisotnost"
 
 #: app/ui/register.slint:148 app/ui/strings.slint:46
 msgid "Lesson topic"
@@ -294,47 +299,43 @@ msgstr "Čez 1 teden"
 msgid "In 2 weeks"
 msgstr "Čez 2 tedna"
 
-#: app/ui/register.slint:186
+#: app/ui/register.slint:187
 msgid "Give homework"
 msgstr "Zadaj nalogo"
 
-#: app/ui/register.slint:211
+#: app/ui/register.slint:213
 msgid "Exam name"
 msgstr "Ime preizkusa"
 
-#: app/ui/register.slint:214
+#: app/ui/register.slint:216
 msgid "Topics (optional)"
 msgstr "Učna snov (neobvezno)"
 
-#: app/ui/register.slint:217
+#: app/ui/register.slint:219
 msgid "Plan exam"
 msgstr "Načrtuj preizkus"
 
-#: app/ui/register.slint:241
+#: app/ui/register.slint:243
 msgid "No entries for this lesson"
 msgstr "Ni vpisov za to uro"
 
-#: app/ui/register.slint:253
+#: app/ui/register.slint:255
 msgid "New entry"
 msgstr "Nov vpis"
 
-#: app/ui/register.slint:266
+#: app/ui/register.slint:270
 msgid "Note (optional)"
 msgstr "Opomba (neobvezno)"
 
-#: app/ui/register.slint:269
+#: app/ui/register.slint:273 app/ui/strings.slint:178
 msgid "Add entry"
 msgstr "Dodaj vpis"
 
-#: app/ui/register.slint:303
-msgid "Remove mark"
-msgstr "Odstrani oceno"
-
-#: app/ui/register.slint:317
+#: app/ui/register.slint:298
 msgid "You can't enter grades for this lesson."
 msgstr "Za to uro ne moreš vpisovati ocen."
 
-#: app/ui/register.slint:327
+#: app/ui/register.slint:310
 msgid "New column today"
 msgstr "Nov stolpec danes"
 
@@ -876,10 +877,6 @@ msgstr "2 tedna"
 msgid "Homework due in %n days: %x"
 msgstr "Naloga čez %n dni: %x"
 
-#: app/ui/strings.slint:155 app/ui/widgets.slint:504
-msgid "Nothing here yet"
-msgstr "Tu še ni ničesar"
-
 #: app/ui/strings.slint:156
 msgid "Not available for your account"
 msgstr "Ni na voljo za tvoj račun"
@@ -933,16 +930,28 @@ msgid "Late"
 msgstr "Zamuda"
 
 #: app/ui/strings.slint:172
-msgid "%x present"
-msgstr "Prisotni: %x"
-
-#: app/ui/strings.slint:173
-msgid "%x absent"
-msgstr "Odsotni: %x"
+msgid "Present"
+msgstr "Prisoten"
 
 #: app/ui/strings.slint:174
-msgid "%x late"
-msgstr "Zamude: %x"
+msgid "All (%x)"
+msgstr "Vsi (%x)"
+
+#: app/ui/strings.slint:175
+msgid "Missing (%x)"
+msgstr "Manjkajo (%x)"
+
+#: app/ui/strings.slint:176
+msgid "Present (%x)"
+msgstr "Prisotni (%x)"
+
+#: app/ui/strings.slint:177
+msgid "Open (%x)"
+msgstr "Odprte (%x)"
+
+#: app/ui/strings.slint:179
+msgid "Remove mark"
+msgstr "Odstrani oceno"
 
 #: app/ui/timetable.slint:478
 msgid "Week view"

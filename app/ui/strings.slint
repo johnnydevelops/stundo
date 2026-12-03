@@ -169,8 +169,13 @@ export global Strings {
     // Class register (teachers)
     out property <string> reg-absent: @tr("Absent");
     out property <string> reg-late: @tr("Late");
-    out property <string> reg-present-count: @tr("%x present");
-    out property <string> reg-absent-count: @tr("%x absent");
-    out property <string> reg-late-count: @tr("%x late");
+    out property <string> reg-present: @tr("Present");
+    // Filters with counts, e.g. "Missing (3)".
+    out property <string> reg-filter-all: @tr("All (%x)");
+    out property <string> reg-filter-missing: @tr("Missing (%x)");
+    out property <string> reg-filter-present: @tr("Present (%x)");
+    out property <string> excuse-filter-open: @tr("Open (%x)");
+    out property <string> reg-add-entry: @tr("Add entry");
+    out property <string> reg-remove-mark: @tr("Remove mark");
     out property <string> class-absences-title: @tr("Absences of my class");
 }

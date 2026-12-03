@@ -9,12 +9,14 @@ import { Icon, IconButton, Badge, TopBar, Banner, RowItem, PushedPage, TextField
 export component Chips inherits Flickable {
     in property <[string]> items;
     in property <int> selected;
+    // Side padding; 0 inside an already padded layout.
+    in property <length> inset: Theme.pad;
     callback chosen(int);
     height: 44px;
     content-width: max(self.width, row.preferred-width);
     row := HorizontalLayout {
-        padding-left: Theme.pad;
-        padding-right: Theme.pad;
+        padding-left: root.inset;
+        padding-right: root.inset;
         spacing: 8px;
         alignment: start;
         for it[i] in root.items: Rectangle {

@@ -1,9 +1,11 @@
-// Class teachers: absences of the own class over the last weeks; tap one to change its
-// excuse status (open → excused → not excused → …). Data: App.excuse-* (app/src/register.rs).
+// Class teachers: absences of the own class over the last weeks, each with the school's
+// excuse statuses to pick from. Data: App.excuse-* (app/src/register.rs).
 import { Theme, Tone } from "theme.slint";
 import { Screen } from "types.slint";
 import { App } from "state.slint";
-import { TopBar, Banner, PushedPage, ListPage } from "widgets.slint";
+import { TopBar, PushedPage } from "widgets.slint";
+import { Chips } from "pages.slint";
+import { PickList } from "picklist.slint";
 
 export component ExcusesPage inherits PushedPage {
     page: Screen.excuses;
@@ -16,21 +18,18 @@ export component ExcusesPage inherits PushedPage {
             back => { App.close-to(Screen.main); }
             refresh => { App.excuses-reload(); }
         }
-        HorizontalLayout {
-            padding-left: Theme.pad;
-            padding-right: Theme.pad;
-            padding-bottom: 8px;
-            Banner {
-                text: @tr("Tap an absence to change whether it is excused.");
-                tone: Tone.info;
-            }
+        Chips {
+            items: App.excuse-filter-labels;
+            selected: App.excuse-filter;
+            chosen(i) => { App.excuse-filter-changed(i); }
         }
-        ListPage {
+        PickList {
             vertical-stretch: 1;
             rows: App.excuse-rows;
             state: App.excuses-state;
             empty-icon: @image-url("icons/absence.svg");
-            row-clicked(a) => { App.excuse-clicked(a); }
+            empty-text: App.excuse-filter == 0 ? @tr("No open absences") : @tr("Nothing here yet");
+            picked(i, c) => { App.excuse-set(i, c); }
         }
     }
 }

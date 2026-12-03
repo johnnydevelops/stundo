@@ -1,5 +1,5 @@
-//! Class register of a lesson for teachers: attendance (tap a student: absent → late →
-//! present), Lehrstoff, homework given in the lesson and Klassenbuch entries.
+//! Class register of a lesson for teachers: attendance (present / absent / late on each
+//! student's row), Lehrstoff, homework given in the lesson and Klassenbuch entries.
 //!
 //! Every change goes to the server (or the demo) right away and the register is
 //! reloaded afterwards, so the page always shows what the server stored.
@@ -17,12 +17,39 @@ fn lesson_id() -> Option<i64> {
     })
 }
 
-/// What a student's row shows.
+/// What a student's row shows; the order of the row's choices.
 #[derive(Clone, Copy, PartialEq)]
 enum Attendance {
-    Present,
-    Absent,
-    Late,
+    Present = 0,
+    Absent = 1,
+    Late = 2,
+}
+
+/// A row with its choices (see `PickRow` in types.slint).
+fn pick_row(title: String, choices: &[String], tones: &[Tone], selected: i32, index: usize) -> PickRow {
+    PickRow {
+        title: ss(title),
+        choices: model(choices.iter().map(ss).collect()),
+        tones: model(tones.to_vec()),
+        selected,
+        index: index as i32,
+        open: true,
+        enabled: true,
+        ..Default::default()
+    }
+}
+
+/// Shows a picked choice right away; the reload after the change confirms it.
+fn show_picked(rows: slint::ModelRc<PickRow>, index: i32, choice: i32) {
+    use slint::Model;
+    for r in 0..rows.row_count() {
+        if let Some(mut row) = rows.row_data(r)
+            && row.index == index
+        {
+            row.selected = choice;
+            rows.set_row_data(r, row);
+        }
+    }
 }
 
 /// The lesson the detail page shows: (period ids, start, end).
@@ -54,42 +81,37 @@ fn refresh(ui: &AppWindow) {
     let Some((_, _, end)) = lesson() else { return };
     let (reg, td) = st(|s| (s.register.clone(), s.teacher_data.clone()));
     let Some(reg) = reg else { return };
-    let (mut absent, mut late) = (0, 0);
-    let students: Vec<Row> = reg
+    let choices = [tr.reg_present.to_string(), tr.reg_absent.to_string(), tr.reg_late.to_string()];
+    let tones = [Tone::Good, Tone::Bad, Tone::Warn];
+    let can = reg.can(untis_core::teacher::right::WRITE_ABSENCES);
+    let can_events = reg.can(untis_core::teacher::right::WRITE_EVENTS);
+    let statuses: Vec<Attendance> = reg.students.iter().map(|s| attendance(&reg, td.as_ref(), s.id, end).0).collect();
+    let missing = statuses.iter().filter(|a| **a != Attendance::Present).count();
+    let filter = app.get_reg_filter();
+    let students: Vec<PickRow> = reg
         .students
         .iter()
+        .zip(&statuses)
         .enumerate()
-        .map(|(i, s)| {
-            let (status, _) = attendance(&reg, td.as_ref(), s.id, end);
-            let mut r = features::blank_row();
-            r.title = ss(format!("{}, {}", s.last_name, s.first_name));
-            r.action = i as i32;
-            match status {
-                Attendance::Present => {}
-                Attendance::Absent => {
-                    absent += 1;
-                    r.badge = ss(&tr.reg_absent);
-                    r.tone = Tone::Bad;
-                }
-                Attendance::Late => {
-                    late += 1;
-                    r.badge = ss(&tr.reg_late);
-                    r.tone = Tone::Warn;
-                }
-            }
-            if !reg.can(untis_core::teacher::right::WRITE_ABSENCES) {
-                r.action = -1;
+        .filter(|(_, (_, a))| match filter {
+            1 => **a != Attendance::Present,
+            2 => **a == Attendance::Present,
+            _ => true,
+        })
+        .map(|(i, (s, a))| {
+            let mut r = pick_row(format!("{}, {}", s.last_name, s.first_name), &choices, &tones, *a as i32, i);
+            r.enabled = can;
+            if can_events {
+                r.extra = ss(&tr.reg_add_entry);
             }
             r
         })
         .collect();
-    let present = reg.students.len() - absent - late;
-    app.set_reg_summary(ss(format!(
-        "{} · {} · {}",
-        Tr::x(&tr.reg_present_count, &present.to_string()),
-        Tr::x(&tr.reg_absent_count, &absent.to_string()),
-        Tr::x(&tr.reg_late_count, &late.to_string()),
-    )));
+    app.set_reg_filter_labels(model(vec![
+        ss(Tr::x(&tr.reg_filter_all, &reg.students.len().to_string())),
+        ss(Tr::x(&tr.reg_filter_missing, &missing.to_string())),
+        ss(Tr::x(&tr.reg_filter_present, &(reg.students.len() - missing).to_string())),
+    ]));
     app.set_reg_students(model(students));
     use untis_core::teacher::right;
     app.set_reg_can_absences(reg.can(right::WRITE_ABSENCES));
@@ -308,37 +330,53 @@ pub fn wire(ui: &AppWindow) {
             app.set_reg_ev_student(-1);
             app.set_reg_ev_reason(0);
             app.set_reg_students(model(vec![]));
-            app.set_reg_summary(ss(""));
+            app.set_reg_filter(0);
             st(|s| s.register = None);
             app.set_screen(Screen::Register);
         });
         load();
     });
     app.on_reg_reload(load);
-    app.on_reg_student_clicked(|i| {
+    app.on_reg_set_attendance(|i, choice| {
         let Some((ids, start, end)) = lesson() else { return };
         let (reg, td) = st(|s| (s.register.clone(), s.teacher_data.clone()));
         let Some(reg) = reg else { return };
         let Some(student) = reg.students.get(i as usize).map(|s| s.id) else { return };
         let (status, existing) = attendance(&reg, td.as_ref(), student, end);
+        if status as i32 == choice {
+            return;
+        }
+        with_ui_now(|ui| show_picked(ui.global::<App>().get_reg_students(), i, choice));
         let period = ids[0];
-        // Present → absent (whole lesson) → late → present.
         change(move |c| {
             Box::pin(async move {
                 for id in &existing {
                     c.delete_absence(*id).await?;
                 }
-                match status {
-                    Attendance::Present => {
+                match choice {
+                    1 => {
                         c.mark_absent(period, student, start.time(), end.time()).await?;
                     }
-                    Attendance::Absent => {
+                    2 => {
                         c.mark_late(period, student).await?;
                     }
-                    Attendance::Late => {}
+                    _ => {}
                 }
                 Ok(())
             })
+        });
+    });
+    app.on_reg_filter_changed(|i| {
+        with_ui_now(|ui| {
+            ui.global::<App>().set_reg_filter(i);
+            refresh(ui);
+        });
+    });
+    app.on_reg_student_entry(|i| {
+        with_ui_now(|ui| {
+            let app = ui.global::<App>();
+            app.set_reg_ev_student(i);
+            app.set_reg_tab(2);
         });
     });
     app.on_reg_confirm_checked(|| {
@@ -411,7 +449,6 @@ fn refresh_grades(ui: &AppWindow) {
         app.set_reg_can_grade(false);
         app.set_reg_grade_columns(model(vec![]));
         app.set_reg_grade_rows(model(vec![]));
-        app.set_reg_grade_student(ss(""));
         return;
     };
     app.set_reg_can_grade(book.can_create || book.can_write);
@@ -428,26 +465,33 @@ fn refresh_grades(ui: &AppWindow) {
     let col = col.min(book.columns.len().saturating_sub(1));
     app.set_reg_grade_column(col as i32);
     let column = book.columns.get(col);
+    let schema = column.and_then(|c| book.schema(c.mark_schema_id)).or_else(|| book.schema(book.default_mark_schema_id));
+    let marks: Vec<String> = schema.map(|s| s.marks.iter().map(|m| m.name.clone()).collect()).unwrap_or_default();
+    let can = book.can_write || book.can_create;
     app.set_reg_grade_rows(model(
         book.students
             .iter()
             .enumerate()
             .map(|(i, s)| {
-                let mut r = features::blank_row();
-                r.title = ss(&s.name);
-                r.action = if book.can_write || book.can_create { i as i32 } else { -1 };
-                if let Some(cell) = column.and_then(|c| book.cell(s.id, &c.key)) {
+                let cell = column.and_then(|c| book.cell(s.id, &c.key));
+                let selected = cell
+                    .and_then(|c| schema?.marks.iter().position(|m| m.id == c.mark_id || m.name == c.mark))
+                    .map_or(-1, |p| p as i32);
+                let mut r = pick_row(s.name.clone(), &marks, &[], selected, i);
+                r.enabled = can;
+                r.open = can && student == Some(i);
+                if let Some(cell) = cell {
                     r.badge = ss(&cell.mark);
-                    r.tone = Tone::Info;
+                    r.badge_tone = Tone::Info;
+                    if r.open {
+                        r.extra = ss(&tr.reg_remove_mark);
+                    }
                 }
                 r
             })
             .collect(),
     ));
-    let schema = column.and_then(|c| book.schema(c.mark_schema_id)).or_else(|| book.schema(book.default_mark_schema_id));
-    app.set_reg_grade_marks(model(schema.map(|s| s.marks.iter().map(|m| ss(&m.name)).collect()).unwrap_or_default()));
     app.set_reg_grade_types(model(book.exam_types.iter().map(|t| ss(&t.name)).collect()));
-    app.set_reg_grade_student(ss(student.and_then(|i| book.students.get(i)).map(|s| s.name.clone()).unwrap_or_default()));
 }
 
 /// Saves the chosen mark for the selected student in the selected column.
@@ -580,51 +624,65 @@ fn load_excuses() {
     });
 }
 
+/// Whether an excuse status still needs the class teacher ("offen"; no status yet).
+fn is_open(status: Option<&untis_core::teacher::ExcuseStatus>) -> bool {
+    status.is_none_or(|x| !x.excused && (x.name.to_lowercase().contains("offen") || x.long_name.to_lowercase().contains("open") || x.long_name.to_lowercase().contains("offen")))
+}
+
+/// The statuses a class teacher picks from, in the school's order.
+fn excuse_statuses(td: Option<&TeacherData>) -> Vec<untis_core::teacher::ExcuseStatus> {
+    td.map(|t| t.excuse_statuses.iter().filter(|s| s.active).cloned().collect()).unwrap_or_default()
+}
+
 fn refresh_excuses(ui: &AppWindow) {
     let tr = tr(ui);
     let app = ui.global::<App>();
     let (data, td) = st(|s| (s.class_absences.clone(), s.teacher_data.clone()));
     let Some(data) = data else { return };
-    let statuses = td.map(|t| t.excuse_statuses).unwrap_or_default();
+    let statuses = excuse_statuses(td.as_ref());
+    let names: Vec<String> = statuses.iter().map(|x| if x.long_name.is_empty() { x.name.clone() } else { x.long_name.clone() }).collect();
+    let tones: Vec<Tone> = statuses
+        .iter()
+        .map(|x| if x.excused { Tone::Good } else if is_open(Some(x)) { Tone::Info } else { Tone::Bad })
+        .collect();
+    let status_of = |a: &untis_core::teacher::StudentAbsence| {
+        let id = a.excuse.as_ref().map(|x| x.excuse_status_id).unwrap_or(0);
+        statuses.iter().position(|x| x.id == id)
+    };
+    let open = data.absences.iter().filter(|a| !a.excused && is_open(status_of(a).map(|p| &statuses[p]))).count();
+    let filter = app.get_excuse_filter();
     let mut last_day = String::new();
-    let rows: Vec<Row> = data
+    let rows: Vec<PickRow> = data
         .absences
         .iter()
         .enumerate()
+        .filter(|(_, a)| filter != 0 || (!a.excused && is_open(status_of(a).map(|p| &statuses[p]))))
         .map(|(i, a)| {
-            let mut r = features::blank_row();
-            let (s, e) = (a.start(), a.end());
-            let day = s.map(|s| tr.date(s.date())).unwrap_or_default();
-            if day != last_day {
-                r.section = ss(&day);
-                last_day = day;
-            }
             let name = data
                 .students
                 .iter()
                 .find(|x| x.id == a.student_id)
                 .map(|x| format!("{} {}", x.first_name, x.last_name))
                 .unwrap_or_default();
-            r.title = ss(name);
+            let mut r = pick_row(name, &names, &tones, status_of(a).map_or(-1, |p| p as i32), i);
+            let (s, e) = (a.start(), a.end());
+            let day = s.map(|s| tr.date(s.date())).unwrap_or_default();
+            if day != last_day {
+                r.section = ss(&day);
+                last_day = day;
+            }
             r.meta = ss(match (s, e) {
                 (Some(s), Some(e)) => format!("{}–{}", views::hm(s.time()), views::hm(e.time())),
                 _ => String::new(),
             });
             r.subtitle = ss(&a.absence_reason);
-            let status = a.excuse.as_ref().map(|x| x.excuse_status_id).unwrap_or(0);
-            let st_ = statuses.iter().find(|x| x.id == status);
-            r.badge = ss(st_.map(|x| x.long_name.clone()).unwrap_or_default());
-            r.tone = match st_ {
-                Some(x) if x.excused => Tone::Good,
-                Some(_) if a.excused => Tone::Good,
-                Some(x) if x.name.contains("offen") || x.long_name.to_lowercase().contains("open") => Tone::Info,
-                Some(_) => Tone::Bad,
-                None => Tone::Info,
-            };
-            r.action = i as i32;
             r
         })
         .collect();
+    app.set_excuse_filter_labels(model(vec![
+        ss(Tr::x(&tr.excuse_filter_open, &open.to_string())),
+        ss(Tr::x(&tr.reg_filter_all, &data.absences.len().to_string())),
+    ]));
     app.set_excuse_rows(model(rows));
 }
 
@@ -641,8 +699,13 @@ pub fn wire_more(ui: &AppWindow) {
         st(|s| s.grade_student = if s.grade_student == Some(i as usize) { None } else { Some(i as usize) });
         with_ui_now(refresh_grades);
     });
-    app.on_reg_grade_set_mark(|i| save_mark(i.max(0) as usize));
-    app.on_reg_grade_remove(|| {
+    app.on_reg_grade_set_mark(|student, mark| {
+        st(|s| s.grade_student = Some(student.max(0) as usize));
+        with_ui_now(|ui| show_picked(ui.global::<App>().get_reg_grade_rows(), student, mark));
+        save_mark(mark.max(0) as usize);
+    });
+    app.on_reg_grade_remove(|student| {
+        st(|s| s.grade_student = Some(student.max(0) as usize));
         let (book, col, student) = st(|s| (s.grade_book.clone(), s.grade_col, s.grade_student));
         let Some(id) = book.and_then(|b| {
             let s = b.students.get(student?)?;
@@ -688,26 +751,27 @@ pub fn wire_more(ui: &AppWindow) {
             let app = ui.global::<App>();
             app.set_excuses_title(ss(&tr(ui).class_absences_title));
             app.set_excuse_rows(model(vec![]));
+            app.set_excuse_filter(0);
             app.set_screen(Screen::Excuses);
         });
         load_excuses();
     });
     app.on_excuses_reload(load_excuses);
-    app.on_excuse_clicked(|i| {
+    app.on_excuse_filter_changed(|i| {
+        with_ui_now(|ui| {
+            ui.global::<App>().set_excuse_filter(i);
+            refresh_excuses(ui);
+        });
+    });
+    app.on_excuse_set(|i, choice| {
         let (data, td) = st(|s| (s.class_absences.clone(), s.teacher_data.clone()));
-        let (Some(data), Some(td)) = (data, td) else { return };
+        let Some(data) = data else { return };
         let Some(a) = data.absences.get(i as usize) else { return };
-        let statuses: Vec<_> = td.excuse_statuses.iter().filter(|s| s.active).collect();
-        if statuses.is_empty() {
+        let Some(next) = excuse_statuses(td.as_ref()).get(choice.max(0) as usize).map(|s| s.id) else { return };
+        if a.excuse.as_ref().is_some_and(|x| x.excuse_status_id == next) {
             return;
         }
-        let current = a.excuse.as_ref().map(|x| x.excuse_status_id).unwrap_or(0);
-        let next = statuses
-            .iter()
-            .position(|s| s.id == current)
-            .map(|p| statuses[(p + 1) % statuses.len()])
-            .unwrap_or(statuses[0])
-            .id;
+        with_ui_now(|ui| show_picked(ui.global::<App>().get_excuse_rows(), i, choice));
         let id = a.id;
         let text = a.excuse.as_ref().map(|x| x.text.clone()).unwrap_or_default();
         runtime().spawn(async move {

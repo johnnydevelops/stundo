@@ -35,8 +35,8 @@ Tick items off as they land.
 
 - [x] 24 more languages (app, Android, Wear OS, Apple Watch, notifications, Linux, store
       listings in docs/store/listings.json). Machine translations: invite native review.
-- [ ] Upload the store listings via the App Store Connect API once 1.0.0 is approved
-      (Slovenian has no App Store locale; Google Play only).
+- [ ] Upload the store listings via the App Store Connect API with the 1.1.0 submission
+      (see Release; Slovenian has no App Store locale, Google Play only).
 - [ ] Store screenshots for the new languages (scripts/store_assets.py; CJK captions need
       a CJK font via STUNDO_FONT). Raw captures live in assets/store/raw (not in git).
 - [ ] Plural forms for the few app strings with counts ("in %x days") via Slint's @tr
@@ -70,4 +70,6 @@ API references: [TEACHER-API.md](TEACHER-API.md) (sections 15–17 are the build
       macOS, Android, iOS.
 - [ ] Confirm Windows and Linux desktop builds explicitly before tagging.
 - [ ] Version 1.1.0 in Cargo.toml and ios/project.yml; Android/iOS build numbers.
-- [ ] Tag `v1.1.0` → draft GitHub release with desktop packages; App Store upload.
+- [ ] Tag `v1.1.0` → draft GitHub release with desktop packages.
+- [ ] App Store: pull 1.0.0 out of review (OK'd by the user), upload the 1.1.0 build and the
+      localized listings via the App Store Connect API, submit 1.1.0 for review.

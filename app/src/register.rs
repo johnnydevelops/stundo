@@ -338,6 +338,7 @@ fn load() {
     // UI state is per thread (the UI thread): read it before going to the runtime.
     let lesson_id = lesson_id();
     let span = lesson().map(|(_, s, e)| (s, e));
+    let can_room = entry_permission("EDIT_ROOM");
     runtime().spawn(async move {
         let handle = client();
         let mut guard = handle.lock().await;
@@ -377,7 +378,11 @@ fn load() {
                             None => (Vec::new(), None),
                         };
                         let prev = c.previous_topics(ids[0]).await.unwrap_or_default();
-                        Ok((td, r, book, exams, wizard, prev))
+                        let rooms = match (can_room, span) {
+                            (true, Some((s, e))) => c.lesson_rooms(s, e).await.unwrap_or_default(),
+                            _ => Vec::new(),
+                        };
+                        Ok((td, r, book, exams, wizard, prev, rooms))
                     }
                     Err(e) => Err(e),
                 }
@@ -390,7 +395,9 @@ fn load() {
             let mut s = app.get_reg_state();
             s.loading = false;
             match result {
-                Ok((td, reg, book, exams, wizard, prev)) => {
+                Ok((td, reg, book, exams, wizard, prev, rooms)) => {
+                    st(|s| s.lesson_rooms = rooms);
+                    refresh_lesson_fields(ui);
                     app.set_reg_prev_topics(model(prev.iter().filter(|t| **t != reg.topic).map(ss).collect()));
                     st(|s| {
                         if td.is_some() {
@@ -411,6 +418,100 @@ fn load() {
                 Err(e) => s.error = ss(error_text(&e, &tr(ui))),
             }
             app.set_reg_state(s);
+        });
+    });
+}
+
+/// Whether the open lesson's calendar entry grants a permission (`EDIT_ROOM`, …).
+fn entry_permission(p: &str) -> bool {
+    st(|s| {
+        s.lesson
+            .as_ref()
+            .and_then(|(_, d)| d.as_ref()?.calendar_entries.first().map(|c| c.permissions.iter().any(|x| x == p)))
+            .unwrap_or(false)
+    })
+}
+
+/// Notes, video link and room of the open lesson, from its detail.
+fn refresh_lesson_fields(ui: &AppWindow) {
+    let app = ui.global::<App>();
+    let (entry, rooms) = st(|s| {
+        (
+            s.lesson.as_ref().and_then(|(_, d)| d.as_ref()?.calendar_entries.first().cloned()),
+            s.lesson_rooms.clone(),
+        )
+    });
+    let Some(c) = entry else {
+        app.set_reg_can_notes_all(false);
+        app.set_reg_can_notes_staff(false);
+        app.set_reg_can_video(false);
+        app.set_reg_can_room(false);
+        return;
+    };
+    let can = |p: &str| c.permissions.iter().any(|x| x == p);
+    app.set_reg_can_notes_all(can("WRITE_NOTES_ALL"));
+    app.set_reg_can_notes_staff(can("WRITE_NOTES_STAFF"));
+    app.set_reg_can_video(can("WRITE_VIDEO_CALL"));
+    app.set_reg_can_room(can("EDIT_ROOM"));
+    app.set_reg_notes_all(ss(c.notes_all.as_deref().map(views::strip_html).unwrap_or_default()));
+    app.set_reg_notes_staff(ss(c.notes_staff.as_deref().map(views::strip_html).unwrap_or_default()));
+    app.set_reg_video(ss(c.video_call.as_ref().filter(|v| v.is_active).map(|v| v.video_call_url.clone()).unwrap_or_default()));
+    // The free rooms, plus the lesson's own room.
+    let current = c.rooms.first().map(|r| r.id).unwrap_or(0);
+    let shown: Vec<&untis_core::teacher_web::RoomOption> = rooms.iter().filter(|r| r.available || r.id == current).collect();
+    app.set_reg_rooms(model(shown.iter().map(|r| ss(&r.name)).collect()));
+    app.set_reg_room(shown.iter().position(|r| r.id == current).map_or(-1, |p| p as i32));
+}
+
+/// Sends a change of notes, video link or room, then shows it in the lesson's detail.
+fn update_lesson(u: untis_core::teacher_web::LessonUpdate) {
+    let Some(entry_id) = st(|s| s.lesson.as_ref().and_then(|(_, d)| d.as_ref()?.calendar_entries.first().map(|c| c.id))) else {
+        return;
+    };
+    with_ui_now(|ui| ui.global::<App>().set_reg_busy(true));
+    runtime().spawn(async move {
+        let handle = client();
+        let mut guard = handle.lock().await;
+        let result = match ensure(&mut guard).await {
+            Ok(c) => c.update_lesson(entry_id, &u).await,
+            Err(e) => Err(e),
+        };
+        drop(guard);
+        on_ui(move |ui| {
+            let app = ui.global::<App>();
+            app.set_reg_busy(false);
+            if let Err(e) = result {
+                let mut s = app.get_reg_state();
+                s.error = ss(error_text(&e, &tr(ui)));
+                app.set_reg_state(s);
+                return;
+            }
+            let rooms = st(|s| s.lesson_rooms.clone());
+            let updated = st(|s| {
+                let (entry, detail) = s.lesson.as_mut()?;
+                let c = detail.as_mut()?.calendar_entries.first_mut()?;
+                if let Some(n) = &u.notes_all {
+                    c.notes_all = Some(n.trim().to_string());
+                }
+                if let Some(n) = &u.notes_staff {
+                    c.notes_staff = Some(n.trim().to_string());
+                }
+                if let Some(url) = &u.video_url {
+                    c.video_call = Some(untis_core::VideoCall { is_active: !url.trim().is_empty(), video_call_url: url.trim().to_string() });
+                }
+                if let Some(ids) = &u.room_ids {
+                    c.rooms = rooms
+                        .iter()
+                        .filter(|r| ids.contains(&r.id))
+                        .map(|r| untis_core::NamedElement { id: r.id, display_name: r.name.clone(), short_name: r.name.clone(), long_name: r.name.clone(), ..Default::default() })
+                        .collect();
+                }
+                Some((entry.clone(), detail.clone()))
+            });
+            if let Some((entry, detail)) = updated {
+                app.set_detail(views::detail_vm(&entry, detail.as_ref(), &tr(ui)));
+            }
+            refresh_lesson_fields(ui);
         });
     });
 }
@@ -616,6 +717,30 @@ pub fn wire(ui: &AppWindow) {
                 Ok(())
             })
         });
+    });
+    app.on_reg_save_notes(|| {
+        let Some(u) = with_ui_now(|ui| {
+            let app = ui.global::<App>();
+            untis_core::teacher_web::LessonUpdate {
+                notes_all: app.get_reg_can_notes_all().then(|| app.get_reg_notes_all().to_string()),
+                notes_staff: app.get_reg_can_notes_staff().then(|| app.get_reg_notes_staff().to_string()),
+                video_url: app.get_reg_can_video().then(|| app.get_reg_video().to_string()),
+                room_ids: None,
+            }
+        }) else {
+            return;
+        };
+        update_lesson(u);
+    });
+    app.on_reg_set_room(|i| {
+        let current = st(|s| s.lesson.as_ref().and_then(|(_, d)| d.as_ref()?.calendar_entries.first()?.rooms.first().map(|r| r.id)));
+        let rooms = st(|s| s.lesson_rooms.clone());
+        let shown: Vec<_> = rooms.iter().filter(|r| r.available || Some(r.id) == current).collect();
+        let Some(room) = shown.get(i.max(0) as usize) else { return };
+        if Some(room.id) == current {
+            return;
+        }
+        update_lesson(untis_core::teacher_web::LessonUpdate { room_ids: Some(vec![room.id]), ..Default::default() });
     });
     app.on_reg_filter_changed(|i| {
         with_ui_now(|ui| {

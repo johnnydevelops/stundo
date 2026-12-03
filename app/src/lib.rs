@@ -120,6 +120,8 @@ struct UiState {
     ev_targets: Vec<(bool, i64)>,
     ev_selected: Vec<bool>,
     ev_edit: Option<untis_core::teacher::RegisterEvent>,
+    /// Rooms for the open lesson's time (teachers who may change the room).
+    lesson_rooms: Vec<untis_core::teacher_web::RoomOption>,
 }
 
 /// Element whose timetable the week view shows; `None` = own timetable. Read from

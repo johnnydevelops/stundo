@@ -739,6 +739,12 @@ impl Backend for Untis {
     async fn delete_exam(&mut self, exam_id: i64) -> Result<()> {
         self.delete_exam_live(exam_id).await
     }
+    async fn update_lesson(&mut self, entry_id: i64, update: &crate::teacher_web::LessonUpdate) -> Result<()> {
+        self.update_lesson_live(entry_id, update).await
+    }
+    async fn lesson_rooms(&mut self, start: NaiveDateTime, end: NaiveDateTime) -> Result<Vec<crate::teacher_web::RoomOption>> {
+        self.lesson_rooms_live(start, end).await
+    }
     async fn class_absences(&mut self, class_id: i64, start: NaiveDate, end: NaiveDate) -> Result<ClassAbsences> {
         self.class_absences_live(class_id, start, end).await
     }

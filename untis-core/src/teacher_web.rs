@@ -428,6 +428,89 @@ impl Untis {
     }
 }
 
+// ---------------------------------------------------------------------------
+// Lesson notes, video call and room (calendar entry)
+// ---------------------------------------------------------------------------
+
+/// Changes to a lesson; `None` leaves a field as it is.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct LessonUpdate {
+    /// Notes for students (and parents).
+    pub notes_all: Option<String>,
+    /// Notes only teachers see.
+    pub notes_staff: Option<String>,
+    /// Online meeting link; empty turns it off.
+    pub video_url: Option<String>,
+    pub room_ids: Option<Vec<i64>>,
+}
+
+/// A room for a lesson's time.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct RoomOption {
+    pub id: i64,
+    pub name: String,
+    /// Free to book at that time (`BOOKABLE`).
+    pub available: bool,
+}
+
+impl LessonUpdate {
+    /// `CalendarPeriodUpdate`: every field wrapped as `{"value": …}`.
+    pub fn body(&self) -> Value {
+        let mut o = serde_json::Map::new();
+        if let Some(v) = &self.notes_all {
+            o.insert("notesAll".into(), json!({ "value": v.trim() }));
+        }
+        if let Some(v) = &self.notes_staff {
+            o.insert("notesStaff".into(), json!({ "value": v.trim() }));
+        }
+        if let Some(v) = &self.video_url {
+            let url = v.trim();
+            o.insert("videoCall".into(), json!({ "value": { "isActive": !url.is_empty(), "videoCallUrl": url } }));
+        }
+        if let Some(r) = &self.room_ids {
+            o.insert("rooms".into(), json!({ "value": r }));
+        }
+        Value::Object(o)
+    }
+}
+
+impl Untis {
+    pub(crate) async fn update_lesson_live(&mut self, entry_id: i64, u: &LessonUpdate) -> Result<()> {
+        self.bearer_write(Method::PATCH, &format!("/WebUntis/api/rest/view/v1/calendar-entry/{entry_id}"), Some(u.body()))
+            .await
+            .map(|_| ())
+    }
+
+    /// Rooms for a time span; free ones first.
+    pub(crate) async fn lesson_rooms_live(&mut self, start: NaiveDateTime, end: NaiveDateTime) -> Result<Vec<RoomOption>> {
+        let f = |d: NaiveDateTime| d.format("%Y-%m-%dT%H:%M:%S").to_string();
+        let v: Value = self
+            .get_bearer(
+                "/WebUntis/api/rest/view/v1/calendar-entry/rooms/form",
+                &[("startDateTime", f(start)), ("endDateTime", f(end))],
+            )
+            .await?;
+        let mut rooms: Vec<RoomOption> = v
+            .get("rooms")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .map(|r| RoomOption {
+                id: r.get("id").and_then(Value::as_i64).unwrap_or(0),
+                name: ["displayName", "shortName", "longName"]
+                    .iter()
+                    .find_map(|k| r.get(*k).and_then(Value::as_str).filter(|x| !x.is_empty()))
+                    .unwrap_or_default()
+                    .to_string(),
+                available: r.get("availability").and_then(Value::as_str) == Some("BOOKABLE"),
+            })
+            .filter(|r| r.id > 0)
+            .collect();
+        rooms.sort_by(|a, b| b.available.cmp(&a.available).then(a.name.cmp(&b.name)));
+        Ok(rooms)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -446,5 +529,10 @@ mod tests {
         assert!(e.can_delete && !e.from_untis);
         assert!(unwrap_legacy("x", json!({"errors": [{"title": "no right"}]})).is_err());
         assert_eq!(unwrap_legacy("x", json!({"data": 1})).unwrap(), json!(1));
+        let u = LessonUpdate { notes_staff: Some(" Beamer defekt ".into()), video_url: Some(String::new()), ..Default::default() };
+        assert_eq!(
+            u.body(),
+            json!({"notesStaff": {"value": "Beamer defekt"}, "videoCall": {"value": {"isActive": false, "videoCallUrl": ""}}})
+        );
     }
 }

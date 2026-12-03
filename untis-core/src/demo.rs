@@ -1152,7 +1152,7 @@ impl Backend for Demo {
                 "teachingContent": if matches!(change, Change::Cancelled) { Value::Null } else { l.topic().into() },
             }))
             .collect();
-        let mut detail: CalendarDetail = decode(json!({ "calendarEntries": [{
+        let mut v = json!({ "calendarEntries": [{
             "id": l.id(l.first_period),
             "lesson": { "lessonId": l.lesson_id() },
             "startDateTime": dt(date, l.start()),
@@ -1178,7 +1178,32 @@ impl Backend for Demo {
             "singleEntries": singles,
             "previousId": null,
             "nextId": null,
-        }]}))?;
+        }]});
+        // The teacher may change notes, the video link and the room; show their changes.
+        if self.teacher && let Some(e) = v.pointer_mut("/calendarEntries/0") {
+            e["permissions"] = json!(["ACCESS_CLASS_REGISTER", "WRITE_TEACHING_CONTENT", "WRITE_HOMEWORK",
+                "WRITE_STUD_ABSENCE", "WRITE_NOTES_ALL", "WRITE_NOTES_STAFF", "WRITE_VIDEO_CALL", "EDIT_ROOM",
+                "CREATE_EXAM", "EDIT_EXAM"]);
+            if let Some(u) = self.tstate.lessons.get(&l.id(l.first_period)) {
+                if let Some(n) = &u.notes_all {
+                    e["notesAll"] = json!(n);
+                }
+                if let Some(n) = &u.notes_staff {
+                    e["notesStaff"] = json!(n);
+                }
+                if let Some(url) = &u.video_url {
+                    e["videoCall"] = json!({ "isActive": !url.is_empty(), "videoCallUrl": url });
+                }
+                if let Some(ids) = &u.room_ids {
+                    e["rooms"] = ids
+                        .iter()
+                        .filter_map(|id| ROOMS.iter().find(|r| room_id(r.0) == *id))
+                        .map(|(short, long)| json!({ "id": room_id(short), "displayName": short, "shortName": short, "longName": long, "status": "SUBSTITUTION" }))
+                        .collect();
+                }
+            }
+        }
+        let mut detail: CalendarDetail = decode(v)?;
         detail.split_given_homework();
         Ok(detail)
     }
@@ -1750,6 +1775,26 @@ impl Backend for Demo {
     }
     async fn delete_exam(&mut self, exam_id: i64) -> Result<()> {
         self.exam_delete(exam_id)
+    }
+    async fn update_lesson(&mut self, entry_id: i64, update: &crate::teacher_web::LessonUpdate) -> Result<()> {
+        self.lesson_update(entry_id, update)
+    }
+    async fn lesson_rooms(&mut self, start: NaiveDateTime, _end: NaiveDateTime) -> Result<Vec<crate::teacher_web::RoomOption>> {
+        if !self.teacher {
+            return Err(Error::Unsupported);
+        }
+        // About a third of the rooms are taken at any time.
+        let mut rooms: Vec<crate::teacher_web::RoomOption> = ROOMS
+            .iter()
+            .enumerate()
+            .map(|(i, (short, _))| crate::teacher_web::RoomOption {
+                id: room_id(short),
+                name: (*short).into(),
+                available: roll(start.date(), 200 + i as u64 + chrono::Timelike::hour(&start.time()) as u64) > 0.35,
+            })
+            .collect();
+        rooms.sort_by(|a, b| b.available.cmp(&a.available).then(a.name.cmp(&b.name)));
+        Ok(rooms)
     }
     async fn class_absences(&mut self, class_id: i64, start: NaiveDate, end: NaiveDate) -> Result<crate::teacher::ClassAbsences> {
         self.absences_of_class(class_id, start, end)

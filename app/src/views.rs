@@ -64,6 +64,8 @@ tr_strings!(
     lesson_topic,
     homework_due,
     notes,
+    notes_staff,
+    video_call,
     info,
     substitution_text,
     lesson_type,
@@ -876,6 +878,17 @@ pub fn detail_vm(e: &TimetableEntry, detail: Option<&CalendarDetail>, tr: &Tr) -
             .filter(|v| !v.trim().is_empty())
         {
             items.push(item(DetailKind::Notes, &tr.notes, notes, Tone::Neutral));
+        }
+        if let Some(notes) = c
+            .notes_staff
+            .as_deref()
+            .map(strip_html)
+            .filter(|v| !v.trim().is_empty())
+        {
+            items.push(item(DetailKind::Notes, &tr.notes_staff, notes, Tone::Neutral));
+        }
+        if let Some(v) = c.video_call.as_ref().filter(|v| v.is_active && !v.video_call_url.is_empty()) {
+            items.push(item(DetailKind::Info, &tr.video_call, &v.video_call_url, Tone::Info));
         }
         if let Some(st) = c
             .subst_text

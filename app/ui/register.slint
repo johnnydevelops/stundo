@@ -227,6 +227,44 @@ export component RegisterPage inherits PushedPage {
                         }
                     }
                 }
+                if App.reg-can-notes-all: SectionTitle {
+                    text: @tr("Notes for students");
+                }
+                if App.reg-can-notes-all: TextEdit {
+                    height: 80px;
+                    text <=> App.reg-notes-all;
+                    wrap: word-wrap;
+                }
+                if App.reg-can-notes-staff: SectionTitle {
+                    text: @tr("Notes for teachers");
+                }
+                if App.reg-can-notes-staff: TextEdit {
+                    height: 80px;
+                    text <=> App.reg-notes-staff;
+                    wrap: word-wrap;
+                }
+                if App.reg-can-video: SectionTitle {
+                    text: @tr("Video call");
+                }
+                if App.reg-can-video: TextField {
+                    text <=> App.reg-video;
+                    placeholder: @tr("Meeting link (optional)");
+                }
+                if App.reg-can-notes-all || App.reg-can-notes-staff || App.reg-can-video: PrimaryButton {
+                    text: @tr("Save notes");
+                    secondary: true;
+                    busy: App.reg-busy;
+                    clicked => { App.reg-save-notes(); }
+                }
+                if App.reg-can-room && App.reg-rooms.length > 0: SectionTitle {
+                    text: @tr("Room");
+                }
+                if App.reg-can-room && App.reg-rooms.length > 0: Chips {
+                    inset: 0px;
+                    items: App.reg-rooms;
+                    selected: App.reg-room;
+                    chosen(i) => { App.reg-set-room(i); }
+                }
                 if App.reg-services.length > 0: SectionTitle {
                     text: @tr("Class services");
                 }

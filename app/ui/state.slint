@@ -175,6 +175,18 @@ export global App {
     in property <bool> reg-can-events;
     in-out property <string> reg-topic;
     in property <[Row]> reg-homework;
+    // Lesson notes, video link and room (calendar entry permissions decide what shows).
+    in property <bool> reg-can-notes-all;
+    in property <bool> reg-can-notes-staff;
+    in property <bool> reg-can-video;
+    in property <bool> reg-can-room;
+    in-out property <string> reg-notes-all;
+    in-out property <string> reg-notes-staff;
+    in-out property <string> reg-video;
+    in property <[string]> reg-rooms;
+    in property <int> reg-room;
+    callback reg-save-notes();
+    callback reg-set-room(int);
     // Earlier Lehrstoff of the lesson (tap to reuse) and the class services.
     in property <[string]> reg-prev-topics;
     in property <[string]> reg-services;

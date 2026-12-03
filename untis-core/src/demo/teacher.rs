@@ -547,6 +547,8 @@ pub(super) struct TeacherState {
     deleted_exams: Vec<i64>,
     /// absence id -> (excuse status id, text)
     excuses: std::collections::HashMap<i64, (i64, String)>,
+    /// calendar entry id -> notes, video link and room the teacher set
+    pub(super) lessons: std::collections::HashMap<i64, crate::teacher_web::LessonUpdate>,
 }
 
 const EXAM_TYPES: [(i64, &str); 3] = [(1, "Schularbeit"), (2, "Test"), (3, "Mitarbeit")];
@@ -783,6 +785,26 @@ impl super::Demo {
             }
         }
         Ok(c)
+    }
+
+    pub(super) fn lesson_update(&mut self, entry_id: i64, u: &crate::teacher_web::LessonUpdate) -> Result<()> {
+        if !self.teacher {
+            return Err(Error::Unsupported);
+        }
+        let cur = self.tstate.lessons.entry(entry_id).or_default();
+        if u.notes_all.is_some() {
+            cur.notes_all = u.notes_all.clone();
+        }
+        if u.notes_staff.is_some() {
+            cur.notes_staff = u.notes_staff.clone();
+        }
+        if u.video_url.is_some() {
+            cur.video_url = u.video_url.clone();
+        }
+        if u.room_ids.is_some() {
+            cur.room_ids = u.room_ids.clone();
+        }
+        Ok(())
     }
 
     pub(super) fn excuse(&mut self, absence_id: i64, status: i64, text: &str) -> Result<()> {

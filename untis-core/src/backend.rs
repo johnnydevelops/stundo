@@ -12,7 +12,7 @@ use crate::{
         AbsenceEdit, ClassAbsences, EventDraft, LessonHomework, LessonRegister, RegisterEvent, StudentAbsence,
         TeacherData,
     },
-    teacher_web::{ExamWizard, GradeBook, GradeDraft, TeacherExam},
+    teacher_web::{ExamWizard, GradeBook, GradeDraft, LessonUpdate, RoomOption, TeacherExam},
 };
 
 /// Every view's data source. Date ranges are inclusive.
@@ -206,6 +206,14 @@ pub trait Backend {
     async fn delete_exam(&mut self, _exam_id: i64) -> Result<()> {
         Err(Error::Unsupported)
     }
+    /// Changes a lesson's notes, video link or room (calendar entry id).
+    async fn update_lesson(&mut self, _entry_id: i64, _update: &LessonUpdate) -> Result<()> {
+        Err(Error::Unsupported)
+    }
+    /// Rooms for a lesson's time, free ones first.
+    async fn lesson_rooms(&mut self, _start: NaiveDateTime, _end: NaiveDateTime) -> Result<Vec<RoomOption>> {
+        Err(Error::Unsupported)
+    }
     /// Absences of a class the teacher leads, for excusing them.
     async fn class_absences(&mut self, _class_id: i64, _start: NaiveDate, _end: NaiveDate) -> Result<ClassAbsences> {
         Err(Error::Unsupported)
@@ -394,6 +402,12 @@ impl Backend for Client {
     }
     async fn delete_exam(&mut self, exam_id: i64) -> Result<()> {
         dispatch!(self, c => c.delete_exam(exam_id).await)
+    }
+    async fn update_lesson(&mut self, entry_id: i64, update: &LessonUpdate) -> Result<()> {
+        dispatch!(self, c => c.update_lesson(entry_id, update).await)
+    }
+    async fn lesson_rooms(&mut self, start: NaiveDateTime, end: NaiveDateTime) -> Result<Vec<RoomOption>> {
+        dispatch!(self, c => c.lesson_rooms(start, end).await)
     }
     async fn class_absences(&mut self, class_id: i64, start: NaiveDate, end: NaiveDate) -> Result<ClassAbsences> {
         dispatch!(self, c => c.class_absences(class_id, start, end).await)

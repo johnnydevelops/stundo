@@ -399,6 +399,14 @@ pub struct CalendarEntry {
     pub teaching_content: Option<String>,
     pub lesson_info: Option<String>,
     pub notes_all: Option<String>,
+    /// Notes only teachers see.
+    #[serde(default)]
+    pub notes_staff: Option<String>,
+    #[serde(default)]
+    pub video_call: Option<VideoCall>,
+    /// What the user may change (teachers): `WRITE_NOTES_ALL`, `EDIT_ROOM`, …
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub permissions: Vec<String>,
     pub subst_text: Option<String>,
     #[serde(default, deserialize_with = "de::null_default")]
     pub homeworks: Vec<DetailHomework>,
@@ -414,6 +422,16 @@ pub struct CalendarEntry {
     /// The lesson (Unterricht) this entry belongs to: grade book, exams, homework.
     #[serde(default)]
     pub lesson: Option<EntryLesson>,
+}
+
+/// A lesson's online meeting link.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct VideoCall {
+    #[serde(deserialize_with = "de::null_default")]
+    pub is_active: bool,
+    #[serde(deserialize_with = "de::null_default")]
+    pub video_call_url: String,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]

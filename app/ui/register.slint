@@ -281,6 +281,7 @@ export component RegisterPage inherits PushedPage {
                     item: x;
                     removable: x.checkable;
                     remove => { App.reg-delete-exam(i); }
+                    edit => { App.reg-edit-exam(i); }
                 }
                 if App.reg-can-exam: VerticalLayout {
                     spacing: 8px;
@@ -290,22 +291,25 @@ export component RegisterPage inherits PushedPage {
                         inset: 0px;
                         chosen(i) => { App.reg-exam-type = i; }
                     }
-                    exname := TextField {
+                    TextField {
+                        text <=> App.reg-exam-name;
                         placeholder: @tr("Exam name");
                     }
-                    extext := TextField {
+                    TextField {
+                        text <=> App.reg-exam-text;
                         placeholder: @tr("Topics (optional)");
                     }
                     PrimaryButton {
-                        text: @tr("Plan exam");
+                        text: App.reg-exam-editing ? @tr("Save changes") : @tr("Plan exam");
                         secondary: true;
-                        enabled: exname.text != "";
+                        enabled: App.reg-exam-name != "";
                         busy: App.reg-busy;
-                        clicked => {
-                            App.reg-create-exam(exname.text, extext.text);
-                            exname.text = "";
-                            extext.text = "";
-                        }
+                        clicked => { App.reg-create-exam(App.reg-exam-name, App.reg-exam-text); }
+                    }
+                    if App.reg-exam-editing: PrimaryButton {
+                        text: @tr("Cancel");
+                        secondary: true;
+                        clicked => { App.reg-exam-cancel(); }
                     }
                 }
             }

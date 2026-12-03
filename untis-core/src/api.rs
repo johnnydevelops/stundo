@@ -739,6 +739,9 @@ impl Backend for Untis {
     async fn delete_exam(&mut self, exam_id: i64) -> Result<()> {
         self.delete_exam_live(exam_id).await
     }
+    async fn update_exam(&mut self, exam_id: i64, name: &str, exam_type: Option<&crate::teacher_web::ExamTypeRef>, text: &str) -> Result<()> {
+        self.update_exam_live(exam_id, name, exam_type, text).await
+    }
     async fn update_lesson(&mut self, entry_id: i64, update: &crate::teacher_web::LessonUpdate) -> Result<()> {
         self.update_lesson_live(entry_id, update).await
     }

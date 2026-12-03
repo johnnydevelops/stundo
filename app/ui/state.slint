@@ -255,6 +255,12 @@ export global App {
     in property <[string]> reg-exam-types;
     in-out property <int> reg-exam-type: 0;
     in property <bool> reg-can-exam;
+    // The exam form: filled from an exam to change it (`reg-exam-editing`).
+    in-out property <string> reg-exam-name;
+    in-out property <string> reg-exam-text;
+    in property <bool> reg-exam-editing;
+    callback reg-edit-exam(int);
+    callback reg-exam-cancel();
     callback reg-create-exam(string, string);
     callback reg-delete-exam(int);
 

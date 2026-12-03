@@ -1776,6 +1776,9 @@ impl Backend for Demo {
     async fn delete_exam(&mut self, exam_id: i64) -> Result<()> {
         self.exam_delete(exam_id)
     }
+    async fn update_exam(&mut self, exam_id: i64, name: &str, exam_type: Option<&crate::teacher_web::ExamTypeRef>, text: &str) -> Result<()> {
+        self.exam_update(exam_id, name, exam_type.map(|t| t.name.as_str()), text)
+    }
     async fn update_lesson(&mut self, entry_id: i64, update: &crate::teacher_web::LessonUpdate) -> Result<()> {
         self.lesson_update(entry_id, update)
     }

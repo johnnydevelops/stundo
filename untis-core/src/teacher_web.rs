@@ -421,6 +421,24 @@ impl Untis {
         self.bearer_write(Method::POST, "/WebUntis/api/rest/view/v1/exams", Some(dto)).await.map(|_| ())
     }
 
+    /// Changes an exam's name, type and text: the server's `ExamDto` with those changed,
+    /// sent back whole (`PUT /exams`).
+    pub(crate) async fn update_exam_live(&mut self, id: i64, name: &str, exam_type: Option<&ExamTypeRef>, text: &str) -> Result<()> {
+        let mut dto: Value = self.get_bearer(&format!("/WebUntis/api/rest/view/v1/exams/{id}"), &[("", ""); 0]).await?;
+        // Some servers wrap it.
+        if let Some(inner) = dto.get("exam").filter(|x| x.is_object()).cloned() {
+            dto = inner;
+        }
+        if let Some(o) = dto.as_object_mut() {
+            o.insert("examName".into(), json!(name.trim()));
+            o.insert("examText".into(), json!(text.trim()));
+            if let Some(t) = exam_type {
+                o.insert("examType".into(), json!({ "id": t.id, "displayName": t.name, "shortName": t.name, "longName": t.name }));
+            }
+        }
+        self.bearer_write(Method::PUT, "/WebUntis/api/rest/view/v1/exams", Some(dto)).await.map(|_| ())
+    }
+
     pub(crate) async fn delete_exam_live(&mut self, id: i64) -> Result<()> {
         self.bearer_write(Method::DELETE, &format!("/WebUntis/api/rest/view/v1/exams/{id}"), None)
             .await

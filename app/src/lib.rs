@@ -122,6 +122,8 @@ struct UiState {
     ev_edit: Option<untis_core::teacher::RegisterEvent>,
     /// Rooms for the open lesson's time (teachers who may change the room).
     lesson_rooms: Vec<untis_core::teacher_web::RoomOption>,
+    /// The exam the exam form changes (None: a new exam).
+    exam_edit: Option<i64>,
 }
 
 /// Element whose timetable the week view shows; `None` = own timetable. Read from

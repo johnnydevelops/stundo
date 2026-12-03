@@ -12,7 +12,7 @@ use crate::{
         AbsenceEdit, ClassAbsences, EventDraft, LessonHomework, LessonRegister, RegisterEvent, StudentAbsence,
         TeacherData,
     },
-    teacher_web::{ExamWizard, GradeBook, GradeDraft, LessonUpdate, RoomOption, TeacherExam},
+    teacher_web::{ExamTypeRef, ExamWizard, GradeBook, GradeDraft, LessonUpdate, RoomOption, TeacherExam},
 };
 
 /// Every view's data source. Date ranges are inclusive.
@@ -204,6 +204,10 @@ pub trait Backend {
     }
     /// Deletes an exam.
     async fn delete_exam(&mut self, _exam_id: i64) -> Result<()> {
+        Err(Error::Unsupported)
+    }
+    /// Changes an exam's name, type (when given) and text.
+    async fn update_exam(&mut self, _exam_id: i64, _name: &str, _exam_type: Option<&ExamTypeRef>, _text: &str) -> Result<()> {
         Err(Error::Unsupported)
     }
     /// Changes a lesson's notes, video link or room (calendar entry id).
@@ -402,6 +406,9 @@ impl Backend for Client {
     }
     async fn delete_exam(&mut self, exam_id: i64) -> Result<()> {
         dispatch!(self, c => c.delete_exam(exam_id).await)
+    }
+    async fn update_exam(&mut self, exam_id: i64, name: &str, exam_type: Option<&ExamTypeRef>, text: &str) -> Result<()> {
+        dispatch!(self, c => c.update_exam(exam_id, name, exam_type, text).await)
     }
     async fn update_lesson(&mut self, entry_id: i64, update: &LessonUpdate) -> Result<()> {
         dispatch!(self, c => c.update_lesson(entry_id, update).await)

@@ -516,6 +516,13 @@ fn update_lesson(u: untis_core::teacher_web::LessonUpdate) {
     });
 }
 
+fn clear_exam_form(ui: &AppWindow) {
+    let app = ui.global::<App>();
+    app.set_reg_exam_name(ss(""));
+    app.set_reg_exam_text(ss(""));
+    app.set_reg_exam_editing(false);
+}
+
 /// Runs a change against the server, then reloads the register.
 fn change<F>(f: F)
 where
@@ -572,6 +579,8 @@ pub fn wire(ui: &AppWindow) {
             });
             app.set_reg_ev_editing(false);
             app.set_reg_ev_text(ss(""));
+            st(|s| s.exam_edit = None);
+            clear_exam_form(ui);
             app.set_reg_ev_reason(0);
             app.set_reg_students(model(vec![]));
             app.set_reg_filter(0);
@@ -1238,9 +1247,32 @@ pub fn wire_more(ui: &AppWindow) {
     app.on_reg_create_exam(|name, text| {
         let Some(wizard) = st(|s| s.exam_wizard.clone()) else { return };
         let idx = with_ui_now(|ui| ui.global::<App>().get_reg_exam_type()).unwrap_or(0).max(0) as usize;
-        let type_id = wizard.exam_types.get(idx).map(|t| t.id).unwrap_or(-1);
+        let exam_type = wizard.exam_types.get(idx).cloned();
+        let type_id = exam_type.as_ref().map(|t| t.id).unwrap_or(-1);
         let (name, text) = (name.to_string(), text.to_string());
-        change(move |c| Box::pin(async move { c.create_exam(&wizard, &name, type_id, &text).await }));
+        let editing = st(|s| s.exam_edit.take());
+        with_ui_now(clear_exam_form);
+        match editing {
+            Some(id) => change(move |c| Box::pin(async move { c.update_exam(id, &name, exam_type.as_ref(), &text).await })),
+            None => change(move |c| Box::pin(async move { c.create_exam(&wizard, &name, type_id, &text).await })),
+        }
+    });
+    app.on_reg_edit_exam(|i| {
+        let (exam, wizard) = st(|s| (s.lesson_exams.get(i as usize).cloned(), s.exam_wizard.clone()));
+        let Some(e) = exam.filter(|e| e.can_edit && !e.from_untis) else { return };
+        st(|s| s.exam_edit = Some(e.id));
+        with_ui_now(|ui| {
+            let app = ui.global::<App>();
+            app.set_reg_exam_name(ss(&e.name));
+            app.set_reg_exam_text(ss(&e.text));
+            let t = wizard.and_then(|w| w.exam_types.iter().position(|t| t.name == e.type_name)).unwrap_or(0);
+            app.set_reg_exam_type(t as i32);
+            app.set_reg_exam_editing(true);
+        });
+    });
+    app.on_reg_exam_cancel(|| {
+        st(|s| s.exam_edit = None);
+        with_ui_now(clear_exam_form);
     });
     app.on_reg_delete_exam(|i| {
         let Some(id) = st(|s| s.lesson_exams.get(i as usize).map(|e| e.id)) else { return };

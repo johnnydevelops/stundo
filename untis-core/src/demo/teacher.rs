@@ -549,6 +549,8 @@ pub(super) struct TeacherState {
     excuses: std::collections::HashMap<i64, (i64, String)>,
     /// calendar entry id -> notes, video link and room the teacher set
     pub(super) lessons: std::collections::HashMap<i64, crate::teacher_web::LessonUpdate>,
+    /// exam id -> (name, type name, text) the teacher changed
+    exam_edits: std::collections::HashMap<i64, (String, String, String)>,
 }
 
 const EXAM_TYPES: [(i64, &str); 3] = [(1, "Schularbeit"), (2, "Test"), (3, "Mitarbeit")];
@@ -724,6 +726,13 @@ impl super::Demo {
             .collect();
         v.extend(self.tstate.created_exams.iter().filter(|e| e.start.is_some_and(|s| s.date() >= start && s.date() <= end)).cloned());
         v.retain(|e| !self.tstate.deleted_exams.contains(&e.id));
+        for e in &mut v {
+            if let Some((name, kind, text)) = self.tstate.exam_edits.get(&e.id) {
+                e.name = name.clone();
+                e.type_name = kind.clone();
+                e.text = text.clone();
+            }
+        }
         v.sort_by_key(|e| e.start);
         Ok(v)
     }
@@ -755,6 +764,16 @@ impl super::Demo {
         e.can_edit = true;
         e.can_delete = true;
         self.tstate.created_exams.push(e);
+        Ok(())
+    }
+
+    pub(super) fn exam_update(&mut self, id: i64, name: &str, kind: Option<&str>, text: &str) -> Result<()> {
+        if !self.teacher {
+            return Err(Error::Unsupported);
+        }
+        let old = self.tstate.exam_edits.get(&id).map(|e| e.1.clone()).unwrap_or_else(|| "Schularbeit".into());
+        let kind = kind.map(String::from).unwrap_or(old);
+        self.tstate.exam_edits.insert(id, (name.trim().into(), kind, text.trim().into()));
         Ok(())
     }
 

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Horário do Stundo</string>
+    <string name="widget_description">Sua aula atual ou a próxima e o resto do dia</string>
+    <string name="channel_changes">Mudanças no horário</string>
+    <string name="channel_changes_desc">Aulas canceladas, substituições e provas detectadas pela verificação em segundo plano</string>
+    <string name="channel_reminders">Lembretes</string>
+    <string name="channel_reminders_desc">Lembretes que você configurou no Stundo</string>
+    <string name="now">Agora</string>
+    <string name="next">Próxima</string>
+    <string name="today">Hoje</string>
+    <string name="tomorrow">Amanhã</string>
+    <string name="no_data">Abra o Stundo para carregar seu horário</string>
+    <string name="no_more_lessons">Não há mais aulas hoje</string>
+    <string name="more_lessons">+%d outras</string>
+    <string name="no_app">Nenhum app encontrado para abrir isto</string>
+    <string name="widget_preview_subject">Matemática</string>
+    <string name="widget_preview_detail">206 · Hr</string>
+    <string name="sso_title">Entrar com Microsoft 365</string>
+    <string name="close">Fechar</string>
+</resources>

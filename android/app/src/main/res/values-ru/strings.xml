@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Расписание Stundo</string>
+    <string name="widget_description">Текущий или следующий урок и остаток дня</string>
+    <string name="channel_changes">Изменения в расписании</string>
+    <string name="channel_changes_desc">Отмены, замены и контрольные, найденные при фоновой проверке</string>
+    <string name="channel_reminders">Напоминания</string>
+    <string name="channel_reminders_desc">Напоминания, настроенные в Stundo</string>
+    <string name="now">Сейчас</string>
+    <string name="next">Далее</string>
+    <string name="today">Сегодня</string>
+    <string name="tomorrow">Завтра</string>
+    <string name="no_data">Открой Stundo, чтобы загрузить расписание</string>
+    <string name="no_more_lessons">Сегодня уроков больше нет</string>
+    <string name="more_lessons">ещё +%d</string>
+    <string name="no_app">Нет приложения, чтобы это открыть</string>
+    <string name="widget_preview_subject">Математика</string>
+    <string name="widget_preview_detail">206 · Hr</string>
+    <string name="sso_title">Войти через Microsoft 365</string>
+    <string name="close">Закрыть</string>
+</resources>

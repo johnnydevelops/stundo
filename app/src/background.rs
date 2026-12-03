@@ -121,7 +121,7 @@ fn process(
     lang: &str,
 ) -> Vec<ChangeNotice> {
     let w = Words::for_lang(lang);
-    let widget = widget_data_with(tt, now, &w);
+    let widget = widget_data_with(tt, now, w);
     if let Ok(json) = serde_json::to_vec(&widget) {
         write_atomic(&dir.join(WIDGET_FILE), &json);
     }
@@ -158,54 +158,25 @@ fn system_language() -> String {
 // Strings (no Slint here, so a small table of its own)
 // ---------------------------------------------------------------------------
 
-struct Words {
-    de: bool,
-    today: &'static str,
-    tomorrow: &'static str,
-    cancelled: &'static str,
-    substitution: &'static str,
-    room_change: &'static str,
-    extra: &'static str,
-    exam: &'static str,
-    weekdays: [&'static str; 7],
-    months: [&'static str; 12],
+/// Strings for notifications and the widget, per language (see `crate::locale`).
+pub(crate) struct Words {
+    /// Date pattern for days after tomorrow: `%wd` weekday, `%d` day, `%mon` month,
+    /// e.g. "%wd, %mon %d" (Mon, Dec 7) or "%wd, %d. %mon" (Mo, 7. Dez).
+    pub date: &'static str,
+    pub today: &'static str,
+    pub tomorrow: &'static str,
+    pub cancelled: &'static str,
+    pub substitution: &'static str,
+    pub room_change: &'static str,
+    pub extra: &'static str,
+    pub exam: &'static str,
+    pub weekdays: [&'static str; 7],
+    pub months: [&'static str; 12],
 }
 
 impl Words {
-    fn for_lang(lang: &str) -> Self {
-        if lang.to_lowercase().starts_with("de") {
-            Self {
-                de: true,
-                today: "Heute",
-                tomorrow: "Morgen",
-                cancelled: "Entfall",
-                substitution: "Vertretung",
-                room_change: "Raumänderung",
-                extra: "Zusatzstunde",
-                exam: "Prüfung",
-                weekdays: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
-                months: [
-                    "Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov",
-                    "Dez",
-                ],
-            }
-        } else {
-            Self {
-                de: false,
-                today: "Today",
-                tomorrow: "Tomorrow",
-                cancelled: "Cancelled",
-                substitution: "Substitution",
-                room_change: "Room change",
-                extra: "Extra lesson",
-                exam: "Exam",
-                weekdays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-                months: [
-                    "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov",
-                    "Dec",
-                ],
-            }
-        }
+    fn for_lang(lang: &str) -> &'static Self {
+        crate::locale::words(lang)
     }
 
     fn weekday(&self, d: NaiveDate) -> &'static str {
@@ -217,18 +188,11 @@ impl Words {
         match (d - today).num_days() {
             0 => self.today.into(),
             1 => self.tomorrow.into(),
-            _ if self.de => format!(
-                "{}, {}. {}",
-                self.weekday(d),
-                d.day(),
-                self.months[d.month0() as usize]
-            ),
-            _ => format!(
-                "{}, {} {}",
-                self.weekday(d),
-                self.months[d.month0() as usize],
-                d.day()
-            ),
+            _ => self
+                .date
+                .replace("%wd", self.weekday(d))
+                .replace("%mon", self.months[d.month0() as usize])
+                .replace("%d", &d.day().to_string()),
         }
     }
 
@@ -351,7 +315,7 @@ fn lessons_of(tt: &Timetable, date: NaiveDate) -> Vec<&TimetableEntry> {
 /// Builds the widget snapshot: today while lessons are left, else the next school day
 /// in `tt`. `lang` is a locale like "de-DE" / "en_US.UTF-8".
 pub fn widget_data(tt: &Timetable, now: DateTime<Local>, lang: &str) -> WidgetData {
-    widget_data_with(tt, now, &Words::for_lang(lang))
+    widget_data_with(tt, now, Words::for_lang(lang))
 }
 
 fn widget_data_with(tt: &Timetable, now: DateTime<Local>, w: &Words) -> WidgetData {
@@ -383,7 +347,18 @@ fn widget_data_with(tt: &Timetable, now: DateTime<Local>, w: &Words) -> WidgetDa
     let next = entries
         .iter()
         .position(|e| active(e) && (date > today || ends(e) > now_n));
-    let lessons = entries
+    WidgetData {
+        updated: now.to_rfc3339(),
+        date: date.to_string(),
+        date_label: w.date_label(date, today),
+        lessons: day_lessons(tt, date),
+        next,
+    }
+}
+
+/// The lessons of `date` in `tt` as widget/watch rows.
+fn day_lessons(tt: &Timetable, date: NaiveDate) -> Vec<WidgetLesson> {
+    lessons_of(tt, date)
         .iter()
         .map(|e| {
             let d = e.duration.as_ref().unwrap();
@@ -402,15 +377,9 @@ fn widget_data_with(tt: &Timetable, now: DateTime<Local>, w: &Words) -> WidgetDa
                     .unwrap_or_else(|| "#8a939c".into()),
             }
         })
-        .collect();
-    WidgetData {
-        updated: now.to_rfc3339(),
-        date: date.to_string(),
-        date_label: w.date_label(date, today),
-        lessons,
-        next,
-    }
+        .collect()
 }
+
 
 // ---------------------------------------------------------------------------
 // Change detection

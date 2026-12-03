@@ -19,7 +19,9 @@ export global Strings {
     out property <string> decimal-separator: @tr("decimal-separator" => ".");
     out property <[string]> weekdays: [@tr("Mon"), @tr("Tue"), @tr("Wed"), @tr("Thu"), @tr("Fri"), @tr("Sat"), @tr("Sun")];
     out property <[string]> months: [
-        @tr("Jan"), @tr("Feb"), @tr("Mar"), @tr("Apr"), @tr("May"), @tr("Jun"),
+        // "May" is the same word as the full month in English; the context lets other
+        // languages abbreviate it like the rest.
+        @tr("Jan"), @tr("Feb"), @tr("Mar"), @tr("Apr"), @tr("short month" => "May"), @tr("Jun"),
         @tr("Jul"), @tr("Aug"), @tr("Sep"), @tr("Oct"), @tr("Nov"), @tr("Dec"),
     ];
     out property <string> week-label: @tr("W %n");

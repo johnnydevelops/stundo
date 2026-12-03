@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Stundo-skema</string>
+    <string name="widget_description">Din nuværende eller næste lektion og resten af dagen</string>
+    <string name="channel_changes">Skemaændringer</string>
+    <string name="channel_changes_desc">Aflysninger, vikarer og prøver fundet af baggrundstjekket</string>
+    <string name="channel_reminders">Påmindelser</string>
+    <string name="channel_reminders_desc">Påmindelser, du har indstillet i Stundo</string>
+    <string name="now">Nu</string>
+    <string name="next">Næste</string>
+    <string name="today">I dag</string>
+    <string name="tomorrow">I morgen</string>
+    <string name="no_data">Åbn Stundo for at indlæse dit skema</string>
+    <string name="no_more_lessons">Ikke flere lektioner i dag</string>
+    <string name="more_lessons">+%d mere</string>
+    <string name="no_app">Der blev ikke fundet nogen app, der kan åbne dette</string>
+    <string name="widget_preview_subject">Matematik</string>
+    <string name="widget_preview_detail">206 · Hr</string>
+    <string name="sso_title">Log ind med Microsoft 365</string>
+    <string name="close">Luk</string>
+</resources>

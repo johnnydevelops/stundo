@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Stundo 時間割</string>
+    <string name="widget_description">現在または次の授業と今日の残りの予定</string>
+    <string name="channel_changes">時間割の変更</string>
+    <string name="channel_changes_desc">バックグラウンドの確認で見つかった休講・代講・テスト</string>
+    <string name="channel_reminders">リマインダー</string>
+    <string name="channel_reminders_desc">Stundo で設定したリマインダー</string>
+    <string name="now">現在</string>
+    <string name="next">次</string>
+    <string name="today">今日</string>
+    <string name="tomorrow">明日</string>
+    <string name="no_data">Stundo を開いて時間割を読み込んでください</string>
+    <string name="no_more_lessons">今日の授業は終わりです</string>
+    <string name="more_lessons">他 %d 件</string>
+    <string name="no_app">開けるアプリが見つかりません</string>
+    <string name="widget_preview_subject">数学</string>
+    <string name="widget_preview_detail">206 · Hr</string>
+    <string name="sso_title">Microsoft 365 でログイン</string>
+    <string name="close">閉じる</string>
+</resources>

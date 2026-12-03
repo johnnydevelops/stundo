@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Stundo ders programı</string>
+    <string name="widget_description">Şu anki veya sıradaki dersin ve günün geri kalanı</string>
+    <string name="channel_changes">Ders programı değişiklikleri</string>
+    <string name="channel_changes_desc">Arka plan kontrolünde bulunan iptaller, vekil öğretmenler ve sınavlar</string>
+    <string name="channel_reminders">Hatırlatıcılar</string>
+    <string name="channel_reminders_desc">Stundo\'da ayarladığın hatırlatıcılar</string>
+    <string name="now">Şimdi</string>
+    <string name="next">Sonraki</string>
+    <string name="today">Bugün</string>
+    <string name="tomorrow">Yarın</string>
+    <string name="no_data">Ders programını yüklemek için Stundo\'yu aç</string>
+    <string name="no_more_lessons">Bugün başka ders yok</string>
+    <string name="more_lessons">+%d ders daha</string>
+    <string name="no_app">Bunu açacak uygulama bulunamadı</string>
+    <string name="widget_preview_subject">Matematik</string>
+    <string name="widget_preview_detail">206 · Hr</string>
+    <string name="sso_title">Microsoft 365 ile giriş yap</string>
+    <string name="close">Kapat</string>
+</resources>

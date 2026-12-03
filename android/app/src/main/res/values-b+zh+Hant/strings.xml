@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Stundo 課表</string>
+    <string name="widget_description">你目前或下一節課，以及今天剩下的課</string>
+    <string name="channel_changes">課表異動</string>
+    <string name="channel_changes_desc">背景檢查發現的停課、代課和考試</string>
+    <string name="channel_reminders">提醒</string>
+    <string name="channel_reminders_desc">你在 Stundo 中設定的提醒</string>
+    <string name="now">現在</string>
+    <string name="next">接下來</string>
+    <string name="today">今天</string>
+    <string name="tomorrow">明天</string>
+    <string name="no_data">開啟 Stundo 以載入你的課表</string>
+    <string name="no_more_lessons">今天沒有課了</string>
+    <string name="more_lessons">還有 %d 節</string>
+    <string name="no_app">找不到可開啟此項目的 App</string>
+    <string name="widget_preview_subject">數學</string>
+    <string name="widget_preview_detail">206 · Hr</string>
+    <string name="sso_title">使用 Microsoft 365 登入</string>
+    <string name="close">關閉</string>
+</resources>

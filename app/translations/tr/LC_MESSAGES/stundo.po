@@ -1,0 +1,859 @@
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: tr\n"
+
+#: app/ui/app.slint:171
+msgid "Today | My timetable"
+msgstr "Bugün | Ders programım"
+
+#: app/ui/app.slint:340 app/ui/app.slint:743 app/ui/app.slint:875
+#: app/ui/app.slint:340 app/ui/app.slint:743 app/ui/app.slint:875
+msgid "Homework"
+msgstr "Ödevler"
+
+#: app/ui/app.slint:346 app/ui/app.slint:745
+msgid "Exams"
+msgstr "Sınavlar"
+
+#: app/ui/app.slint:352 app/ui/app.slint:744
+msgid "Class register"
+msgstr "Sınıf defteri"
+
+#: app/ui/app.slint:358 app/ui/app.slint:746
+msgid "Grades"
+msgstr "Notlar"
+
+#: app/ui/app.slint:363 app/ui/app.slint:739
+msgid "Lesson topics"
+msgstr "Ders konuları"
+
+#: app/ui/app.slint:371 app/ui/app.slint:747
+msgid "My absences"
+msgstr "Devamsızlıklarım"
+
+#: app/ui/app.slint:376 app/ui/app.slint:740
+msgid "Office hours"
+msgstr "Görüşme saatleri"
+
+#: app/ui/app.slint:381 app/ui/app.slint:748
+msgid "Class services"
+msgstr "Sınıf görevleri"
+
+#: app/ui/app.slint:386 app/ui/app.slint:749
+msgid "Messages"
+msgstr "Mesajlar"
+
+#: app/ui/app.slint:391 app/ui/app.slint:750 app/ui/strings.slint:61
+msgid "Messages of the day"
+msgstr "Günün duyuruları"
+
+#: app/ui/app.slint:399 app/ui/app.slint:741
+msgid "School calendar"
+msgstr "Okul takvimi"
+
+#: app/ui/app.slint:404 app/ui/app.slint:742
+msgid "Free rooms"
+msgstr "Boş derslikler"
+
+#: app/ui/app.slint:498 app/ui/pages.slint:346
+msgid "Settings"
+msgstr "Ayarlar"
+
+#: app/ui/app.slint:503
+msgid "Add account"
+msgstr "Hesap ekle"
+
+#: app/ui/app.slint:526 app/ui/strings.slint:111
+msgid "Version"
+msgstr "Sürüm"
+
+#: app/ui/app.slint:533 app/ui/strings.slint:112
+msgid "License"
+msgstr "Lisans"
+
+#: app/ui/app.slint:541 app/ui/strings.slint:114
+msgid "Stundo is not affiliated with Untis GmbH."
+msgstr "Stundo'nun Untis GmbH ile bir bağlantısı yoktur."
+
+#: app/ui/app.slint:550
+msgid "Sign out"
+msgstr "Çıkış yap"
+
+#: app/ui/app.slint:838 app/ui/pages.slint:123
+msgid "Grade calculator"
+msgstr "Not hesaplayıcı"
+
+#: app/ui/app.slint:880
+msgid "This lesson"
+msgstr "Bu ders"
+
+#: app/ui/app.slint:880
+msgid "Pending"
+msgstr "Bekleyen"
+
+#: app/ui/app.slint:907 app/ui/strings.slint:58
+msgid "No homework"
+msgstr "Ödev yok"
+
+#: app/ui/app.slint:913
+msgid "There is no homework for this lesson"
+msgstr "Bu ders için ödev yok"
+
+#: app/ui/app.slint:913
+msgid "There is no open homework for this subject"
+msgstr "Bu derste bekleyen ödev yok"
+
+#: app/ui/login.slint:31
+msgid "Find your school to sign in."
+msgstr "Giriş yapmak için okulunu bul."
+
+#: app/ui/login.slint:38
+msgid "School name or city"
+msgstr "Okul adı veya şehir"
+
+#: app/ui/login.slint:92 app/ui/login.slint:243
+msgid "QR code link"
+msgstr "QR kod bağlantısı"
+
+#: app/ui/login.slint:99
+msgid "Try demo"
+msgstr "Demoyu dene"
+
+#: app/ui/login.slint:105
+msgid "Parent demo"
+msgstr "Veli demosu"
+
+#: app/ui/login.slint:150
+msgid "Sign in with Microsoft 365"
+msgstr "Microsoft 365 ile giriş yap"
+
+#: app/ui/login.slint:213
+msgid "or with your WebUntis login"
+msgstr "veya WebUntis hesabınla"
+
+#: app/ui/login.slint:221
+msgid "Username"
+msgstr "Kullanıcı adı"
+
+#: app/ui/login.slint:226
+msgid "Password"
+msgstr "Şifre"
+
+#: app/ui/login.slint:237 app/ui/login.slint:312
+msgid "Sign in"
+msgstr "Giriş yap"
+
+#: app/ui/login.slint:248
+msgid "Your login is stored only on this device and sent only to your school's WebUntis server."
+msgstr "Giriş bilgilerin yalnızca bu cihazda saklanır ve yalnızca okulunun WebUntis sunucusuna gönderilir."
+
+#: app/ui/login.slint:284
+msgid "Sign in with a QR code link"
+msgstr "QR kod bağlantısıyla giriş yap"
+
+#: app/ui/login.slint:293
+msgid "In WebUntis, open your profile, go to the sharing tab and display the QR code for Untis Mobile. Scan it with any QR scanner app and paste the untis:// link here."
+msgstr "WebUntis'te profilini aç, \"Paylaşım\" sekmesine git ve Untis Mobile için QR kodu görüntüle. Herhangi bir QR tarayıcı uygulamasıyla tara ve untis:// bağlantısını buraya yapıştır."
+
+#: app/ui/login.slint:299
+msgid "Scan QR code"
+msgstr "QR kodu tara"
+
+#: app/ui/pages.slint:147
+msgid "Average"
+msgstr "Ortalama"
+
+#: app/ui/pages.slint:168
+msgid "Grading scale"
+msgstr "Not ölçeği"
+
+#: app/ui/pages.slint:182
+msgid "Target average"
+msgstr "Hedef ortalama"
+
+#: app/ui/pages.slint:196
+msgid "Add a possible mark"
+msgstr "Olası bir not ekle"
+
+#: app/ui/pages.slint:362
+msgid "Notify about changes"
+msgstr "Değişiklikleri bildir"
+
+#: app/ui/pages.slint:363
+msgid "Substitutions, cancellations, room changes and new exams"
+msgstr "Vekil öğretmenler, iptaller, derslik değişiklikleri ve yeni sınavlar"
+
+#: app/ui/pages.slint:370
+msgid "Check every"
+msgstr "Kontrol sıklığı"
+
+#: app/ui/pages.slint:402
+msgid "Homework reminders"
+msgstr "Ödev hatırlatıcıları"
+
+#: app/ui/pages.slint:403
+msgid "For homework that isn't ticked off yet"
+msgstr "Henüz işaretlenmemiş ödevler için"
+
+#: app/ui/pages.slint:415
+msgid "Exam reminders"
+msgstr "Sınav hatırlatıcıları"
+
+#: app/ui/pages.slint:416
+msgid "Choose how long before each exam"
+msgstr "Her sınavdan ne kadar önce hatırlatılacağını seç"
+
+#: app/ui/pages.slint:428
+msgid "Reminder time"
+msgstr "Hatırlatma saati"
+
+#: app/ui/pages.slint:460
+msgid "Export to calendar"
+msgstr "Takvime aktar"
+
+#: app/ui/pages.slint:461
+msgid "Timetable of the next 8 weeks and exams as an .ics file"
+msgstr "Önümüzdeki 8 haftanın ders programı ve sınavlar, .ics dosyası olarak"
+
+#: app/ui/pages.slint:465
+msgid "Export"
+msgstr "Dışa aktar"
+
+#: app/ui/pages.slint:482
+msgid "Show timetable of"
+msgstr "Görüntülenecek program"
+
+#: app/ui/pages.slint:491
+msgid "Search class, teacher or room"
+msgstr "Sınıf, öğretmen veya derslik ara"
+
+#: app/ui/strings.slint:7 app/ui/strings.slint:10
+msgid "%wd, %mon %d"
+msgstr "%d %mon %wd"
+
+#: app/ui/strings.slint:8
+msgid "%mon %d"
+msgstr "%d %mon"
+
+#: app/ui/strings.slint:12
+msgid "Monday"
+msgstr "Pazartesi"
+
+#: app/ui/strings.slint:12
+msgid "Tuesday"
+msgstr "Salı"
+
+#: app/ui/strings.slint:12
+msgid "Wednesday"
+msgstr "Çarşamba"
+
+#: app/ui/strings.slint:12
+msgid "Thursday"
+msgstr "Perşembe"
+
+#: app/ui/strings.slint:12
+msgid "Friday"
+msgstr "Cuma"
+
+#: app/ui/strings.slint:13
+msgid "Saturday"
+msgstr "Cumartesi"
+
+#: app/ui/strings.slint:13
+msgid "Sunday"
+msgstr "Pazar"
+
+#: app/ui/strings.slint:16
+msgid "January"
+msgstr "Ocak"
+
+#: app/ui/strings.slint:16
+msgid "February"
+msgstr "Şubat"
+
+#: app/ui/strings.slint:16
+msgid "March"
+msgstr "Mart"
+
+#: app/ui/strings.slint:16
+msgid "April"
+msgstr "Nisan"
+
+#: app/ui/strings.slint:16
+msgid "May"
+msgstr "Mayıs"
+
+#: app/ui/strings.slint:16
+msgid "June"
+msgstr "Haziran"
+
+#: app/ui/strings.slint:17
+msgid "July"
+msgstr "Temmuz"
+
+#: app/ui/strings.slint:17
+msgid "August"
+msgstr "Ağustos"
+
+#: app/ui/strings.slint:17
+msgid "September"
+msgstr "Eylül"
+
+#: app/ui/strings.slint:17
+msgid "October"
+msgstr "Ekim"
+
+#: app/ui/strings.slint:17
+msgid "November"
+msgstr "Kasım"
+
+#: app/ui/strings.slint:17
+msgid "December"
+msgstr "Aralık"
+
+#: app/ui/strings.slint:19
+msgctxt "decimal-separator"
+msgid "."
+msgstr ","
+
+#: app/ui/strings.slint:20
+msgid "Mon"
+msgstr "Pzt"
+
+#: app/ui/strings.slint:20
+msgid "Tue"
+msgstr "Sal"
+
+#: app/ui/strings.slint:20
+msgid "Wed"
+msgstr "Çar"
+
+#: app/ui/strings.slint:20
+msgid "Thu"
+msgstr "Per"
+
+#: app/ui/strings.slint:20
+msgid "Fri"
+msgstr "Cum"
+
+#: app/ui/strings.slint:20
+msgid "Sat"
+msgstr "Cmt"
+
+#: app/ui/strings.slint:20
+msgid "Sun"
+msgstr "Paz"
+
+#: app/ui/strings.slint:24
+msgid "Jan"
+msgstr "Oca"
+
+#: app/ui/strings.slint:24
+msgid "Feb"
+msgstr "Şub"
+
+#: app/ui/strings.slint:24
+msgid "Mar"
+msgstr "Mar"
+
+#: app/ui/strings.slint:24
+msgid "Apr"
+msgstr "Nis"
+
+#: app/ui/strings.slint:24
+msgctxt "short month"
+msgid "May"
+msgstr "May"
+
+#: app/ui/strings.slint:24
+msgid "Jun"
+msgstr "Haz"
+
+#: app/ui/strings.slint:25
+msgid "Jul"
+msgstr "Tem"
+
+#: app/ui/strings.slint:25
+msgid "Aug"
+msgstr "Ağu"
+
+#: app/ui/strings.slint:25
+msgid "Sep"
+msgstr "Eyl"
+
+#: app/ui/strings.slint:25
+msgid "Oct"
+msgstr "Eki"
+
+#: app/ui/strings.slint:25
+msgid "Nov"
+msgstr "Kas"
+
+#: app/ui/strings.slint:25
+msgid "Dec"
+msgstr "Ara"
+
+#: app/ui/strings.slint:27
+msgid "W %n"
+msgstr "Hafta %n"
+
+#: app/ui/strings.slint:28 app/ui/timetable.slint:485
+msgid "Today"
+msgstr "Bugün"
+
+#: app/ui/strings.slint:29
+msgid "Tomorrow"
+msgstr "Yarın"
+
+#: app/ui/strings.slint:30
+msgid "Yesterday"
+msgstr "Dün"
+
+#: app/ui/strings.slint:33
+msgid "Cancelled"
+msgstr "İptal"
+
+#: app/ui/strings.slint:34
+msgid "Substitution"
+msgstr "Vekil öğretmen"
+
+#: app/ui/strings.slint:35
+msgid "Room change"
+msgstr "Derslik değişikliği"
+
+#: app/ui/strings.slint:36
+msgid "Changed"
+msgstr "Değişti"
+
+#: app/ui/strings.slint:37
+msgid "Exam"
+msgstr "Sınav"
+
+#: app/ui/strings.slint:38
+msgid "Event"
+msgstr "Etkinlik"
+
+#: app/ui/strings.slint:39
+msgid "Holiday"
+msgstr "Tatil"
+
+#: app/ui/strings.slint:42 app/ui/strings.slint:108
+msgid "Teacher"
+msgstr "Öğretmen"
+
+#: app/ui/strings.slint:43
+msgid "instead of %x"
+msgstr "%x yerine"
+
+#: app/ui/strings.slint:44
+msgid "Room"
+msgstr "Derslik"
+
+#: app/ui/strings.slint:45
+msgid "Class"
+msgstr "Sınıf"
+
+#: app/ui/strings.slint:46
+msgid "Lesson topic"
+msgstr "Ders konusu"
+
+#: app/ui/strings.slint:47
+msgid "Homework due"
+msgstr "Teslim edilecek ödevler"
+
+#: app/ui/strings.slint:48
+msgid "Notes"
+msgstr "Açıklamalar"
+
+#: app/ui/strings.slint:49
+msgid "Lesson information"
+msgstr "Ders bilgisi"
+
+#: app/ui/strings.slint:50
+msgid "Substitution note"
+msgstr "Değişiklik notu"
+
+#: app/ui/strings.slint:51
+msgid "Type"
+msgstr "Tür"
+
+#: app/ui/strings.slint:54
+msgid "Lessons today"
+msgstr "Bugünkü dersler"
+
+#: app/ui/strings.slint:55
+msgid "Lessons on %x"
+msgstr "Dersler: %x"
+
+#: app/ui/strings.slint:56
+msgid "No lessons"
+msgstr "Ders yok"
+
+#: app/ui/strings.slint:57
+msgid "No more lessons today"
+msgstr "Bugün başka ders yok"
+
+#: app/ui/strings.slint:59
+msgid "Homework due soon"
+msgstr "Teslimi yaklaşan ödevler"
+
+#: app/ui/strings.slint:60
+msgid "Upcoming exams"
+msgstr "Yaklaşan sınavlar"
+
+#: app/ui/strings.slint:62 app/ui/strings.slint:124
+msgid "Now"
+msgstr "Şimdi"
+
+#: app/ui/strings.slint:63
+msgid "Next"
+msgstr "Sonraki"
+
+#: app/ui/strings.slint:66
+msgid "Due %x"
+msgstr "Teslim: %x"
+
+#: app/ui/strings.slint:67
+msgid "%x due"
+msgstr "%x bekliyor"
+
+#: app/ui/strings.slint:68
+msgid "Given %x"
+msgstr "Verildi: %x"
+
+#: app/ui/strings.slint:69
+msgid "Done"
+msgstr "Bitti"
+
+#: app/ui/strings.slint:70
+msgid "Earlier"
+msgstr "Daha önce"
+
+#: app/ui/strings.slint:73
+msgid "Upcoming"
+msgstr "Yaklaşan"
+
+#: app/ui/strings.slint:74
+msgid "Past"
+msgstr "Geçmiş"
+
+#: app/ui/strings.slint:75
+msgid "Grade %x"
+msgstr "Not %x"
+
+#: app/ui/strings.slint:78
+msgid "Whole class"
+msgstr "Tüm sınıf"
+
+#: app/ui/strings.slint:79
+msgid "Entry"
+msgstr "Kayıt"
+
+#: app/ui/strings.slint:82
+msgid "Average %x"
+msgstr "Ort. %x"
+
+#: app/ui/strings.slint:83
+msgid "not graded yet"
+msgstr "henüz not yok"
+
+#: app/ui/strings.slint:86
+msgid "Summary"
+msgstr "Özet"
+
+#: app/ui/strings.slint:87
+msgid "Absences: %x"
+msgstr "Devamsızlık: %x"
+
+#: app/ui/strings.slint:88
+msgid "excused"
+msgstr "özürlü"
+
+#: app/ui/strings.slint:89
+msgid "unexcused"
+msgstr "özürsüz"
+
+#: app/ui/strings.slint:90
+msgid "open"
+msgstr "beklemede"
+
+#: app/ui/strings.slint:93
+msgid "You"
+msgstr "Sen"
+
+#: app/ui/strings.slint:94
+msgid "This week"
+msgstr "Bu hafta"
+
+#: app/ui/strings.slint:95
+msgid "Whole school year"
+msgstr "Tüm öğretim yılı"
+
+#: app/ui/strings.slint:98
+msgid "New"
+msgstr "Yeni"
+
+#: app/ui/strings.slint:99
+msgid "From %x"
+msgstr "Gönderen: %x"
+
+#: app/ui/strings.slint:100
+msgid "Attachment"
+msgstr "Ek"
+
+#: app/ui/strings.slint:103
+msgid "School"
+msgstr "Okul"
+
+#: app/ui/strings.slint:104
+msgid "Server"
+msgstr "Sunucu"
+
+#: app/ui/strings.slint:105
+msgid "User"
+msgstr "Kullanıcı"
+
+#: app/ui/strings.slint:106
+msgid "Role"
+msgstr "Rol"
+
+#: app/ui/strings.slint:107
+msgid "Student"
+msgstr "Öğrenci"
+
+#: app/ui/strings.slint:109
+msgid "Parent"
+msgstr "Veli"
+
+#: app/ui/strings.slint:110
+msgid "Demo mode (fictional data)"
+msgstr "Demo modu (kurgusal veriler)"
+
+#: app/ui/strings.slint:113
+msgid "Source code"
+msgstr "Kaynak kodu"
+
+#: app/ui/strings.slint:115
+msgid "About"
+msgstr "Hakkında"
+
+#: app/ui/strings.slint:118
+msgid "in %x days"
+msgstr "%x gün sonra"
+
+#: app/ui/strings.slint:119
+msgid "Next exam: %x"
+msgstr "Sonraki sınav: %x"
+
+#: app/ui/strings.slint:120
+msgid "%x periods missed"
+msgstr "%x ders saati kaçırıldı"
+
+#: app/ui/strings.slint:121
+msgid "By weekday"
+msgstr "Haftanın günlerine göre"
+
+#: app/ui/strings.slint:122
+msgid "Holidays"
+msgstr "Tatiller"
+
+#: app/ui/strings.slint:123
+msgid "School year %x"
+msgstr "Öğretim yılı %x"
+
+#: app/ui/strings.slint:125
+msgid "Period %x"
+msgstr "%x. ders"
+
+#: app/ui/strings.slint:126
+msgid "No free rooms at this time"
+msgstr "Bu saatte boş derslik yok"
+
+#: app/ui/strings.slint:127
+msgid "weekly"
+msgstr "haftalık"
+
+#: app/ui/strings.slint:128
+msgid "You need %x on the next exam"
+msgstr "Sonraki sınavda %x alman gerekiyor"
+
+#: app/ui/strings.slint:129
+msgid "Not reachable with one more exam"
+msgstr "Bir sınavla daha ulaşılamaz"
+
+#: app/ui/strings.slint:130
+msgid "Target already reached"
+msgstr "Hedefe zaten ulaşıldı"
+
+#: app/ui/strings.slint:131
+msgid "Exported %x entries"
+msgstr "%x kayıt dışa aktarıldı"
+
+#: app/ui/strings.slint:132
+msgid "Export failed"
+msgstr "Dışa aktarma başarısız"
+
+#: app/ui/strings.slint:133
+msgid "Classes"
+msgstr "Sınıflar"
+
+#: app/ui/strings.slint:134
+msgid "Teachers"
+msgstr "Öğretmenler"
+
+#: app/ui/strings.slint:135
+msgid "Rooms"
+msgstr "Derslikler"
+
+#: app/ui/strings.slint:136
+msgid "Students"
+msgstr "Öğrenciler"
+
+#: app/ui/strings.slint:137
+msgid "Your class"
+msgstr "Sınıfın"
+
+#: app/ui/strings.slint:138
+msgid "Downloading…"
+msgstr "İndiriliyor…"
+
+#: app/ui/strings.slint:139
+msgid "All"
+msgstr "Tümü"
+
+#: app/ui/strings.slint:140
+msgid "No marks yet"
+msgstr "Henüz not yok"
+
+#: app/ui/strings.slint:141
+msgid "possible"
+msgstr "olası"
+
+#: app/ui/strings.slint:142
+msgid "weight %x"
+msgstr "ağırlık %x"
+
+#: app/ui/strings.slint:143
+msgid "Active"
+msgstr "Etkin"
+
+#: app/ui/strings.slint:144
+msgid "Homework given"
+msgstr "Verilen ödevler"
+
+#: app/ui/strings.slint:145
+msgid "Homework due tomorrow: %x"
+msgstr "Yarın teslim edilecek ödev: %x"
+
+#: app/ui/strings.slint:146
+msgid "Exam tomorrow: %x"
+msgstr "Yarın sınav: %x"
+
+#: app/ui/strings.slint:147
+msgid "Exam in %n days: %x"
+msgstr "%n gün sonra sınav: %x"
+
+#: app/ui/strings.slint:148
+msgid "%x days"
+msgstr "%x gün"
+
+#: app/ui/strings.slint:149
+msgid "1 day"
+msgstr "1 gün"
+
+#: app/ui/strings.slint:150
+msgid "1 week"
+msgstr "1 hafta"
+
+#: app/ui/strings.slint:151
+msgid "2 weeks"
+msgstr "2 hafta"
+
+#: app/ui/strings.slint:152
+msgid "Homework due in %n days: %x"
+msgstr "%n gün sonra teslim edilecek ödev: %x"
+
+#: app/ui/strings.slint:155 app/ui/widgets.slint:504
+msgid "Nothing here yet"
+msgstr "Burada henüz bir şey yok"
+
+#: app/ui/strings.slint:156
+msgid "Not available for your account"
+msgstr "Hesabın için kullanılamıyor"
+
+#: app/ui/strings.slint:157
+msgid "Could not reach the server. Check your connection."
+msgstr "Sunucuya ulaşılamadı. Bağlantını kontrol et."
+
+#: app/ui/strings.slint:158
+msgid "Login failed. Check username and password."
+msgstr "Giriş başarısız. Kullanıcı adını ve şifreni kontrol et."
+
+#: app/ui/strings.slint:159
+msgid "Offline: showing data saved %x"
+msgstr "Çevrimdışı: %x tarihli veriler"
+
+#: app/ui/strings.slint:160
+msgid "Too many results. Keep typing."
+msgstr "Çok fazla sonuç var. Yazmaya devam et."
+
+#: app/ui/strings.slint:161
+msgid "No school found."
+msgstr "Okul bulunamadı."
+
+#: app/ui/strings.slint:162
+msgid "Your school hasn't enabled app access. Ask your school's WebUntis administrator."
+msgstr "Okulun uygulama erişimini açmamış. Okulunun WebUntis yöneticisine sor."
+
+#: app/ui/strings.slint:163
+msgid "Sign in on the WebUntis website with Microsoft, open Profile → Sharing → Untis Mobile → Show, and paste the link under \"QR code link\"."
+msgstr "WebUntis web sitesinde Microsoft ile giriş yap, Profil → Paylaşım → Untis Mobile → Göster'i aç ve bağlantıyı \"QR kod bağlantısı\" alanına yapıştır."
+
+#: app/ui/strings.slint:164
+msgid "That doesn't look like a WebUntis QR link."
+msgstr "Bu bir WebUntis QR bağlantısına benzemiyor."
+
+#: app/ui/strings.slint:166
+msgid "Due this lesson"
+msgstr "Bu derste teslim edilecek"
+
+#: app/ui/strings.slint:167
+msgid "Given this lesson"
+msgstr "Bu derste verilen"
+
+#: app/ui/timetable.slint:478
+msgid "Week view"
+msgstr "Hafta görünümü"
+
+#: app/ui/timetable.slint:478
+msgid "Day view"
+msgstr "Gün görünümü"
+
+#: app/ui/timetable.slint:492
+msgid "Previous"
+msgstr "Önceki"
+
+#: app/ui/timetable.slint:499
+msgctxt "next week/day button"
+msgid "Next"
+msgstr "İleri"
+
+#: app/ui/widgets.slint:147
+msgid "Back"
+msgstr "Geri"
+
+#: app/ui/widgets.slint:177
+msgid "Refresh"
+msgstr "Yenile"
+
+#: app/ui/widgets.slint:244 app/ui/widgets.slint:285
+msgid "Home"
+msgstr "Ana sayfa"
+
+#: app/ui/widgets.slint:255 app/ui/widgets.slint:293
+msgid "Timetable"
+msgstr "Ders programı"
+
+#: app/ui/widgets.slint:265 app/ui/widgets.slint:300
+msgid "Profile"
+msgstr "Profil"
+

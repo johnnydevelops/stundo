@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Urnik Stundo</string>
+    <string name="widget_description">Tvoja trenutna ali naslednja ura in preostanek dneva</string>
+    <string name="channel_changes">Spremembe urnika</string>
+    <string name="channel_changes_desc">Odpadle ure, nadomeščanja in preizkusi, najdeni pri preverjanju v ozadju</string>
+    <string name="channel_reminders">Opomniki</string>
+    <string name="channel_reminders_desc">Opomniki, ki si jih nastaviš v Stundu</string>
+    <string name="now">Zdaj</string>
+    <string name="next">Naslednje</string>
+    <string name="today">Danes</string>
+    <string name="tomorrow">Jutri</string>
+    <string name="no_data">Odpri Stundo, da naložiš urnik</string>
+    <string name="no_more_lessons">Danes ni več pouka</string>
+    <string name="more_lessons">še +%d</string>
+    <string name="no_app">Ni aplikacije, ki bi to odprla</string>
+    <string name="widget_preview_subject">Matematika</string>
+    <string name="widget_preview_detail">206 · Hr</string>
+    <string name="sso_title">Prijava z Microsoft 365</string>
+    <string name="close">Zapri</string>
+</resources>

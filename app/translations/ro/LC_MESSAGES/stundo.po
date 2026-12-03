@@ -1,0 +1,859 @@
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: ro\n"
+
+#: app/ui/app.slint:171
+msgid "Today | My timetable"
+msgstr "Azi | Orarul meu"
+
+#: app/ui/app.slint:340 app/ui/app.slint:743 app/ui/app.slint:875
+#: app/ui/app.slint:340 app/ui/app.slint:743 app/ui/app.slint:875
+msgid "Homework"
+msgstr "Teme"
+
+#: app/ui/app.slint:346 app/ui/app.slint:745
+msgid "Exams"
+msgstr "Teste"
+
+#: app/ui/app.slint:352 app/ui/app.slint:744
+msgid "Class register"
+msgstr "Catalog"
+
+#: app/ui/app.slint:358 app/ui/app.slint:746
+msgid "Grades"
+msgstr "Note"
+
+#: app/ui/app.slint:363 app/ui/app.slint:739
+msgid "Lesson topics"
+msgstr "Subiectele lecțiilor"
+
+#: app/ui/app.slint:371 app/ui/app.slint:747
+msgid "My absences"
+msgstr "Absențele mele"
+
+#: app/ui/app.slint:376 app/ui/app.slint:740
+msgid "Office hours"
+msgstr "Ore de consultații"
+
+#: app/ui/app.slint:381 app/ui/app.slint:748
+msgid "Class services"
+msgstr "Serviciul pe clasă"
+
+#: app/ui/app.slint:386 app/ui/app.slint:749
+msgid "Messages"
+msgstr "Mesaje"
+
+#: app/ui/app.slint:391 app/ui/app.slint:750 app/ui/strings.slint:61
+msgid "Messages of the day"
+msgstr "Mesajele zilei"
+
+#: app/ui/app.slint:399 app/ui/app.slint:741
+msgid "School calendar"
+msgstr "Calendarul școlar"
+
+#: app/ui/app.slint:404 app/ui/app.slint:742
+msgid "Free rooms"
+msgstr "Săli libere"
+
+#: app/ui/app.slint:498 app/ui/pages.slint:346
+msgid "Settings"
+msgstr "Setări"
+
+#: app/ui/app.slint:503
+msgid "Add account"
+msgstr "Adaugă cont"
+
+#: app/ui/app.slint:526 app/ui/strings.slint:111
+msgid "Version"
+msgstr "Versiune"
+
+#: app/ui/app.slint:533 app/ui/strings.slint:112
+msgid "License"
+msgstr "Licență"
+
+#: app/ui/app.slint:541 app/ui/strings.slint:114
+msgid "Stundo is not affiliated with Untis GmbH."
+msgstr "Stundo nu este afiliat cu Untis GmbH."
+
+#: app/ui/app.slint:550
+msgid "Sign out"
+msgstr "Deconectare"
+
+#: app/ui/app.slint:838 app/ui/pages.slint:123
+msgid "Grade calculator"
+msgstr "Calculator de note"
+
+#: app/ui/app.slint:880
+msgid "This lesson"
+msgstr "Ora aceasta"
+
+#: app/ui/app.slint:880
+msgid "Pending"
+msgstr "De făcut"
+
+#: app/ui/app.slint:907 app/ui/strings.slint:58
+msgid "No homework"
+msgstr "Nicio temă"
+
+#: app/ui/app.slint:913
+msgid "There is no homework for this lesson"
+msgstr "Nu există teme pentru ora aceasta"
+
+#: app/ui/app.slint:913
+msgid "There is no open homework for this subject"
+msgstr "Nu ai teme de făcut la această materie"
+
+#: app/ui/login.slint:31
+msgid "Find your school to sign in."
+msgstr "Caută-ți școala ca să te conectezi."
+
+#: app/ui/login.slint:38
+msgid "School name or city"
+msgstr "Numele școlii sau orașul"
+
+#: app/ui/login.slint:92 app/ui/login.slint:243
+msgid "QR code link"
+msgstr "Link cod QR"
+
+#: app/ui/login.slint:99
+msgid "Try demo"
+msgstr "Încearcă demo"
+
+#: app/ui/login.slint:105
+msgid "Parent demo"
+msgstr "Demo pentru părinți"
+
+#: app/ui/login.slint:150
+msgid "Sign in with Microsoft 365"
+msgstr "Conectare cu Microsoft 365"
+
+#: app/ui/login.slint:213
+msgid "or with your WebUntis login"
+msgstr "sau cu datele tale WebUntis"
+
+#: app/ui/login.slint:221
+msgid "Username"
+msgstr "Nume de utilizator"
+
+#: app/ui/login.slint:226
+msgid "Password"
+msgstr "Parolă"
+
+#: app/ui/login.slint:237 app/ui/login.slint:312
+msgid "Sign in"
+msgstr "Conectare"
+
+#: app/ui/login.slint:248
+msgid "Your login is stored only on this device and sent only to your school's WebUntis server."
+msgstr "Datele tale de conectare sunt salvate doar pe acest dispozitiv și trimise doar la serverul WebUntis al școlii tale."
+
+#: app/ui/login.slint:284
+msgid "Sign in with a QR code link"
+msgstr "Conectare cu link de cod QR"
+
+#: app/ui/login.slint:293
+msgid "In WebUntis, open your profile, go to the sharing tab and display the QR code for Untis Mobile. Scan it with any QR scanner app and paste the untis:// link here."
+msgstr "În WebUntis, deschide-ți profilul, mergi la fila „Partajare” și afișează codul QR pentru Untis Mobile. Scanează-l cu orice aplicație de scanare QR și lipește aici linkul untis://."
+
+#: app/ui/login.slint:299
+msgid "Scan QR code"
+msgstr "Scanează codul QR"
+
+#: app/ui/pages.slint:147
+msgid "Average"
+msgstr "Medie"
+
+#: app/ui/pages.slint:168
+msgid "Grading scale"
+msgstr "Scala de notare"
+
+#: app/ui/pages.slint:182
+msgid "Target average"
+msgstr "Media dorită"
+
+#: app/ui/pages.slint:196
+msgid "Add a possible mark"
+msgstr "Adaugă o notă posibilă"
+
+#: app/ui/pages.slint:362
+msgid "Notify about changes"
+msgstr "Notificări la schimbări"
+
+#: app/ui/pages.slint:363
+msgid "Substitutions, cancellations, room changes and new exams"
+msgstr "Supliniri, ore anulate, schimbări de sală și teste noi"
+
+#: app/ui/pages.slint:370
+msgid "Check every"
+msgstr "Verifică la fiecare"
+
+#: app/ui/pages.slint:402
+msgid "Homework reminders"
+msgstr "Mementouri pentru teme"
+
+#: app/ui/pages.slint:403
+msgid "For homework that isn't ticked off yet"
+msgstr "Pentru temele încă nebifate"
+
+#: app/ui/pages.slint:415
+msgid "Exam reminders"
+msgstr "Mementouri pentru teste"
+
+#: app/ui/pages.slint:416
+msgid "Choose how long before each exam"
+msgstr "Alege cu cât timp înainte de fiecare test"
+
+#: app/ui/pages.slint:428
+msgid "Reminder time"
+msgstr "Ora mementoului"
+
+#: app/ui/pages.slint:460
+msgid "Export to calendar"
+msgstr "Exportă în calendar"
+
+#: app/ui/pages.slint:461
+msgid "Timetable of the next 8 weeks and exams as an .ics file"
+msgstr "Orarul următoarelor 8 săptămâni și testele ca fișier .ics"
+
+#: app/ui/pages.slint:465
+msgid "Export"
+msgstr "Exportă"
+
+#: app/ui/pages.slint:482
+msgid "Show timetable of"
+msgstr "Arată orarul pentru"
+
+#: app/ui/pages.slint:491
+msgid "Search class, teacher or room"
+msgstr "Caută clasă, profesor sau sală"
+
+#: app/ui/strings.slint:7 app/ui/strings.slint:10
+msgid "%wd, %mon %d"
+msgstr "%wd, %d %mon"
+
+#: app/ui/strings.slint:8
+msgid "%mon %d"
+msgstr "%d %mon"
+
+#: app/ui/strings.slint:12
+msgid "Monday"
+msgstr "luni"
+
+#: app/ui/strings.slint:12
+msgid "Tuesday"
+msgstr "marți"
+
+#: app/ui/strings.slint:12
+msgid "Wednesday"
+msgstr "miercuri"
+
+#: app/ui/strings.slint:12
+msgid "Thursday"
+msgstr "joi"
+
+#: app/ui/strings.slint:12
+msgid "Friday"
+msgstr "vineri"
+
+#: app/ui/strings.slint:13
+msgid "Saturday"
+msgstr "sâmbătă"
+
+#: app/ui/strings.slint:13
+msgid "Sunday"
+msgstr "duminică"
+
+#: app/ui/strings.slint:16
+msgid "January"
+msgstr "ianuarie"
+
+#: app/ui/strings.slint:16
+msgid "February"
+msgstr "februarie"
+
+#: app/ui/strings.slint:16
+msgid "March"
+msgstr "martie"
+
+#: app/ui/strings.slint:16
+msgid "April"
+msgstr "aprilie"
+
+#: app/ui/strings.slint:16
+msgid "May"
+msgstr "mai"
+
+#: app/ui/strings.slint:16
+msgid "June"
+msgstr "iunie"
+
+#: app/ui/strings.slint:17
+msgid "July"
+msgstr "iulie"
+
+#: app/ui/strings.slint:17
+msgid "August"
+msgstr "august"
+
+#: app/ui/strings.slint:17
+msgid "September"
+msgstr "septembrie"
+
+#: app/ui/strings.slint:17
+msgid "October"
+msgstr "octombrie"
+
+#: app/ui/strings.slint:17
+msgid "November"
+msgstr "noiembrie"
+
+#: app/ui/strings.slint:17
+msgid "December"
+msgstr "decembrie"
+
+#: app/ui/strings.slint:19
+msgctxt "decimal-separator"
+msgid "."
+msgstr ","
+
+#: app/ui/strings.slint:20
+msgid "Mon"
+msgstr "lun"
+
+#: app/ui/strings.slint:20
+msgid "Tue"
+msgstr "mar"
+
+#: app/ui/strings.slint:20
+msgid "Wed"
+msgstr "mie"
+
+#: app/ui/strings.slint:20
+msgid "Thu"
+msgstr "joi"
+
+#: app/ui/strings.slint:20
+msgid "Fri"
+msgstr "vin"
+
+#: app/ui/strings.slint:20
+msgid "Sat"
+msgstr "sâm"
+
+#: app/ui/strings.slint:20
+msgid "Sun"
+msgstr "dum"
+
+#: app/ui/strings.slint:24
+msgid "Jan"
+msgstr "ian."
+
+#: app/ui/strings.slint:24
+msgid "Feb"
+msgstr "feb."
+
+#: app/ui/strings.slint:24
+msgid "Mar"
+msgstr "mar."
+
+#: app/ui/strings.slint:24
+msgid "Apr"
+msgstr "apr."
+
+#: app/ui/strings.slint:24
+msgctxt "short month"
+msgid "May"
+msgstr "mai"
+
+#: app/ui/strings.slint:24
+msgid "Jun"
+msgstr "iun."
+
+#: app/ui/strings.slint:25
+msgid "Jul"
+msgstr "iul."
+
+#: app/ui/strings.slint:25
+msgid "Aug"
+msgstr "aug."
+
+#: app/ui/strings.slint:25
+msgid "Sep"
+msgstr "sept."
+
+#: app/ui/strings.slint:25
+msgid "Oct"
+msgstr "oct."
+
+#: app/ui/strings.slint:25
+msgid "Nov"
+msgstr "nov."
+
+#: app/ui/strings.slint:25
+msgid "Dec"
+msgstr "dec."
+
+#: app/ui/strings.slint:27
+msgid "W %n"
+msgstr "S %n"
+
+#: app/ui/strings.slint:28 app/ui/timetable.slint:485
+msgid "Today"
+msgstr "Azi"
+
+#: app/ui/strings.slint:29
+msgid "Tomorrow"
+msgstr "Mâine"
+
+#: app/ui/strings.slint:30
+msgid "Yesterday"
+msgstr "Ieri"
+
+#: app/ui/strings.slint:33
+msgid "Cancelled"
+msgstr "Anulată"
+
+#: app/ui/strings.slint:34
+msgid "Substitution"
+msgstr "Suplinire"
+
+#: app/ui/strings.slint:35
+msgid "Room change"
+msgstr "Schimbare de sală"
+
+#: app/ui/strings.slint:36
+msgid "Changed"
+msgstr "Modificată"
+
+#: app/ui/strings.slint:37
+msgid "Exam"
+msgstr "Test"
+
+#: app/ui/strings.slint:38
+msgid "Event"
+msgstr "Eveniment"
+
+#: app/ui/strings.slint:39
+msgid "Holiday"
+msgstr "Vacanță"
+
+#: app/ui/strings.slint:42 app/ui/strings.slint:108
+msgid "Teacher"
+msgstr "Profesor"
+
+#: app/ui/strings.slint:43
+msgid "instead of %x"
+msgstr "în loc de %x"
+
+#: app/ui/strings.slint:44
+msgid "Room"
+msgstr "Sală"
+
+#: app/ui/strings.slint:45
+msgid "Class"
+msgstr "Clasă"
+
+#: app/ui/strings.slint:46
+msgid "Lesson topic"
+msgstr "Subiectul lecției"
+
+#: app/ui/strings.slint:47
+msgid "Homework due"
+msgstr "Teme de predat"
+
+#: app/ui/strings.slint:48
+msgid "Notes"
+msgstr "Notițe"
+
+#: app/ui/strings.slint:49
+msgid "Lesson information"
+msgstr "Informații despre oră"
+
+#: app/ui/strings.slint:50
+msgid "Substitution note"
+msgstr "Notă de suplinire"
+
+#: app/ui/strings.slint:51
+msgid "Type"
+msgstr "Tip"
+
+#: app/ui/strings.slint:54
+msgid "Lessons today"
+msgstr "Ore azi"
+
+#: app/ui/strings.slint:55
+msgid "Lessons on %x"
+msgstr "Ore pe %x"
+
+#: app/ui/strings.slint:56
+msgid "No lessons"
+msgstr "Nicio oră"
+
+#: app/ui/strings.slint:57
+msgid "No more lessons today"
+msgstr "Azi nu mai ai ore"
+
+#: app/ui/strings.slint:59
+msgid "Homework due soon"
+msgstr "Teme cu termen apropiat"
+
+#: app/ui/strings.slint:60
+msgid "Upcoming exams"
+msgstr "Teste viitoare"
+
+#: app/ui/strings.slint:62 app/ui/strings.slint:124
+msgid "Now"
+msgstr "Acum"
+
+#: app/ui/strings.slint:63
+msgid "Next"
+msgstr "Urmează"
+
+#: app/ui/strings.slint:66
+msgid "Due %x"
+msgstr "Termen %x"
+
+#: app/ui/strings.slint:67
+msgid "%x due"
+msgstr "%x de făcut"
+
+#: app/ui/strings.slint:68
+msgid "Given %x"
+msgstr "Primită pe %x"
+
+#: app/ui/strings.slint:69
+msgid "Done"
+msgstr "Gata"
+
+#: app/ui/strings.slint:70
+msgid "Earlier"
+msgstr "Mai vechi"
+
+#: app/ui/strings.slint:73
+msgid "Upcoming"
+msgstr "Viitoare"
+
+#: app/ui/strings.slint:74
+msgid "Past"
+msgstr "Trecute"
+
+#: app/ui/strings.slint:75
+msgid "Grade %x"
+msgstr "Nota %x"
+
+#: app/ui/strings.slint:78
+msgid "Whole class"
+msgstr "Toată clasa"
+
+#: app/ui/strings.slint:79
+msgid "Entry"
+msgstr "Înregistrare"
+
+#: app/ui/strings.slint:82
+msgid "Average %x"
+msgstr "Media %x"
+
+#: app/ui/strings.slint:83
+msgid "not graded yet"
+msgstr "încă fără notă"
+
+#: app/ui/strings.slint:86
+msgid "Summary"
+msgstr "Rezumat"
+
+#: app/ui/strings.slint:87
+msgid "Absences: %x"
+msgstr "Absențe: %x"
+
+#: app/ui/strings.slint:88
+msgid "excused"
+msgstr "motivată"
+
+#: app/ui/strings.slint:89
+msgid "unexcused"
+msgstr "nemotivată"
+
+#: app/ui/strings.slint:90
+msgid "open"
+msgstr "în așteptare"
+
+#: app/ui/strings.slint:93
+msgid "You"
+msgstr "Tu"
+
+#: app/ui/strings.slint:94
+msgid "This week"
+msgstr "Săptămâna aceasta"
+
+#: app/ui/strings.slint:95
+msgid "Whole school year"
+msgstr "Tot anul școlar"
+
+#: app/ui/strings.slint:98
+msgid "New"
+msgstr "Nou"
+
+#: app/ui/strings.slint:99
+msgid "From %x"
+msgstr "De la %x"
+
+#: app/ui/strings.slint:100
+msgid "Attachment"
+msgstr "Atașament"
+
+#: app/ui/strings.slint:103
+msgid "School"
+msgstr "Școală"
+
+#: app/ui/strings.slint:104
+msgid "Server"
+msgstr "Server"
+
+#: app/ui/strings.slint:105
+msgid "User"
+msgstr "Utilizator"
+
+#: app/ui/strings.slint:106
+msgid "Role"
+msgstr "Rol"
+
+#: app/ui/strings.slint:107
+msgid "Student"
+msgstr "Elev"
+
+#: app/ui/strings.slint:109
+msgid "Parent"
+msgstr "Părinte"
+
+#: app/ui/strings.slint:110
+msgid "Demo mode (fictional data)"
+msgstr "Mod demo (date fictive)"
+
+#: app/ui/strings.slint:113
+msgid "Source code"
+msgstr "Cod sursă"
+
+#: app/ui/strings.slint:115
+msgid "About"
+msgstr "Despre"
+
+#: app/ui/strings.slint:118
+msgid "in %x days"
+msgstr "în %x zile"
+
+#: app/ui/strings.slint:119
+msgid "Next exam: %x"
+msgstr "Următorul test: %x"
+
+#: app/ui/strings.slint:120
+msgid "%x periods missed"
+msgstr "%x ore lipsă"
+
+#: app/ui/strings.slint:121
+msgid "By weekday"
+msgstr "Pe zile ale săptămânii"
+
+#: app/ui/strings.slint:122
+msgid "Holidays"
+msgstr "Vacanțe"
+
+#: app/ui/strings.slint:123
+msgid "School year %x"
+msgstr "Anul școlar %x"
+
+#: app/ui/strings.slint:125
+msgid "Period %x"
+msgstr "Ora %x"
+
+#: app/ui/strings.slint:126
+msgid "No free rooms at this time"
+msgstr "Nicio sală liberă la această oră"
+
+#: app/ui/strings.slint:127
+msgid "weekly"
+msgstr "săptămânal"
+
+#: app/ui/strings.slint:128
+msgid "You need %x on the next exam"
+msgstr "Ai nevoie de %x la următorul test"
+
+#: app/ui/strings.slint:129
+msgid "Not reachable with one more exam"
+msgstr "Imposibil de atins cu încă un test"
+
+#: app/ui/strings.slint:130
+msgid "Target already reached"
+msgstr "Obiectiv deja atins"
+
+#: app/ui/strings.slint:131
+msgid "Exported %x entries"
+msgstr "%x înregistrări exportate"
+
+#: app/ui/strings.slint:132
+msgid "Export failed"
+msgstr "Exportul a eșuat"
+
+#: app/ui/strings.slint:133
+msgid "Classes"
+msgstr "Clase"
+
+#: app/ui/strings.slint:134
+msgid "Teachers"
+msgstr "Profesori"
+
+#: app/ui/strings.slint:135
+msgid "Rooms"
+msgstr "Săli"
+
+#: app/ui/strings.slint:136
+msgid "Students"
+msgstr "Elevi"
+
+#: app/ui/strings.slint:137
+msgid "Your class"
+msgstr "Clasa ta"
+
+#: app/ui/strings.slint:138
+msgid "Downloading…"
+msgstr "Se descarcă…"
+
+#: app/ui/strings.slint:139
+msgid "All"
+msgstr "Toate"
+
+#: app/ui/strings.slint:140
+msgid "No marks yet"
+msgstr "Încă nicio notă"
+
+#: app/ui/strings.slint:141
+msgid "possible"
+msgstr "posibilă"
+
+#: app/ui/strings.slint:142
+msgid "weight %x"
+msgstr "pondere %x"
+
+#: app/ui/strings.slint:143
+msgid "Active"
+msgstr "Activ"
+
+#: app/ui/strings.slint:144
+msgid "Homework given"
+msgstr "Teme date"
+
+#: app/ui/strings.slint:145
+msgid "Homework due tomorrow: %x"
+msgstr "Temă pentru mâine: %x"
+
+#: app/ui/strings.slint:146
+msgid "Exam tomorrow: %x"
+msgstr "Test mâine: %x"
+
+#: app/ui/strings.slint:147
+msgid "Exam in %n days: %x"
+msgstr "Test în %n zile: %x"
+
+#: app/ui/strings.slint:148
+msgid "%x days"
+msgstr "%x zile"
+
+#: app/ui/strings.slint:149
+msgid "1 day"
+msgstr "1 zi"
+
+#: app/ui/strings.slint:150
+msgid "1 week"
+msgstr "1 săptămână"
+
+#: app/ui/strings.slint:151
+msgid "2 weeks"
+msgstr "2 săptămâni"
+
+#: app/ui/strings.slint:152
+msgid "Homework due in %n days: %x"
+msgstr "Temă cu termen în %n zile: %x"
+
+#: app/ui/strings.slint:155 app/ui/widgets.slint:504
+msgid "Nothing here yet"
+msgstr "Încă nimic aici"
+
+#: app/ui/strings.slint:156
+msgid "Not available for your account"
+msgstr "Indisponibil pentru contul tău"
+
+#: app/ui/strings.slint:157
+msgid "Could not reach the server. Check your connection."
+msgstr "Serverul nu răspunde. Verifică-ți conexiunea."
+
+#: app/ui/strings.slint:158
+msgid "Login failed. Check username and password."
+msgstr "Conectare eșuată. Verifică numele de utilizator și parola."
+
+#: app/ui/strings.slint:159
+msgid "Offline: showing data saved %x"
+msgstr "Offline: date din %x"
+
+#: app/ui/strings.slint:160
+msgid "Too many results. Keep typing."
+msgstr "Prea multe rezultate. Continuă să scrii."
+
+#: app/ui/strings.slint:161
+msgid "No school found."
+msgstr "Nicio școală găsită."
+
+#: app/ui/strings.slint:162
+msgid "Your school hasn't enabled app access. Ask your school's WebUntis administrator."
+msgstr "Școala ta nu a activat accesul din aplicații. Întreabă administratorul WebUntis al școlii."
+
+#: app/ui/strings.slint:163
+msgid "Sign in on the WebUntis website with Microsoft, open Profile → Sharing → Untis Mobile → Show, and paste the link under \"QR code link\"."
+msgstr "Conectează-te pe site-ul WebUntis cu Microsoft, deschide Profil → Partajare → Untis Mobile → Afișează și lipește linkul la „Link cod QR”."
+
+#: app/ui/strings.slint:164
+msgid "That doesn't look like a WebUntis QR link."
+msgstr "Nu pare a fi un link QR WebUntis."
+
+#: app/ui/strings.slint:166
+msgid "Due this lesson"
+msgstr "De predat la ora aceasta"
+
+#: app/ui/strings.slint:167
+msgid "Given this lesson"
+msgstr "Date la ora aceasta"
+
+#: app/ui/timetable.slint:478
+msgid "Week view"
+msgstr "Vedere săptămână"
+
+#: app/ui/timetable.slint:478
+msgid "Day view"
+msgstr "Vedere zi"
+
+#: app/ui/timetable.slint:492
+msgid "Previous"
+msgstr "Anterioara"
+
+#: app/ui/timetable.slint:499
+msgctxt "next week/day button"
+msgid "Next"
+msgstr "Înainte"
+
+#: app/ui/widgets.slint:147
+msgid "Back"
+msgstr "Înapoi"
+
+#: app/ui/widgets.slint:177
+msgid "Refresh"
+msgstr "Reîmprospătează"
+
+#: app/ui/widgets.slint:244 app/ui/widgets.slint:285
+msgid "Home"
+msgstr "Acasă"
+
+#: app/ui/widgets.slint:255 app/ui/widgets.slint:293
+msgid "Timetable"
+msgstr "Orar"
+
+#: app/ui/widgets.slint:265 app/ui/widgets.slint:300
+msgid "Profile"
+msgstr "Profil"
+

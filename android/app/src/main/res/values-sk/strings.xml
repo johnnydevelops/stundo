@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Rozvrh Stundo</string>
+    <string name="widget_description">Tvoja aktuálna alebo ďalšia hodina a zvyšok dňa</string>
+    <string name="channel_changes">Zmeny v rozvrhu</string>
+    <string name="channel_changes_desc">Odpadnuté hodiny, suplovanie a písomky zistené na pozadí</string>
+    <string name="channel_reminders">Pripomienky</string>
+    <string name="channel_reminders_desc">Pripomienky nastavené v Stundo</string>
+    <string name="now">Teraz</string>
+    <string name="next">Nasleduje</string>
+    <string name="today">Dnes</string>
+    <string name="tomorrow">Zajtra</string>
+    <string name="no_data">Otvor Stundo a načítaj si rozvrh</string>
+    <string name="no_more_lessons">Dnes už žiadne hodiny</string>
+    <string name="more_lessons">+%d ďalšie</string>
+    <string name="no_app">Nenašla sa aplikácia, ktorá to otvorí</string>
+    <string name="widget_preview_subject">Matematika</string>
+    <string name="widget_preview_detail">206 · Hr</string>
+    <string name="sso_title">Prihlásiť cez Microsoft 365</string>
+    <string name="close">Zavrieť</string>
+</resources>

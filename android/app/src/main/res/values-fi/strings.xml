@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Stundo-lukujärjestys</string>
+    <string name="widget_description">Nykyinen tai seuraava tuntisi ja loppupäivä</string>
+    <string name="channel_changes">Lukujärjestyksen muutokset</string>
+    <string name="channel_changes_desc">Taustatarkistuksen löytämät peruutukset, sijaisuudet ja kokeet</string>
+    <string name="channel_reminders">Muistutukset</string>
+    <string name="channel_reminders_desc">Stundossa asettamasi muistutukset</string>
+    <string name="now">Nyt</string>
+    <string name="next">Seuraava</string>
+    <string name="today">Tänään</string>
+    <string name="tomorrow">Huomenna</string>
+    <string name="no_data">Avaa Stundo ladataksesi lukujärjestyksesi</string>
+    <string name="no_more_lessons">Ei enää tunteja tänään</string>
+    <string name="more_lessons">+%d lisää</string>
+    <string name="no_app">Tämän avaamiseen ei löytynyt sovellusta</string>
+    <string name="widget_preview_subject">Matematiikka</string>
+    <string name="widget_preview_detail">206 · Hr</string>
+    <string name="sso_title">Kirjaudu Microsoft 365:llä</string>
+    <string name="close">Sulje</string>
+</resources>

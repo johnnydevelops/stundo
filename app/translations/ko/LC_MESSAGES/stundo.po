@@ -1,0 +1,859 @@
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: ko\n"
+
+#: app/ui/app.slint:171
+msgid "Today | My timetable"
+msgstr "오늘 | 내 시간표"
+
+#: app/ui/app.slint:340 app/ui/app.slint:743 app/ui/app.slint:875
+#: app/ui/app.slint:340 app/ui/app.slint:743 app/ui/app.slint:875
+msgid "Homework"
+msgstr "숙제"
+
+#: app/ui/app.slint:346 app/ui/app.slint:745
+msgid "Exams"
+msgstr "시험"
+
+#: app/ui/app.slint:352 app/ui/app.slint:744
+msgid "Class register"
+msgstr "학급일지"
+
+#: app/ui/app.slint:358 app/ui/app.slint:746
+msgid "Grades"
+msgstr "성적"
+
+#: app/ui/app.slint:363 app/ui/app.slint:739
+msgid "Lesson topics"
+msgstr "수업 내용"
+
+#: app/ui/app.slint:371 app/ui/app.slint:747
+msgid "My absences"
+msgstr "내 결석"
+
+#: app/ui/app.slint:376 app/ui/app.slint:740
+msgid "Office hours"
+msgstr "상담 시간"
+
+#: app/ui/app.slint:381 app/ui/app.slint:748
+msgid "Class services"
+msgstr "학급 당번"
+
+#: app/ui/app.slint:386 app/ui/app.slint:749
+msgid "Messages"
+msgstr "메시지"
+
+#: app/ui/app.slint:391 app/ui/app.slint:750 app/ui/strings.slint:61
+msgid "Messages of the day"
+msgstr "오늘의 공지"
+
+#: app/ui/app.slint:399 app/ui/app.slint:741
+msgid "School calendar"
+msgstr "학사 일정"
+
+#: app/ui/app.slint:404 app/ui/app.slint:742
+msgid "Free rooms"
+msgstr "빈 교실"
+
+#: app/ui/app.slint:498 app/ui/pages.slint:346
+msgid "Settings"
+msgstr "설정"
+
+#: app/ui/app.slint:503
+msgid "Add account"
+msgstr "계정 추가"
+
+#: app/ui/app.slint:526 app/ui/strings.slint:111
+msgid "Version"
+msgstr "버전"
+
+#: app/ui/app.slint:533 app/ui/strings.slint:112
+msgid "License"
+msgstr "라이선스"
+
+#: app/ui/app.slint:541 app/ui/strings.slint:114
+msgid "Stundo is not affiliated with Untis GmbH."
+msgstr "Stundo는 Untis GmbH와 관련이 없어요."
+
+#: app/ui/app.slint:550
+msgid "Sign out"
+msgstr "로그아웃"
+
+#: app/ui/app.slint:838 app/ui/pages.slint:123
+msgid "Grade calculator"
+msgstr "성적 계산기"
+
+#: app/ui/app.slint:880
+msgid "This lesson"
+msgstr "이번 수업"
+
+#: app/ui/app.slint:880
+msgid "Pending"
+msgstr "미완료"
+
+#: app/ui/app.slint:907 app/ui/strings.slint:58
+msgid "No homework"
+msgstr "숙제 없음"
+
+#: app/ui/app.slint:913
+msgid "There is no homework for this lesson"
+msgstr "이 수업에는 숙제가 없어요"
+
+#: app/ui/app.slint:913
+msgid "There is no open homework for this subject"
+msgstr "이 과목에 남은 숙제가 없어요"
+
+#: app/ui/login.slint:31
+msgid "Find your school to sign in."
+msgstr "학교를 찾아 로그인하세요."
+
+#: app/ui/login.slint:38
+msgid "School name or city"
+msgstr "학교 이름 또는 도시"
+
+#: app/ui/login.slint:92 app/ui/login.slint:243
+msgid "QR code link"
+msgstr "QR 코드 링크"
+
+#: app/ui/login.slint:99
+msgid "Try demo"
+msgstr "데모 체험"
+
+#: app/ui/login.slint:105
+msgid "Parent demo"
+msgstr "학부모 데모"
+
+#: app/ui/login.slint:150
+msgid "Sign in with Microsoft 365"
+msgstr "Microsoft 365로 로그인"
+
+#: app/ui/login.slint:213
+msgid "or with your WebUntis login"
+msgstr "또는 WebUntis 계정으로"
+
+#: app/ui/login.slint:221
+msgid "Username"
+msgstr "사용자 이름"
+
+#: app/ui/login.slint:226
+msgid "Password"
+msgstr "비밀번호"
+
+#: app/ui/login.slint:237 app/ui/login.slint:312
+msgid "Sign in"
+msgstr "로그인"
+
+#: app/ui/login.slint:248
+msgid "Your login is stored only on this device and sent only to your school's WebUntis server."
+msgstr "로그인 정보는 이 기기에만 저장되고 학교의 WebUntis 서버로만 전송돼요."
+
+#: app/ui/login.slint:284
+msgid "Sign in with a QR code link"
+msgstr "QR 코드 링크로 로그인"
+
+#: app/ui/login.slint:293
+msgid "In WebUntis, open your profile, go to the sharing tab and display the QR code for Untis Mobile. Scan it with any QR scanner app and paste the untis:// link here."
+msgstr "WebUntis에서 프로필을 열고 공유 탭에서 Untis Mobile용 QR 코드를 표시하세요. QR 스캐너 앱으로 스캔한 뒤 untis:// 링크를 여기에 붙여 넣으세요."
+
+#: app/ui/login.slint:299
+msgid "Scan QR code"
+msgstr "QR 코드 스캔"
+
+#: app/ui/pages.slint:147
+msgid "Average"
+msgstr "평균"
+
+#: app/ui/pages.slint:168
+msgid "Grading scale"
+msgstr "성적 척도"
+
+#: app/ui/pages.slint:182
+msgid "Target average"
+msgstr "목표 평균"
+
+#: app/ui/pages.slint:196
+msgid "Add a possible mark"
+msgstr "예상 점수 추가"
+
+#: app/ui/pages.slint:362
+msgid "Notify about changes"
+msgstr "변경 알림"
+
+#: app/ui/pages.slint:363
+msgid "Substitutions, cancellations, room changes and new exams"
+msgstr "보강, 휴강, 교실 변경, 새 시험"
+
+#: app/ui/pages.slint:370
+msgid "Check every"
+msgstr "확인 주기"
+
+#: app/ui/pages.slint:402
+msgid "Homework reminders"
+msgstr "숙제 알림"
+
+#: app/ui/pages.slint:403
+msgid "For homework that isn't ticked off yet"
+msgstr "아직 체크하지 않은 숙제"
+
+#: app/ui/pages.slint:415
+msgid "Exam reminders"
+msgstr "시험 알림"
+
+#: app/ui/pages.slint:416
+msgid "Choose how long before each exam"
+msgstr "시험 며칠 전에 알릴지 선택하세요"
+
+#: app/ui/pages.slint:428
+msgid "Reminder time"
+msgstr "알림 시간"
+
+#: app/ui/pages.slint:460
+msgid "Export to calendar"
+msgstr "캘린더로 내보내기"
+
+#: app/ui/pages.slint:461
+msgid "Timetable of the next 8 weeks and exams as an .ics file"
+msgstr "앞으로 8주간의 시간표와 시험을 .ics 파일로"
+
+#: app/ui/pages.slint:465
+msgid "Export"
+msgstr "내보내기"
+
+#: app/ui/pages.slint:482
+msgid "Show timetable of"
+msgstr "시간표 보기"
+
+#: app/ui/pages.slint:491
+msgid "Search class, teacher or room"
+msgstr "반, 교사 또는 교실 검색"
+
+#: app/ui/strings.slint:7 app/ui/strings.slint:10
+msgid "%wd, %mon %d"
+msgstr "%mon %d일 (%wd)"
+
+#: app/ui/strings.slint:8
+msgid "%mon %d"
+msgstr "%mon %d일"
+
+#: app/ui/strings.slint:12
+msgid "Monday"
+msgstr "월요일"
+
+#: app/ui/strings.slint:12
+msgid "Tuesday"
+msgstr "화요일"
+
+#: app/ui/strings.slint:12
+msgid "Wednesday"
+msgstr "수요일"
+
+#: app/ui/strings.slint:12
+msgid "Thursday"
+msgstr "목요일"
+
+#: app/ui/strings.slint:12
+msgid "Friday"
+msgstr "금요일"
+
+#: app/ui/strings.slint:13
+msgid "Saturday"
+msgstr "토요일"
+
+#: app/ui/strings.slint:13
+msgid "Sunday"
+msgstr "일요일"
+
+#: app/ui/strings.slint:16
+msgid "January"
+msgstr "1월"
+
+#: app/ui/strings.slint:16
+msgid "February"
+msgstr "2월"
+
+#: app/ui/strings.slint:16
+msgid "March"
+msgstr "3월"
+
+#: app/ui/strings.slint:16
+msgid "April"
+msgstr "4월"
+
+#: app/ui/strings.slint:16
+msgid "May"
+msgstr "5월"
+
+#: app/ui/strings.slint:16
+msgid "June"
+msgstr "6월"
+
+#: app/ui/strings.slint:17
+msgid "July"
+msgstr "7월"
+
+#: app/ui/strings.slint:17
+msgid "August"
+msgstr "8월"
+
+#: app/ui/strings.slint:17
+msgid "September"
+msgstr "9월"
+
+#: app/ui/strings.slint:17
+msgid "October"
+msgstr "10월"
+
+#: app/ui/strings.slint:17
+msgid "November"
+msgstr "11월"
+
+#: app/ui/strings.slint:17
+msgid "December"
+msgstr "12월"
+
+#: app/ui/strings.slint:19
+msgctxt "decimal-separator"
+msgid "."
+msgstr "."
+
+#: app/ui/strings.slint:20
+msgid "Mon"
+msgstr "월"
+
+#: app/ui/strings.slint:20
+msgid "Tue"
+msgstr "화"
+
+#: app/ui/strings.slint:20
+msgid "Wed"
+msgstr "수"
+
+#: app/ui/strings.slint:20
+msgid "Thu"
+msgstr "목"
+
+#: app/ui/strings.slint:20
+msgid "Fri"
+msgstr "금"
+
+#: app/ui/strings.slint:20
+msgid "Sat"
+msgstr "토"
+
+#: app/ui/strings.slint:20
+msgid "Sun"
+msgstr "일"
+
+#: app/ui/strings.slint:24
+msgid "Jan"
+msgstr "1월"
+
+#: app/ui/strings.slint:24
+msgid "Feb"
+msgstr "2월"
+
+#: app/ui/strings.slint:24
+msgid "Mar"
+msgstr "3월"
+
+#: app/ui/strings.slint:24
+msgid "Apr"
+msgstr "4월"
+
+#: app/ui/strings.slint:24
+msgctxt "short month"
+msgid "May"
+msgstr "5월"
+
+#: app/ui/strings.slint:24
+msgid "Jun"
+msgstr "6월"
+
+#: app/ui/strings.slint:25
+msgid "Jul"
+msgstr "7월"
+
+#: app/ui/strings.slint:25
+msgid "Aug"
+msgstr "8월"
+
+#: app/ui/strings.slint:25
+msgid "Sep"
+msgstr "9월"
+
+#: app/ui/strings.slint:25
+msgid "Oct"
+msgstr "10월"
+
+#: app/ui/strings.slint:25
+msgid "Nov"
+msgstr "11월"
+
+#: app/ui/strings.slint:25
+msgid "Dec"
+msgstr "12월"
+
+#: app/ui/strings.slint:27
+msgid "W %n"
+msgstr "%n주차"
+
+#: app/ui/strings.slint:28 app/ui/timetable.slint:485
+msgid "Today"
+msgstr "오늘"
+
+#: app/ui/strings.slint:29
+msgid "Tomorrow"
+msgstr "내일"
+
+#: app/ui/strings.slint:30
+msgid "Yesterday"
+msgstr "어제"
+
+#: app/ui/strings.slint:33
+msgid "Cancelled"
+msgstr "휴강"
+
+#: app/ui/strings.slint:34
+msgid "Substitution"
+msgstr "보강"
+
+#: app/ui/strings.slint:35
+msgid "Room change"
+msgstr "교실 변경"
+
+#: app/ui/strings.slint:36
+msgid "Changed"
+msgstr "변경됨"
+
+#: app/ui/strings.slint:37
+msgid "Exam"
+msgstr "시험"
+
+#: app/ui/strings.slint:38
+msgid "Event"
+msgstr "행사"
+
+#: app/ui/strings.slint:39
+msgid "Holiday"
+msgstr "휴일"
+
+#: app/ui/strings.slint:42 app/ui/strings.slint:108
+msgid "Teacher"
+msgstr "교사"
+
+#: app/ui/strings.slint:43
+msgid "instead of %x"
+msgstr "%x 대신"
+
+#: app/ui/strings.slint:44
+msgid "Room"
+msgstr "교실"
+
+#: app/ui/strings.slint:45
+msgid "Class"
+msgstr "반"
+
+#: app/ui/strings.slint:46
+msgid "Lesson topic"
+msgstr "수업 내용"
+
+#: app/ui/strings.slint:47
+msgid "Homework due"
+msgstr "제출할 숙제"
+
+#: app/ui/strings.slint:48
+msgid "Notes"
+msgstr "메모"
+
+#: app/ui/strings.slint:49
+msgid "Lesson information"
+msgstr "수업 정보"
+
+#: app/ui/strings.slint:50
+msgid "Substitution note"
+msgstr "보강 안내"
+
+#: app/ui/strings.slint:51
+msgid "Type"
+msgstr "유형"
+
+#: app/ui/strings.slint:54
+msgid "Lessons today"
+msgstr "오늘 수업"
+
+#: app/ui/strings.slint:55
+msgid "Lessons on %x"
+msgstr "%x 수업"
+
+#: app/ui/strings.slint:56
+msgid "No lessons"
+msgstr "수업 없음"
+
+#: app/ui/strings.slint:57
+msgid "No more lessons today"
+msgstr "오늘 수업이 끝났어요"
+
+#: app/ui/strings.slint:59
+msgid "Homework due soon"
+msgstr "곧 마감인 숙제"
+
+#: app/ui/strings.slint:60
+msgid "Upcoming exams"
+msgstr "다가오는 시험"
+
+#: app/ui/strings.slint:62 app/ui/strings.slint:124
+msgid "Now"
+msgstr "지금"
+
+#: app/ui/strings.slint:63
+msgid "Next"
+msgstr "다음"
+
+#: app/ui/strings.slint:66
+msgid "Due %x"
+msgstr "%x 마감"
+
+#: app/ui/strings.slint:67
+msgid "%x due"
+msgstr "마감 %x개"
+
+#: app/ui/strings.slint:68
+msgid "Given %x"
+msgstr "%x 출제"
+
+#: app/ui/strings.slint:69
+msgid "Done"
+msgstr "완료"
+
+#: app/ui/strings.slint:70
+msgid "Earlier"
+msgstr "이전"
+
+#: app/ui/strings.slint:73
+msgid "Upcoming"
+msgstr "예정"
+
+#: app/ui/strings.slint:74
+msgid "Past"
+msgstr "지난 시험"
+
+#: app/ui/strings.slint:75
+msgid "Grade %x"
+msgstr "성적 %x"
+
+#: app/ui/strings.slint:78
+msgid "Whole class"
+msgstr "학급 전체"
+
+#: app/ui/strings.slint:79
+msgid "Entry"
+msgstr "기록"
+
+#: app/ui/strings.slint:82
+msgid "Average %x"
+msgstr "평균 %x"
+
+#: app/ui/strings.slint:83
+msgid "not graded yet"
+msgstr "아직 채점 전"
+
+#: app/ui/strings.slint:86
+msgid "Summary"
+msgstr "요약"
+
+#: app/ui/strings.slint:87
+msgid "Absences: %x"
+msgstr "결석: %x"
+
+#: app/ui/strings.slint:88
+msgid "excused"
+msgstr "인정"
+
+#: app/ui/strings.slint:89
+msgid "unexcused"
+msgstr "미인정"
+
+#: app/ui/strings.slint:90
+msgid "open"
+msgstr "미처리"
+
+#: app/ui/strings.slint:93
+msgid "You"
+msgstr "나"
+
+#: app/ui/strings.slint:94
+msgid "This week"
+msgstr "이번 주"
+
+#: app/ui/strings.slint:95
+msgid "Whole school year"
+msgstr "학년 전체"
+
+#: app/ui/strings.slint:98
+msgid "New"
+msgstr "새 글"
+
+#: app/ui/strings.slint:99
+msgid "From %x"
+msgstr "보낸 사람: %x"
+
+#: app/ui/strings.slint:100
+msgid "Attachment"
+msgstr "첨부 파일"
+
+#: app/ui/strings.slint:103
+msgid "School"
+msgstr "학교"
+
+#: app/ui/strings.slint:104
+msgid "Server"
+msgstr "서버"
+
+#: app/ui/strings.slint:105
+msgid "User"
+msgstr "사용자"
+
+#: app/ui/strings.slint:106
+msgid "Role"
+msgstr "역할"
+
+#: app/ui/strings.slint:107
+msgid "Student"
+msgstr "학생"
+
+#: app/ui/strings.slint:109
+msgid "Parent"
+msgstr "학부모"
+
+#: app/ui/strings.slint:110
+msgid "Demo mode (fictional data)"
+msgstr "데모 모드 (가상 데이터)"
+
+#: app/ui/strings.slint:113
+msgid "Source code"
+msgstr "소스 코드"
+
+#: app/ui/strings.slint:115
+msgid "About"
+msgstr "정보"
+
+#: app/ui/strings.slint:118
+msgid "in %x days"
+msgstr "%x일 후"
+
+#: app/ui/strings.slint:119
+msgid "Next exam: %x"
+msgstr "다음 시험: %x"
+
+#: app/ui/strings.slint:120
+msgid "%x periods missed"
+msgstr "%x시간 결석"
+
+#: app/ui/strings.slint:121
+msgid "By weekday"
+msgstr "요일별"
+
+#: app/ui/strings.slint:122
+msgid "Holidays"
+msgstr "방학"
+
+#: app/ui/strings.slint:123
+msgid "School year %x"
+msgstr "%x학년도"
+
+#: app/ui/strings.slint:125
+msgid "Period %x"
+msgstr "%x교시"
+
+#: app/ui/strings.slint:126
+msgid "No free rooms at this time"
+msgstr "이 시간에 빈 교실이 없어요"
+
+#: app/ui/strings.slint:127
+msgid "weekly"
+msgstr "매주"
+
+#: app/ui/strings.slint:128
+msgid "You need %x on the next exam"
+msgstr "다음 시험에서 %x 필요해요"
+
+#: app/ui/strings.slint:129
+msgid "Not reachable with one more exam"
+msgstr "시험 한 번으로는 도달할 수 없어요"
+
+#: app/ui/strings.slint:130
+msgid "Target already reached"
+msgstr "이미 목표 달성"
+
+#: app/ui/strings.slint:131
+msgid "Exported %x entries"
+msgstr "%x개 항목을 내보냈어요"
+
+#: app/ui/strings.slint:132
+msgid "Export failed"
+msgstr "내보내기 실패"
+
+#: app/ui/strings.slint:133
+msgid "Classes"
+msgstr "반"
+
+#: app/ui/strings.slint:134
+msgid "Teachers"
+msgstr "교사"
+
+#: app/ui/strings.slint:135
+msgid "Rooms"
+msgstr "교실"
+
+#: app/ui/strings.slint:136
+msgid "Students"
+msgstr "학생"
+
+#: app/ui/strings.slint:137
+msgid "Your class"
+msgstr "내 반"
+
+#: app/ui/strings.slint:138
+msgid "Downloading…"
+msgstr "다운로드 중…"
+
+#: app/ui/strings.slint:139
+msgid "All"
+msgstr "전체"
+
+#: app/ui/strings.slint:140
+msgid "No marks yet"
+msgstr "아직 성적이 없어요"
+
+#: app/ui/strings.slint:141
+msgid "possible"
+msgstr "예상"
+
+#: app/ui/strings.slint:142
+msgid "weight %x"
+msgstr "비중 %x"
+
+#: app/ui/strings.slint:143
+msgid "Active"
+msgstr "사용 중"
+
+#: app/ui/strings.slint:144
+msgid "Homework given"
+msgstr "출제된 숙제"
+
+#: app/ui/strings.slint:145
+msgid "Homework due tomorrow: %x"
+msgstr "내일 마감 숙제: %x"
+
+#: app/ui/strings.slint:146
+msgid "Exam tomorrow: %x"
+msgstr "내일 시험: %x"
+
+#: app/ui/strings.slint:147
+msgid "Exam in %n days: %x"
+msgstr "%n일 후 시험: %x"
+
+#: app/ui/strings.slint:148
+msgid "%x days"
+msgstr "%x일"
+
+#: app/ui/strings.slint:149
+msgid "1 day"
+msgstr "1일"
+
+#: app/ui/strings.slint:150
+msgid "1 week"
+msgstr "1주"
+
+#: app/ui/strings.slint:151
+msgid "2 weeks"
+msgstr "2주"
+
+#: app/ui/strings.slint:152
+msgid "Homework due in %n days: %x"
+msgstr "%n일 후 마감 숙제: %x"
+
+#: app/ui/strings.slint:155 app/ui/widgets.slint:504
+msgid "Nothing here yet"
+msgstr "아직 아무것도 없어요"
+
+#: app/ui/strings.slint:156
+msgid "Not available for your account"
+msgstr "이 계정에서는 사용할 수 없어요"
+
+#: app/ui/strings.slint:157
+msgid "Could not reach the server. Check your connection."
+msgstr "서버에 연결할 수 없어요. 인터넷 연결을 확인하세요."
+
+#: app/ui/strings.slint:158
+msgid "Login failed. Check username and password."
+msgstr "로그인에 실패했어요. 사용자 이름과 비밀번호를 확인하세요."
+
+#: app/ui/strings.slint:159
+msgid "Offline: showing data saved %x"
+msgstr "오프라인: %x에 저장된 데이터"
+
+#: app/ui/strings.slint:160
+msgid "Too many results. Keep typing."
+msgstr "결과가 너무 많아요. 계속 입력하세요."
+
+#: app/ui/strings.slint:161
+msgid "No school found."
+msgstr "학교를 찾을 수 없어요."
+
+#: app/ui/strings.slint:162
+msgid "Your school hasn't enabled app access. Ask your school's WebUntis administrator."
+msgstr "학교에서 앱 접근을 허용하지 않았어요. 학교의 WebUntis 관리자에게 문의하세요."
+
+#: app/ui/strings.slint:163
+msgid "Sign in on the WebUntis website with Microsoft, open Profile → Sharing → Untis Mobile → Show, and paste the link under \"QR code link\"."
+msgstr "WebUntis 웹사이트에 Microsoft로 로그인한 뒤 프로필 → 공유 → Untis Mobile → 표시를 열고, 링크를 \"QR 코드 링크\"에 붙여 넣으세요."
+
+#: app/ui/strings.slint:164
+msgid "That doesn't look like a WebUntis QR link."
+msgstr "WebUntis QR 링크가 아닌 것 같아요."
+
+#: app/ui/strings.slint:166
+msgid "Due this lesson"
+msgstr "이번 수업 마감"
+
+#: app/ui/strings.slint:167
+msgid "Given this lesson"
+msgstr "이번 수업 출제"
+
+#: app/ui/timetable.slint:478
+msgid "Week view"
+msgstr "주간 보기"
+
+#: app/ui/timetable.slint:478
+msgid "Day view"
+msgstr "일간 보기"
+
+#: app/ui/timetable.slint:492
+msgid "Previous"
+msgstr "이전"
+
+#: app/ui/timetable.slint:499
+msgctxt "next week/day button"
+msgid "Next"
+msgstr "다음"
+
+#: app/ui/widgets.slint:147
+msgid "Back"
+msgstr "뒤로"
+
+#: app/ui/widgets.slint:177
+msgid "Refresh"
+msgstr "새로고침"
+
+#: app/ui/widgets.slint:244 app/ui/widgets.slint:285
+msgid "Home"
+msgstr "홈"
+
+#: app/ui/widgets.slint:255 app/ui/widgets.slint:293
+msgid "Timetable"
+msgstr "시간표"
+
+#: app/ui/widgets.slint:265 app/ui/widgets.slint:300
+msgid "Profile"
+msgstr "프로필"
+

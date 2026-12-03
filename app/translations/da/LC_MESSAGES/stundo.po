@@ -1,0 +1,859 @@
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: da\n"
+
+#: app/ui/app.slint:171
+msgid "Today | My timetable"
+msgstr "I dag | Mit skema"
+
+#: app/ui/app.slint:340 app/ui/app.slint:743 app/ui/app.slint:875
+#: app/ui/app.slint:340 app/ui/app.slint:743 app/ui/app.slint:875
+msgid "Homework"
+msgstr "Lektier"
+
+#: app/ui/app.slint:346 app/ui/app.slint:745
+msgid "Exams"
+msgstr "Prøver"
+
+#: app/ui/app.slint:352 app/ui/app.slint:744
+msgid "Class register"
+msgstr "Klassebog"
+
+#: app/ui/app.slint:358 app/ui/app.slint:746
+msgid "Grades"
+msgstr "Karakterer"
+
+#: app/ui/app.slint:363 app/ui/app.slint:739
+msgid "Lesson topics"
+msgstr "Lektionsindhold"
+
+#: app/ui/app.slint:371 app/ui/app.slint:747
+msgid "My absences"
+msgstr "Mit fravær"
+
+#: app/ui/app.slint:376 app/ui/app.slint:740
+msgid "Office hours"
+msgstr "Træffetider"
+
+#: app/ui/app.slint:381 app/ui/app.slint:748
+msgid "Class services"
+msgstr "Klassetjanser"
+
+#: app/ui/app.slint:386 app/ui/app.slint:749
+msgid "Messages"
+msgstr "Beskeder"
+
+#: app/ui/app.slint:391 app/ui/app.slint:750 app/ui/strings.slint:61
+msgid "Messages of the day"
+msgstr "Dagens beskeder"
+
+#: app/ui/app.slint:399 app/ui/app.slint:741
+msgid "School calendar"
+msgstr "Skolekalender"
+
+#: app/ui/app.slint:404 app/ui/app.slint:742
+msgid "Free rooms"
+msgstr "Ledige lokaler"
+
+#: app/ui/app.slint:498 app/ui/pages.slint:346
+msgid "Settings"
+msgstr "Indstillinger"
+
+#: app/ui/app.slint:503
+msgid "Add account"
+msgstr "Tilføj konto"
+
+#: app/ui/app.slint:526 app/ui/strings.slint:111
+msgid "Version"
+msgstr "Version"
+
+#: app/ui/app.slint:533 app/ui/strings.slint:112
+msgid "License"
+msgstr "Licens"
+
+#: app/ui/app.slint:541 app/ui/strings.slint:114
+msgid "Stundo is not affiliated with Untis GmbH."
+msgstr "Stundo er ikke tilknyttet Untis GmbH."
+
+#: app/ui/app.slint:550
+msgid "Sign out"
+msgstr "Log ud"
+
+#: app/ui/app.slint:838 app/ui/pages.slint:123
+msgid "Grade calculator"
+msgstr "Karakterberegner"
+
+#: app/ui/app.slint:880
+msgid "This lesson"
+msgstr "Denne lektion"
+
+#: app/ui/app.slint:880
+msgid "Pending"
+msgstr "Mangler"
+
+#: app/ui/app.slint:907 app/ui/strings.slint:58
+msgid "No homework"
+msgstr "Ingen lektier"
+
+#: app/ui/app.slint:913
+msgid "There is no homework for this lesson"
+msgstr "Der er ingen lektier til denne lektion"
+
+#: app/ui/app.slint:913
+msgid "There is no open homework for this subject"
+msgstr "Der er ingen åbne lektier i dette fag"
+
+#: app/ui/login.slint:31
+msgid "Find your school to sign in."
+msgstr "Find din skole for at logge ind."
+
+#: app/ui/login.slint:38
+msgid "School name or city"
+msgstr "Skolens navn eller by"
+
+#: app/ui/login.slint:92 app/ui/login.slint:243
+msgid "QR code link"
+msgstr "QR-kodelink"
+
+#: app/ui/login.slint:99
+msgid "Try demo"
+msgstr "Prøv demo"
+
+#: app/ui/login.slint:105
+msgid "Parent demo"
+msgstr "Forældredemo"
+
+#: app/ui/login.slint:150
+msgid "Sign in with Microsoft 365"
+msgstr "Log ind med Microsoft 365"
+
+#: app/ui/login.slint:213
+msgid "or with your WebUntis login"
+msgstr "eller med dit WebUntis-login"
+
+#: app/ui/login.slint:221
+msgid "Username"
+msgstr "Brugernavn"
+
+#: app/ui/login.slint:226
+msgid "Password"
+msgstr "Adgangskode"
+
+#: app/ui/login.slint:237 app/ui/login.slint:312
+msgid "Sign in"
+msgstr "Log ind"
+
+#: app/ui/login.slint:248
+msgid "Your login is stored only on this device and sent only to your school's WebUntis server."
+msgstr "Dine loginoplysninger gemmes kun på denne enhed og sendes kun til din skoles WebUntis-server."
+
+#: app/ui/login.slint:284
+msgid "Sign in with a QR code link"
+msgstr "Log ind med QR-kodelink"
+
+#: app/ui/login.slint:293
+msgid "In WebUntis, open your profile, go to the sharing tab and display the QR code for Untis Mobile. Scan it with any QR scanner app and paste the untis:// link here."
+msgstr "Åbn din profil i WebUntis, gå til fanen Deling, og vis QR-koden til Untis Mobile. Scan den med en vilkårlig QR-scanner, og indsæt untis://-linket her."
+
+#: app/ui/login.slint:299
+msgid "Scan QR code"
+msgstr "Scan QR-kode"
+
+#: app/ui/pages.slint:147
+msgid "Average"
+msgstr "Gennemsnit"
+
+#: app/ui/pages.slint:168
+msgid "Grading scale"
+msgstr "Karakterskala"
+
+#: app/ui/pages.slint:182
+msgid "Target average"
+msgstr "Ønsket gennemsnit"
+
+#: app/ui/pages.slint:196
+msgid "Add a possible mark"
+msgstr "Tilføj mulig karakter"
+
+#: app/ui/pages.slint:362
+msgid "Notify about changes"
+msgstr "Giv besked om ændringer"
+
+#: app/ui/pages.slint:363
+msgid "Substitutions, cancellations, room changes and new exams"
+msgstr "Vikarer, aflysninger, lokaleændringer og nye prøver"
+
+#: app/ui/pages.slint:370
+msgid "Check every"
+msgstr "Tjek hvert"
+
+#: app/ui/pages.slint:402
+msgid "Homework reminders"
+msgstr "Lektiepåmindelser"
+
+#: app/ui/pages.slint:403
+msgid "For homework that isn't ticked off yet"
+msgstr "For lektier, der ikke er krydset af endnu"
+
+#: app/ui/pages.slint:415
+msgid "Exam reminders"
+msgstr "Prøvepåmindelser"
+
+#: app/ui/pages.slint:416
+msgid "Choose how long before each exam"
+msgstr "Vælg hvor længe før hver prøve"
+
+#: app/ui/pages.slint:428
+msgid "Reminder time"
+msgstr "Tidspunkt for påmindelse"
+
+#: app/ui/pages.slint:460
+msgid "Export to calendar"
+msgstr "Eksportér til kalender"
+
+#: app/ui/pages.slint:461
+msgid "Timetable of the next 8 weeks and exams as an .ics file"
+msgstr "Skemaet for de næste 8 uger og prøver som .ics-fil"
+
+#: app/ui/pages.slint:465
+msgid "Export"
+msgstr "Eksportér"
+
+#: app/ui/pages.slint:482
+msgid "Show timetable of"
+msgstr "Vis skema for"
+
+#: app/ui/pages.slint:491
+msgid "Search class, teacher or room"
+msgstr "Søg efter klasse, lærer eller lokale"
+
+#: app/ui/strings.slint:7 app/ui/strings.slint:10
+msgid "%wd, %mon %d"
+msgstr "%wd %d. %mon"
+
+#: app/ui/strings.slint:8
+msgid "%mon %d"
+msgstr "%d. %mon"
+
+#: app/ui/strings.slint:12
+msgid "Monday"
+msgstr "mandag"
+
+#: app/ui/strings.slint:12
+msgid "Tuesday"
+msgstr "tirsdag"
+
+#: app/ui/strings.slint:12
+msgid "Wednesday"
+msgstr "onsdag"
+
+#: app/ui/strings.slint:12
+msgid "Thursday"
+msgstr "torsdag"
+
+#: app/ui/strings.slint:12
+msgid "Friday"
+msgstr "fredag"
+
+#: app/ui/strings.slint:13
+msgid "Saturday"
+msgstr "lørdag"
+
+#: app/ui/strings.slint:13
+msgid "Sunday"
+msgstr "søndag"
+
+#: app/ui/strings.slint:16
+msgid "January"
+msgstr "januar"
+
+#: app/ui/strings.slint:16
+msgid "February"
+msgstr "februar"
+
+#: app/ui/strings.slint:16
+msgid "March"
+msgstr "marts"
+
+#: app/ui/strings.slint:16
+msgid "April"
+msgstr "april"
+
+#: app/ui/strings.slint:16
+msgid "May"
+msgstr "maj"
+
+#: app/ui/strings.slint:16
+msgid "June"
+msgstr "juni"
+
+#: app/ui/strings.slint:17
+msgid "July"
+msgstr "juli"
+
+#: app/ui/strings.slint:17
+msgid "August"
+msgstr "august"
+
+#: app/ui/strings.slint:17
+msgid "September"
+msgstr "september"
+
+#: app/ui/strings.slint:17
+msgid "October"
+msgstr "oktober"
+
+#: app/ui/strings.slint:17
+msgid "November"
+msgstr "november"
+
+#: app/ui/strings.slint:17
+msgid "December"
+msgstr "december"
+
+#: app/ui/strings.slint:19
+msgctxt "decimal-separator"
+msgid "."
+msgstr ","
+
+#: app/ui/strings.slint:20
+msgid "Mon"
+msgstr "man."
+
+#: app/ui/strings.slint:20
+msgid "Tue"
+msgstr "tir."
+
+#: app/ui/strings.slint:20
+msgid "Wed"
+msgstr "ons."
+
+#: app/ui/strings.slint:20
+msgid "Thu"
+msgstr "tor."
+
+#: app/ui/strings.slint:20
+msgid "Fri"
+msgstr "fre."
+
+#: app/ui/strings.slint:20
+msgid "Sat"
+msgstr "lør."
+
+#: app/ui/strings.slint:20
+msgid "Sun"
+msgstr "søn."
+
+#: app/ui/strings.slint:24
+msgid "Jan"
+msgstr "jan."
+
+#: app/ui/strings.slint:24
+msgid "Feb"
+msgstr "feb."
+
+#: app/ui/strings.slint:24
+msgid "Mar"
+msgstr "mar."
+
+#: app/ui/strings.slint:24
+msgid "Apr"
+msgstr "apr."
+
+#: app/ui/strings.slint:24
+msgctxt "short month"
+msgid "May"
+msgstr "maj"
+
+#: app/ui/strings.slint:24
+msgid "Jun"
+msgstr "jun."
+
+#: app/ui/strings.slint:25
+msgid "Jul"
+msgstr "jul."
+
+#: app/ui/strings.slint:25
+msgid "Aug"
+msgstr "aug."
+
+#: app/ui/strings.slint:25
+msgid "Sep"
+msgstr "sep."
+
+#: app/ui/strings.slint:25
+msgid "Oct"
+msgstr "okt."
+
+#: app/ui/strings.slint:25
+msgid "Nov"
+msgstr "nov."
+
+#: app/ui/strings.slint:25
+msgid "Dec"
+msgstr "dec."
+
+#: app/ui/strings.slint:27
+msgid "W %n"
+msgstr "Uge %n"
+
+#: app/ui/strings.slint:28 app/ui/timetable.slint:485
+msgid "Today"
+msgstr "I dag"
+
+#: app/ui/strings.slint:29
+msgid "Tomorrow"
+msgstr "I morgen"
+
+#: app/ui/strings.slint:30
+msgid "Yesterday"
+msgstr "I går"
+
+#: app/ui/strings.slint:33
+msgid "Cancelled"
+msgstr "Aflyst"
+
+#: app/ui/strings.slint:34
+msgid "Substitution"
+msgstr "Vikar"
+
+#: app/ui/strings.slint:35
+msgid "Room change"
+msgstr "Lokaleændring"
+
+#: app/ui/strings.slint:36
+msgid "Changed"
+msgstr "Ændret"
+
+#: app/ui/strings.slint:37
+msgid "Exam"
+msgstr "Prøve"
+
+#: app/ui/strings.slint:38
+msgid "Event"
+msgstr "Arrangement"
+
+#: app/ui/strings.slint:39
+msgid "Holiday"
+msgstr "Ferie"
+
+#: app/ui/strings.slint:42 app/ui/strings.slint:108
+msgid "Teacher"
+msgstr "Lærer"
+
+#: app/ui/strings.slint:43
+msgid "instead of %x"
+msgstr "i stedet for %x"
+
+#: app/ui/strings.slint:44
+msgid "Room"
+msgstr "Lokale"
+
+#: app/ui/strings.slint:45
+msgid "Class"
+msgstr "Klasse"
+
+#: app/ui/strings.slint:46
+msgid "Lesson topic"
+msgstr "Lektionsindhold"
+
+#: app/ui/strings.slint:47
+msgid "Homework due"
+msgstr "Lektier til lektionen"
+
+#: app/ui/strings.slint:48
+msgid "Notes"
+msgstr "Noter"
+
+#: app/ui/strings.slint:49
+msgid "Lesson information"
+msgstr "Lektionsinformation"
+
+#: app/ui/strings.slint:50
+msgid "Substitution note"
+msgstr "Vikarbesked"
+
+#: app/ui/strings.slint:51
+msgid "Type"
+msgstr "Type"
+
+#: app/ui/strings.slint:54
+msgid "Lessons today"
+msgstr "Lektioner i dag"
+
+#: app/ui/strings.slint:55
+msgid "Lessons on %x"
+msgstr "Lektioner %x"
+
+#: app/ui/strings.slint:56
+msgid "No lessons"
+msgstr "Ingen lektioner"
+
+#: app/ui/strings.slint:57
+msgid "No more lessons today"
+msgstr "Ikke flere lektioner i dag"
+
+#: app/ui/strings.slint:59
+msgid "Homework due soon"
+msgstr "Kommende lektier"
+
+#: app/ui/strings.slint:60
+msgid "Upcoming exams"
+msgstr "Kommende prøver"
+
+#: app/ui/strings.slint:62 app/ui/strings.slint:124
+msgid "Now"
+msgstr "Nu"
+
+#: app/ui/strings.slint:63
+msgid "Next"
+msgstr "Næste"
+
+#: app/ui/strings.slint:66
+msgid "Due %x"
+msgstr "Frist %x"
+
+#: app/ui/strings.slint:67
+msgid "%x due"
+msgstr "%x mangler"
+
+#: app/ui/strings.slint:68
+msgid "Given %x"
+msgstr "Givet %x"
+
+#: app/ui/strings.slint:69
+msgid "Done"
+msgstr "Færdig"
+
+#: app/ui/strings.slint:70
+msgid "Earlier"
+msgstr "Tidligere"
+
+#: app/ui/strings.slint:73
+msgid "Upcoming"
+msgstr "Kommende"
+
+#: app/ui/strings.slint:74
+msgid "Past"
+msgstr "Tidligere"
+
+#: app/ui/strings.slint:75
+msgid "Grade %x"
+msgstr "Karakter %x"
+
+#: app/ui/strings.slint:78
+msgid "Whole class"
+msgstr "Hele klassen"
+
+#: app/ui/strings.slint:79
+msgid "Entry"
+msgstr "Notat"
+
+#: app/ui/strings.slint:82
+msgid "Average %x"
+msgstr "Snit %x"
+
+#: app/ui/strings.slint:83
+msgid "not graded yet"
+msgstr "ikke bedømt endnu"
+
+#: app/ui/strings.slint:86
+msgid "Summary"
+msgstr "Oversigt"
+
+#: app/ui/strings.slint:87
+msgid "Absences: %x"
+msgstr "Fravær: %x"
+
+#: app/ui/strings.slint:88
+msgid "excused"
+msgstr "lovligt"
+
+#: app/ui/strings.slint:89
+msgid "unexcused"
+msgstr "ulovligt"
+
+#: app/ui/strings.slint:90
+msgid "open"
+msgstr "åbent"
+
+#: app/ui/strings.slint:93
+msgid "You"
+msgstr "Dig"
+
+#: app/ui/strings.slint:94
+msgid "This week"
+msgstr "Denne uge"
+
+#: app/ui/strings.slint:95
+msgid "Whole school year"
+msgstr "Hele skoleåret"
+
+#: app/ui/strings.slint:98
+msgid "New"
+msgstr "Ny"
+
+#: app/ui/strings.slint:99
+msgid "From %x"
+msgstr "Fra %x"
+
+#: app/ui/strings.slint:100
+msgid "Attachment"
+msgstr "Vedhæftet fil"
+
+#: app/ui/strings.slint:103
+msgid "School"
+msgstr "Skole"
+
+#: app/ui/strings.slint:104
+msgid "Server"
+msgstr "Server"
+
+#: app/ui/strings.slint:105
+msgid "User"
+msgstr "Bruger"
+
+#: app/ui/strings.slint:106
+msgid "Role"
+msgstr "Rolle"
+
+#: app/ui/strings.slint:107
+msgid "Student"
+msgstr "Elev"
+
+#: app/ui/strings.slint:109
+msgid "Parent"
+msgstr "Forælder"
+
+#: app/ui/strings.slint:110
+msgid "Demo mode (fictional data)"
+msgstr "Demotilstand (opdigtede data)"
+
+#: app/ui/strings.slint:113
+msgid "Source code"
+msgstr "Kildekode"
+
+#: app/ui/strings.slint:115
+msgid "About"
+msgstr "Om"
+
+#: app/ui/strings.slint:118
+msgid "in %x days"
+msgstr "om %x dage"
+
+#: app/ui/strings.slint:119
+msgid "Next exam: %x"
+msgstr "Næste prøve: %x"
+
+#: app/ui/strings.slint:120
+msgid "%x periods missed"
+msgstr "%x lektioners fravær"
+
+#: app/ui/strings.slint:121
+msgid "By weekday"
+msgstr "Efter ugedag"
+
+#: app/ui/strings.slint:122
+msgid "Holidays"
+msgstr "Ferier"
+
+#: app/ui/strings.slint:123
+msgid "School year %x"
+msgstr "Skoleår %x"
+
+#: app/ui/strings.slint:125
+msgid "Period %x"
+msgstr "%x. lektion"
+
+#: app/ui/strings.slint:126
+msgid "No free rooms at this time"
+msgstr "Ingen ledige lokaler på dette tidspunkt"
+
+#: app/ui/strings.slint:127
+msgid "weekly"
+msgstr "ugentlig"
+
+#: app/ui/strings.slint:128
+msgid "You need %x on the next exam"
+msgstr "Du skal have %x til næste prøve"
+
+#: app/ui/strings.slint:129
+msgid "Not reachable with one more exam"
+msgstr "Kan ikke nås med én prøve mere"
+
+#: app/ui/strings.slint:130
+msgid "Target already reached"
+msgstr "Målet er allerede nået"
+
+#: app/ui/strings.slint:131
+msgid "Exported %x entries"
+msgstr "%x poster eksporteret"
+
+#: app/ui/strings.slint:132
+msgid "Export failed"
+msgstr "Eksporten mislykkedes"
+
+#: app/ui/strings.slint:133
+msgid "Classes"
+msgstr "Klasser"
+
+#: app/ui/strings.slint:134
+msgid "Teachers"
+msgstr "Lærere"
+
+#: app/ui/strings.slint:135
+msgid "Rooms"
+msgstr "Lokaler"
+
+#: app/ui/strings.slint:136
+msgid "Students"
+msgstr "Elever"
+
+#: app/ui/strings.slint:137
+msgid "Your class"
+msgstr "Din klasse"
+
+#: app/ui/strings.slint:138
+msgid "Downloading…"
+msgstr "Downloader…"
+
+#: app/ui/strings.slint:139
+msgid "All"
+msgstr "Alle"
+
+#: app/ui/strings.slint:140
+msgid "No marks yet"
+msgstr "Ingen karakterer endnu"
+
+#: app/ui/strings.slint:141
+msgid "possible"
+msgstr "mulig"
+
+#: app/ui/strings.slint:142
+msgid "weight %x"
+msgstr "vægt %x"
+
+#: app/ui/strings.slint:143
+msgid "Active"
+msgstr "Aktiv"
+
+#: app/ui/strings.slint:144
+msgid "Homework given"
+msgstr "Givne lektier"
+
+#: app/ui/strings.slint:145
+msgid "Homework due tomorrow: %x"
+msgstr "Lektie til i morgen: %x"
+
+#: app/ui/strings.slint:146
+msgid "Exam tomorrow: %x"
+msgstr "Prøve i morgen: %x"
+
+#: app/ui/strings.slint:147
+msgid "Exam in %n days: %x"
+msgstr "Prøve om %n dage: %x"
+
+#: app/ui/strings.slint:148
+msgid "%x days"
+msgstr "%x dage"
+
+#: app/ui/strings.slint:149
+msgid "1 day"
+msgstr "1 dag"
+
+#: app/ui/strings.slint:150
+msgid "1 week"
+msgstr "1 uge"
+
+#: app/ui/strings.slint:151
+msgid "2 weeks"
+msgstr "2 uger"
+
+#: app/ui/strings.slint:152
+msgid "Homework due in %n days: %x"
+msgstr "Lektie om %n dage: %x"
+
+#: app/ui/strings.slint:155 app/ui/widgets.slint:504
+msgid "Nothing here yet"
+msgstr "Intet her endnu"
+
+#: app/ui/strings.slint:156
+msgid "Not available for your account"
+msgstr "Ikke tilgængelig for din konto"
+
+#: app/ui/strings.slint:157
+msgid "Could not reach the server. Check your connection."
+msgstr "Kunne ikke få forbindelse til serveren. Tjek din forbindelse."
+
+#: app/ui/strings.slint:158
+msgid "Login failed. Check username and password."
+msgstr "Login mislykkedes. Tjek brugernavn og adgangskode."
+
+#: app/ui/strings.slint:159
+msgid "Offline: showing data saved %x"
+msgstr "Offline: viser data fra %x"
+
+#: app/ui/strings.slint:160
+msgid "Too many results. Keep typing."
+msgstr "For mange resultater. Skriv videre."
+
+#: app/ui/strings.slint:161
+msgid "No school found."
+msgstr "Ingen skole fundet."
+
+#: app/ui/strings.slint:162
+msgid "Your school hasn't enabled app access. Ask your school's WebUntis administrator."
+msgstr "Din skole har ikke slået app-adgang til. Spørg din skoles WebUntis-administrator."
+
+#: app/ui/strings.slint:163
+msgid "Sign in on the WebUntis website with Microsoft, open Profile → Sharing → Untis Mobile → Show, and paste the link under \"QR code link\"."
+msgstr "Log ind på WebUntis-hjemmesiden med Microsoft, åbn Profil → Deling → Untis Mobile → Vis, og indsæt linket under \"QR-kodelink\"."
+
+#: app/ui/strings.slint:164
+msgid "That doesn't look like a WebUntis QR link."
+msgstr "Det ligner ikke et QR-link fra WebUntis."
+
+#: app/ui/strings.slint:166
+msgid "Due this lesson"
+msgstr "Til denne lektion"
+
+#: app/ui/strings.slint:167
+msgid "Given this lesson"
+msgstr "Givet i denne lektion"
+
+#: app/ui/timetable.slint:478
+msgid "Week view"
+msgstr "Ugevisning"
+
+#: app/ui/timetable.slint:478
+msgid "Day view"
+msgstr "Dagsvisning"
+
+#: app/ui/timetable.slint:492
+msgid "Previous"
+msgstr "Forrige"
+
+#: app/ui/timetable.slint:499
+msgctxt "next week/day button"
+msgid "Next"
+msgstr "Næste"
+
+#: app/ui/widgets.slint:147
+msgid "Back"
+msgstr "Tilbage"
+
+#: app/ui/widgets.slint:177
+msgid "Refresh"
+msgstr "Opdater"
+
+#: app/ui/widgets.slint:244 app/ui/widgets.slint:285
+msgid "Home"
+msgstr "Hjem"
+
+#: app/ui/widgets.slint:255 app/ui/widgets.slint:293
+msgid "Timetable"
+msgstr "Skema"
+
+#: app/ui/widgets.slint:265 app/ui/widgets.slint:300
+msgid "Profile"
+msgstr "Profil"
+

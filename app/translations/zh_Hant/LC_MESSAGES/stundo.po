@@ -1,0 +1,859 @@
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: zh_Hant\n"
+
+#: app/ui/app.slint:171
+msgid "Today | My timetable"
+msgstr "今天 | 我的課表"
+
+#: app/ui/app.slint:340 app/ui/app.slint:743 app/ui/app.slint:875
+#: app/ui/app.slint:340 app/ui/app.slint:743 app/ui/app.slint:875
+msgid "Homework"
+msgstr "作業"
+
+#: app/ui/app.slint:346 app/ui/app.slint:745
+msgid "Exams"
+msgstr "考試"
+
+#: app/ui/app.slint:352 app/ui/app.slint:744
+msgid "Class register"
+msgstr "班級日誌"
+
+#: app/ui/app.slint:358 app/ui/app.slint:746
+msgid "Grades"
+msgstr "成績"
+
+#: app/ui/app.slint:363 app/ui/app.slint:739
+msgid "Lesson topics"
+msgstr "授課內容"
+
+#: app/ui/app.slint:371 app/ui/app.slint:747
+msgid "My absences"
+msgstr "我的缺課"
+
+#: app/ui/app.slint:376 app/ui/app.slint:740
+msgid "Office hours"
+msgstr "晤談時間"
+
+#: app/ui/app.slint:381 app/ui/app.slint:748
+msgid "Class services"
+msgstr "值日生"
+
+#: app/ui/app.slint:386 app/ui/app.slint:749
+msgid "Messages"
+msgstr "訊息"
+
+#: app/ui/app.slint:391 app/ui/app.slint:750 app/ui/strings.slint:61
+msgid "Messages of the day"
+msgstr "今日公告"
+
+#: app/ui/app.slint:399 app/ui/app.slint:741
+msgid "School calendar"
+msgstr "行事曆"
+
+#: app/ui/app.slint:404 app/ui/app.slint:742
+msgid "Free rooms"
+msgstr "空教室"
+
+#: app/ui/app.slint:498 app/ui/pages.slint:346
+msgid "Settings"
+msgstr "設定"
+
+#: app/ui/app.slint:503
+msgid "Add account"
+msgstr "新增帳號"
+
+#: app/ui/app.slint:526 app/ui/strings.slint:111
+msgid "Version"
+msgstr "版本"
+
+#: app/ui/app.slint:533 app/ui/strings.slint:112
+msgid "License"
+msgstr "授權條款"
+
+#: app/ui/app.slint:541 app/ui/strings.slint:114
+msgid "Stundo is not affiliated with Untis GmbH."
+msgstr "Stundo 與 Untis GmbH 無任何關聯。"
+
+#: app/ui/app.slint:550
+msgid "Sign out"
+msgstr "登出"
+
+#: app/ui/app.slint:838 app/ui/pages.slint:123
+msgid "Grade calculator"
+msgstr "成績計算機"
+
+#: app/ui/app.slint:880
+msgid "This lesson"
+msgstr "本節課"
+
+#: app/ui/app.slint:880
+msgid "Pending"
+msgstr "未完成"
+
+#: app/ui/app.slint:907 app/ui/strings.slint:58
+msgid "No homework"
+msgstr "沒有作業"
+
+#: app/ui/app.slint:913
+msgid "There is no homework for this lesson"
+msgstr "這節課沒有作業"
+
+#: app/ui/app.slint:913
+msgid "There is no open homework for this subject"
+msgstr "這個科目沒有未完成的作業"
+
+#: app/ui/login.slint:31
+msgid "Find your school to sign in."
+msgstr "找到你的學校即可登入。"
+
+#: app/ui/login.slint:38
+msgid "School name or city"
+msgstr "學校名稱或城市"
+
+#: app/ui/login.slint:92 app/ui/login.slint:243
+msgid "QR code link"
+msgstr "QR 碼連結"
+
+#: app/ui/login.slint:99
+msgid "Try demo"
+msgstr "試用示範"
+
+#: app/ui/login.slint:105
+msgid "Parent demo"
+msgstr "家長示範"
+
+#: app/ui/login.slint:150
+msgid "Sign in with Microsoft 365"
+msgstr "使用 Microsoft 365 登入"
+
+#: app/ui/login.slint:213
+msgid "or with your WebUntis login"
+msgstr "或使用你的 WebUntis 帳號"
+
+#: app/ui/login.slint:221
+msgid "Username"
+msgstr "使用者名稱"
+
+#: app/ui/login.slint:226
+msgid "Password"
+msgstr "密碼"
+
+#: app/ui/login.slint:237 app/ui/login.slint:312
+msgid "Sign in"
+msgstr "登入"
+
+#: app/ui/login.slint:248
+msgid "Your login is stored only on this device and sent only to your school's WebUntis server."
+msgstr "你的登入資訊只會儲存在這部裝置上，也只會傳送到你學校的 WebUntis 伺服器。"
+
+#: app/ui/login.slint:284
+msgid "Sign in with a QR code link"
+msgstr "使用 QR 碼連結登入"
+
+#: app/ui/login.slint:293
+msgid "In WebUntis, open your profile, go to the sharing tab and display the QR code for Untis Mobile. Scan it with any QR scanner app and paste the untis:// link here."
+msgstr "在 WebUntis 中開啟你的個人檔案，前往「分享」分頁並顯示 Untis Mobile 的 QR 碼。用任何 QR 碼掃描 App 掃描後，把 untis:// 連結貼到這裡。"
+
+#: app/ui/login.slint:299
+msgid "Scan QR code"
+msgstr "掃描 QR 碼"
+
+#: app/ui/pages.slint:147
+msgid "Average"
+msgstr "平均"
+
+#: app/ui/pages.slint:168
+msgid "Grading scale"
+msgstr "評分等級"
+
+#: app/ui/pages.slint:182
+msgid "Target average"
+msgstr "目標平均"
+
+#: app/ui/pages.slint:196
+msgid "Add a possible mark"
+msgstr "新增可能的成績"
+
+#: app/ui/pages.slint:362
+msgid "Notify about changes"
+msgstr "變更通知"
+
+#: app/ui/pages.slint:363
+msgid "Substitutions, cancellations, room changes and new exams"
+msgstr "代課、停課、教室變更和新考試"
+
+#: app/ui/pages.slint:370
+msgid "Check every"
+msgstr "檢查頻率"
+
+#: app/ui/pages.slint:402
+msgid "Homework reminders"
+msgstr "作業提醒"
+
+#: app/ui/pages.slint:403
+msgid "For homework that isn't ticked off yet"
+msgstr "針對尚未勾選完成的作業"
+
+#: app/ui/pages.slint:415
+msgid "Exam reminders"
+msgstr "考試提醒"
+
+#: app/ui/pages.slint:416
+msgid "Choose how long before each exam"
+msgstr "選擇在每次考試前多久提醒"
+
+#: app/ui/pages.slint:428
+msgid "Reminder time"
+msgstr "提醒時間"
+
+#: app/ui/pages.slint:460
+msgid "Export to calendar"
+msgstr "匯出到行事曆"
+
+#: app/ui/pages.slint:461
+msgid "Timetable of the next 8 weeks and exams as an .ics file"
+msgstr "未來 8 週的課表和考試，匯出為 .ics 檔案"
+
+#: app/ui/pages.slint:465
+msgid "Export"
+msgstr "匯出"
+
+#: app/ui/pages.slint:482
+msgid "Show timetable of"
+msgstr "查看課表"
+
+#: app/ui/pages.slint:491
+msgid "Search class, teacher or room"
+msgstr "搜尋班級、老師或教室"
+
+#: app/ui/strings.slint:7 app/ui/strings.slint:10
+msgid "%wd, %mon %d"
+msgstr "%mon%d日 %wd"
+
+#: app/ui/strings.slint:8
+msgid "%mon %d"
+msgstr "%mon%d日"
+
+#: app/ui/strings.slint:12
+msgid "Monday"
+msgstr "星期一"
+
+#: app/ui/strings.slint:12
+msgid "Tuesday"
+msgstr "星期二"
+
+#: app/ui/strings.slint:12
+msgid "Wednesday"
+msgstr "星期三"
+
+#: app/ui/strings.slint:12
+msgid "Thursday"
+msgstr "星期四"
+
+#: app/ui/strings.slint:12
+msgid "Friday"
+msgstr "星期五"
+
+#: app/ui/strings.slint:13
+msgid "Saturday"
+msgstr "星期六"
+
+#: app/ui/strings.slint:13
+msgid "Sunday"
+msgstr "星期日"
+
+#: app/ui/strings.slint:16
+msgid "January"
+msgstr "1月"
+
+#: app/ui/strings.slint:16
+msgid "February"
+msgstr "2月"
+
+#: app/ui/strings.slint:16
+msgid "March"
+msgstr "3月"
+
+#: app/ui/strings.slint:16
+msgid "April"
+msgstr "4月"
+
+#: app/ui/strings.slint:16
+msgid "May"
+msgstr "5月"
+
+#: app/ui/strings.slint:16
+msgid "June"
+msgstr "6月"
+
+#: app/ui/strings.slint:17
+msgid "July"
+msgstr "7月"
+
+#: app/ui/strings.slint:17
+msgid "August"
+msgstr "8月"
+
+#: app/ui/strings.slint:17
+msgid "September"
+msgstr "9月"
+
+#: app/ui/strings.slint:17
+msgid "October"
+msgstr "10月"
+
+#: app/ui/strings.slint:17
+msgid "November"
+msgstr "11月"
+
+#: app/ui/strings.slint:17
+msgid "December"
+msgstr "12月"
+
+#: app/ui/strings.slint:19
+msgctxt "decimal-separator"
+msgid "."
+msgstr "."
+
+#: app/ui/strings.slint:20
+msgid "Mon"
+msgstr "週一"
+
+#: app/ui/strings.slint:20
+msgid "Tue"
+msgstr "週二"
+
+#: app/ui/strings.slint:20
+msgid "Wed"
+msgstr "週三"
+
+#: app/ui/strings.slint:20
+msgid "Thu"
+msgstr "週四"
+
+#: app/ui/strings.slint:20
+msgid "Fri"
+msgstr "週五"
+
+#: app/ui/strings.slint:20
+msgid "Sat"
+msgstr "週六"
+
+#: app/ui/strings.slint:20
+msgid "Sun"
+msgstr "週日"
+
+#: app/ui/strings.slint:24
+msgid "Jan"
+msgstr "1月"
+
+#: app/ui/strings.slint:24
+msgid "Feb"
+msgstr "2月"
+
+#: app/ui/strings.slint:24
+msgid "Mar"
+msgstr "3月"
+
+#: app/ui/strings.slint:24
+msgid "Apr"
+msgstr "4月"
+
+#: app/ui/strings.slint:24
+msgctxt "short month"
+msgid "May"
+msgstr "5月"
+
+#: app/ui/strings.slint:24
+msgid "Jun"
+msgstr "6月"
+
+#: app/ui/strings.slint:25
+msgid "Jul"
+msgstr "7月"
+
+#: app/ui/strings.slint:25
+msgid "Aug"
+msgstr "8月"
+
+#: app/ui/strings.slint:25
+msgid "Sep"
+msgstr "9月"
+
+#: app/ui/strings.slint:25
+msgid "Oct"
+msgstr "10月"
+
+#: app/ui/strings.slint:25
+msgid "Nov"
+msgstr "11月"
+
+#: app/ui/strings.slint:25
+msgid "Dec"
+msgstr "12月"
+
+#: app/ui/strings.slint:27
+msgid "W %n"
+msgstr "第%n週"
+
+#: app/ui/strings.slint:28 app/ui/timetable.slint:485
+msgid "Today"
+msgstr "今天"
+
+#: app/ui/strings.slint:29
+msgid "Tomorrow"
+msgstr "明天"
+
+#: app/ui/strings.slint:30
+msgid "Yesterday"
+msgstr "昨天"
+
+#: app/ui/strings.slint:33
+msgid "Cancelled"
+msgstr "停課"
+
+#: app/ui/strings.slint:34
+msgid "Substitution"
+msgstr "代課"
+
+#: app/ui/strings.slint:35
+msgid "Room change"
+msgstr "教室變更"
+
+#: app/ui/strings.slint:36
+msgid "Changed"
+msgstr "有異動"
+
+#: app/ui/strings.slint:37
+msgid "Exam"
+msgstr "考試"
+
+#: app/ui/strings.slint:38
+msgid "Event"
+msgstr "活動"
+
+#: app/ui/strings.slint:39
+msgid "Holiday"
+msgstr "放假"
+
+#: app/ui/strings.slint:42 app/ui/strings.slint:108
+msgid "Teacher"
+msgstr "老師"
+
+#: app/ui/strings.slint:43
+msgid "instead of %x"
+msgstr "原為 %x"
+
+#: app/ui/strings.slint:44
+msgid "Room"
+msgstr "教室"
+
+#: app/ui/strings.slint:45
+msgid "Class"
+msgstr "班級"
+
+#: app/ui/strings.slint:46
+msgid "Lesson topic"
+msgstr "授課內容"
+
+#: app/ui/strings.slint:47
+msgid "Homework due"
+msgstr "要交的作業"
+
+#: app/ui/strings.slint:48
+msgid "Notes"
+msgstr "備註"
+
+#: app/ui/strings.slint:49
+msgid "Lesson information"
+msgstr "課程資訊"
+
+#: app/ui/strings.slint:50
+msgid "Substitution note"
+msgstr "代課說明"
+
+#: app/ui/strings.slint:51
+msgid "Type"
+msgstr "類型"
+
+#: app/ui/strings.slint:54
+msgid "Lessons today"
+msgstr "今天的課"
+
+#: app/ui/strings.slint:55
+msgid "Lessons on %x"
+msgstr "%x 的課"
+
+#: app/ui/strings.slint:56
+msgid "No lessons"
+msgstr "沒有課"
+
+#: app/ui/strings.slint:57
+msgid "No more lessons today"
+msgstr "今天沒有課了"
+
+#: app/ui/strings.slint:59
+msgid "Homework due soon"
+msgstr "即將到期的作業"
+
+#: app/ui/strings.slint:60
+msgid "Upcoming exams"
+msgstr "即將到來的考試"
+
+#: app/ui/strings.slint:62 app/ui/strings.slint:124
+msgid "Now"
+msgstr "現在"
+
+#: app/ui/strings.slint:63
+msgid "Next"
+msgstr "接下來"
+
+#: app/ui/strings.slint:66
+msgid "Due %x"
+msgstr "%x 截止"
+
+#: app/ui/strings.slint:67
+msgid "%x due"
+msgstr "%x 項待交"
+
+#: app/ui/strings.slint:68
+msgid "Given %x"
+msgstr "%x 指派"
+
+#: app/ui/strings.slint:69
+msgid "Done"
+msgstr "已完成"
+
+#: app/ui/strings.slint:70
+msgid "Earlier"
+msgstr "更早"
+
+#: app/ui/strings.slint:73
+msgid "Upcoming"
+msgstr "即將到來"
+
+#: app/ui/strings.slint:74
+msgid "Past"
+msgstr "已結束"
+
+#: app/ui/strings.slint:75
+msgid "Grade %x"
+msgstr "成績 %x"
+
+#: app/ui/strings.slint:78
+msgid "Whole class"
+msgstr "全班"
+
+#: app/ui/strings.slint:79
+msgid "Entry"
+msgstr "紀錄"
+
+#: app/ui/strings.slint:82
+msgid "Average %x"
+msgstr "平均 %x"
+
+#: app/ui/strings.slint:83
+msgid "not graded yet"
+msgstr "尚未評分"
+
+#: app/ui/strings.slint:86
+msgid "Summary"
+msgstr "總覽"
+
+#: app/ui/strings.slint:87
+msgid "Absences: %x"
+msgstr "缺課：%x"
+
+#: app/ui/strings.slint:88
+msgid "excused"
+msgstr "已請假"
+
+#: app/ui/strings.slint:89
+msgid "unexcused"
+msgstr "曠課"
+
+#: app/ui/strings.slint:90
+msgid "open"
+msgstr "待處理"
+
+#: app/ui/strings.slint:93
+msgid "You"
+msgstr "你"
+
+#: app/ui/strings.slint:94
+msgid "This week"
+msgstr "本週"
+
+#: app/ui/strings.slint:95
+msgid "Whole school year"
+msgstr "整個學年"
+
+#: app/ui/strings.slint:98
+msgid "New"
+msgstr "新"
+
+#: app/ui/strings.slint:99
+msgid "From %x"
+msgstr "來自 %x"
+
+#: app/ui/strings.slint:100
+msgid "Attachment"
+msgstr "附件"
+
+#: app/ui/strings.slint:103
+msgid "School"
+msgstr "學校"
+
+#: app/ui/strings.slint:104
+msgid "Server"
+msgstr "伺服器"
+
+#: app/ui/strings.slint:105
+msgid "User"
+msgstr "使用者"
+
+#: app/ui/strings.slint:106
+msgid "Role"
+msgstr "身分"
+
+#: app/ui/strings.slint:107
+msgid "Student"
+msgstr "學生"
+
+#: app/ui/strings.slint:109
+msgid "Parent"
+msgstr "家長"
+
+#: app/ui/strings.slint:110
+msgid "Demo mode (fictional data)"
+msgstr "示範模式（虛構資料）"
+
+#: app/ui/strings.slint:113
+msgid "Source code"
+msgstr "原始碼"
+
+#: app/ui/strings.slint:115
+msgid "About"
+msgstr "關於"
+
+#: app/ui/strings.slint:118
+msgid "in %x days"
+msgstr "%x 天後"
+
+#: app/ui/strings.slint:119
+msgid "Next exam: %x"
+msgstr "下次考試：%x"
+
+#: app/ui/strings.slint:120
+msgid "%x periods missed"
+msgstr "缺課 %x 節"
+
+#: app/ui/strings.slint:121
+msgid "By weekday"
+msgstr "依星期"
+
+#: app/ui/strings.slint:122
+msgid "Holidays"
+msgstr "假期"
+
+#: app/ui/strings.slint:123
+msgid "School year %x"
+msgstr "%x 學年"
+
+#: app/ui/strings.slint:125
+msgid "Period %x"
+msgstr "第%x節"
+
+#: app/ui/strings.slint:126
+msgid "No free rooms at this time"
+msgstr "這個時段沒有空教室"
+
+#: app/ui/strings.slint:127
+msgid "weekly"
+msgstr "每週"
+
+#: app/ui/strings.slint:128
+msgid "You need %x on the next exam"
+msgstr "下次考試你需要考到 %x"
+
+#: app/ui/strings.slint:129
+msgid "Not reachable with one more exam"
+msgstr "再考一次也無法達到"
+
+#: app/ui/strings.slint:130
+msgid "Target already reached"
+msgstr "已達成目標"
+
+#: app/ui/strings.slint:131
+msgid "Exported %x entries"
+msgstr "已匯出 %x 筆"
+
+#: app/ui/strings.slint:132
+msgid "Export failed"
+msgstr "匯出失敗"
+
+#: app/ui/strings.slint:133
+msgid "Classes"
+msgstr "班級"
+
+#: app/ui/strings.slint:134
+msgid "Teachers"
+msgstr "老師"
+
+#: app/ui/strings.slint:135
+msgid "Rooms"
+msgstr "教室"
+
+#: app/ui/strings.slint:136
+msgid "Students"
+msgstr "學生"
+
+#: app/ui/strings.slint:137
+msgid "Your class"
+msgstr "你的班級"
+
+#: app/ui/strings.slint:138
+msgid "Downloading…"
+msgstr "下載中…"
+
+#: app/ui/strings.slint:139
+msgid "All"
+msgstr "全部"
+
+#: app/ui/strings.slint:140
+msgid "No marks yet"
+msgstr "還沒有成績"
+
+#: app/ui/strings.slint:141
+msgid "possible"
+msgstr "預估"
+
+#: app/ui/strings.slint:142
+msgid "weight %x"
+msgstr "權重 %x"
+
+#: app/ui/strings.slint:143
+msgid "Active"
+msgstr "使用中"
+
+#: app/ui/strings.slint:144
+msgid "Homework given"
+msgstr "指派的作業"
+
+#: app/ui/strings.slint:145
+msgid "Homework due tomorrow: %x"
+msgstr "明天要交的作業：%x"
+
+#: app/ui/strings.slint:146
+msgid "Exam tomorrow: %x"
+msgstr "明天考試：%x"
+
+#: app/ui/strings.slint:147
+msgid "Exam in %n days: %x"
+msgstr "%n 天後考試：%x"
+
+#: app/ui/strings.slint:148
+msgid "%x days"
+msgstr "%x 天"
+
+#: app/ui/strings.slint:149
+msgid "1 day"
+msgstr "1 天"
+
+#: app/ui/strings.slint:150
+msgid "1 week"
+msgstr "1 週"
+
+#: app/ui/strings.slint:151
+msgid "2 weeks"
+msgstr "2 週"
+
+#: app/ui/strings.slint:152
+msgid "Homework due in %n days: %x"
+msgstr "%n 天後要交的作業：%x"
+
+#: app/ui/strings.slint:155 app/ui/widgets.slint:504
+msgid "Nothing here yet"
+msgstr "這裡還沒有內容"
+
+#: app/ui/strings.slint:156
+msgid "Not available for your account"
+msgstr "你的帳號無法使用此功能"
+
+#: app/ui/strings.slint:157
+msgid "Could not reach the server. Check your connection."
+msgstr "無法連線到伺服器。請檢查網路連線。"
+
+#: app/ui/strings.slint:158
+msgid "Login failed. Check username and password."
+msgstr "登入失敗。請檢查使用者名稱和密碼。"
+
+#: app/ui/strings.slint:159
+msgid "Offline: showing data saved %x"
+msgstr "離線：顯示 %x 儲存的資料"
+
+#: app/ui/strings.slint:160
+msgid "Too many results. Keep typing."
+msgstr "結果太多，請繼續輸入。"
+
+#: app/ui/strings.slint:161
+msgid "No school found."
+msgstr "找不到學校。"
+
+#: app/ui/strings.slint:162
+msgid "Your school hasn't enabled app access. Ask your school's WebUntis administrator."
+msgstr "你的學校尚未開放 App 存取權限。請洽詢學校的 WebUntis 管理員。"
+
+#: app/ui/strings.slint:163
+msgid "Sign in on the WebUntis website with Microsoft, open Profile → Sharing → Untis Mobile → Show, and paste the link under \"QR code link\"."
+msgstr "在 WebUntis 網站上用 Microsoft 登入，開啟「個人檔案 → 分享 → Untis Mobile → 顯示」，然後把連結貼到「QR 碼連結」中。"
+
+#: app/ui/strings.slint:164
+msgid "That doesn't look like a WebUntis QR link."
+msgstr "這看起來不像 WebUntis 的 QR 碼連結。"
+
+#: app/ui/strings.slint:166
+msgid "Due this lesson"
+msgstr "本節課要交"
+
+#: app/ui/strings.slint:167
+msgid "Given this lesson"
+msgstr "本節課指派"
+
+#: app/ui/timetable.slint:478
+msgid "Week view"
+msgstr "週檢視"
+
+#: app/ui/timetable.slint:478
+msgid "Day view"
+msgstr "日檢視"
+
+#: app/ui/timetable.slint:492
+msgid "Previous"
+msgstr "上一個"
+
+#: app/ui/timetable.slint:499
+msgctxt "next week/day button"
+msgid "Next"
+msgstr "下一個"
+
+#: app/ui/widgets.slint:147
+msgid "Back"
+msgstr "返回"
+
+#: app/ui/widgets.slint:177
+msgid "Refresh"
+msgstr "重新整理"
+
+#: app/ui/widgets.slint:244 app/ui/widgets.slint:285
+msgid "Home"
+msgstr "首頁"
+
+#: app/ui/widgets.slint:255 app/ui/widgets.slint:293
+msgid "Timetable"
+msgstr "課表"
+
+#: app/ui/widgets.slint:265 app/ui/widgets.slint:300
+msgid "Profile"
+msgstr "個人檔案"
+

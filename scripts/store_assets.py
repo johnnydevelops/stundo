@@ -2,7 +2,8 @@
 """Store listing images for the App Store and Google Play.
 
 Takes raw screenshots (taken with the app's developer screenshot mode, demo data only) and
-renders framed, captioned images in every required size, in English and German.
+renders framed, captioned images in every required size, in English, German and every
+language in docs/store/listings.json.
 
     assets/store/raw/android/<screen>.png   ->  assets/store/google-play/<lang>/NN-<screen>.png  (1080x1920)
     assets/store/raw/iphone/<screen>.png    ->  assets/store/app-store/iphone-6.9/<lang>/...       (1320x2868)
@@ -18,6 +19,7 @@ the `demo` feature. Needs Pillow and the Inter font; Inkscape for the SVG render
 
     python3 scripts/store_assets.py
 """
+import json
 import os
 import subprocess
 import sys
@@ -147,6 +149,21 @@ def compose(raw_path, out_path, size, title, subtitle):
     img.save(out_path, optimize=True)
 
 
+# Captions of the other languages: docs/store/listings.json ("screenshots": [[screen, title,
+# subtitle], …]). Only the languages listed in STUNDO_STORE_LANGS (comma-separated, default
+# all) are rendered; English and German always.
+LISTINGS = json.load(open(os.path.join(ROOT, "docs", "store", "listings.json"), encoding="utf-8"))
+_only = [l for l in os.environ.get("STUNDO_STORE_LANGS", "").split(",") if l]
+LANGS = ["en", "de"] + [l for l in LISTINGS if not _only or l in _only]
+
+
+def caption(lang, screen, fallback):
+    for s, title, sub in LISTINGS.get(lang, {}).get("screenshots", []):
+        if s == screen:
+            return title, sub
+    return fallback
+
+
 def render_svg(svg, out, w, h):
     subprocess.run(["inkscape", svg, "--export-type=png", f"--export-filename={out}",
                     "-w", str(w), "-h", str(h)], check=True, capture_output=True)
@@ -159,7 +176,7 @@ def main():
         if not os.path.isdir(src):
             print(f"skip {raw_dir}: no raw screenshots in {src}")
             continue
-        for lang in ("en", "de"):
+        for lang in LANGS:
             n = 0
             for screen, en_t, en_s, de_t, de_s in SCREENS:
                 # A per-language capture (raw/<dir>-de) wins over the default one.
@@ -169,7 +186,7 @@ def main():
                 if not os.path.exists(raw):
                     continue
                 n += 1
-                title, sub = (en_t, en_s) if lang == "en" else (de_t, de_s)
+                title, sub = caption(lang, screen, (en_t, en_s) if lang == "en" else (de_t, de_s))
                 out = os.path.join(STORE, out_tpl.format(lang=lang), f"{n:02d}-{screen}.png")
                 compose(raw, out, size, title, sub)
                 made += 1

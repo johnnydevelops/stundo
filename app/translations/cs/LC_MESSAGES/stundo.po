@@ -1,0 +1,859 @@
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: cs\nPlural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
+
+#: app/ui/app.slint:171
+msgid "Today | My timetable"
+msgstr "Dnes | Můj rozvrh"
+
+#: app/ui/app.slint:340 app/ui/app.slint:743 app/ui/app.slint:875
+#: app/ui/app.slint:340 app/ui/app.slint:743 app/ui/app.slint:875
+msgid "Homework"
+msgstr "Domácí úkoly"
+
+#: app/ui/app.slint:346 app/ui/app.slint:745
+msgid "Exams"
+msgstr "Písemky"
+
+#: app/ui/app.slint:352 app/ui/app.slint:744
+msgid "Class register"
+msgstr "Třídní kniha"
+
+#: app/ui/app.slint:358 app/ui/app.slint:746
+msgid "Grades"
+msgstr "Známky"
+
+#: app/ui/app.slint:363 app/ui/app.slint:739
+msgid "Lesson topics"
+msgstr "Probrané učivo"
+
+#: app/ui/app.slint:371 app/ui/app.slint:747
+msgid "My absences"
+msgstr "Moje absence"
+
+#: app/ui/app.slint:376 app/ui/app.slint:740
+msgid "Office hours"
+msgstr "Konzultace"
+
+#: app/ui/app.slint:381 app/ui/app.slint:748
+msgid "Class services"
+msgstr "Služby"
+
+#: app/ui/app.slint:386 app/ui/app.slint:749
+msgid "Messages"
+msgstr "Zprávy"
+
+#: app/ui/app.slint:391 app/ui/app.slint:750 app/ui/strings.slint:61
+msgid "Messages of the day"
+msgstr "Oznámení"
+
+#: app/ui/app.slint:399 app/ui/app.slint:741
+msgid "School calendar"
+msgstr "Školní kalendář"
+
+#: app/ui/app.slint:404 app/ui/app.slint:742
+msgid "Free rooms"
+msgstr "Volné učebny"
+
+#: app/ui/app.slint:498 app/ui/pages.slint:346
+msgid "Settings"
+msgstr "Nastavení"
+
+#: app/ui/app.slint:503
+msgid "Add account"
+msgstr "Přidat účet"
+
+#: app/ui/app.slint:526 app/ui/strings.slint:111
+msgid "Version"
+msgstr "Verze"
+
+#: app/ui/app.slint:533 app/ui/strings.slint:112
+msgid "License"
+msgstr "Licence"
+
+#: app/ui/app.slint:541 app/ui/strings.slint:114
+msgid "Stundo is not affiliated with Untis GmbH."
+msgstr "Stundo není nijak spojeno se společností Untis GmbH."
+
+#: app/ui/app.slint:550
+msgid "Sign out"
+msgstr "Odhlásit se"
+
+#: app/ui/app.slint:838 app/ui/pages.slint:123
+msgid "Grade calculator"
+msgstr "Kalkulačka známek"
+
+#: app/ui/app.slint:880
+msgid "This lesson"
+msgstr "Tato hodina"
+
+#: app/ui/app.slint:880
+msgid "Pending"
+msgstr "Nesplněné"
+
+#: app/ui/app.slint:907 app/ui/strings.slint:58
+msgid "No homework"
+msgstr "Žádné úkoly"
+
+#: app/ui/app.slint:913
+msgid "There is no homework for this lesson"
+msgstr "K této hodině nejsou žádné úkoly"
+
+#: app/ui/app.slint:913
+msgid "There is no open homework for this subject"
+msgstr "Z tohoto předmětu nemáš žádné nesplněné úkoly"
+
+#: app/ui/login.slint:31
+msgid "Find your school to sign in."
+msgstr "Najdi svou školu a přihlas se."
+
+#: app/ui/login.slint:38
+msgid "School name or city"
+msgstr "Název školy nebo město"
+
+#: app/ui/login.slint:92 app/ui/login.slint:243
+msgid "QR code link"
+msgstr "Odkaz z QR kódu"
+
+#: app/ui/login.slint:99
+msgid "Try demo"
+msgstr "Vyzkoušet demo"
+
+#: app/ui/login.slint:105
+msgid "Parent demo"
+msgstr "Demo pro rodiče"
+
+#: app/ui/login.slint:150
+msgid "Sign in with Microsoft 365"
+msgstr "Přihlásit přes Microsoft 365"
+
+#: app/ui/login.slint:213
+msgid "or with your WebUntis login"
+msgstr "nebo přihlašovacími údaji WebUntis"
+
+#: app/ui/login.slint:221
+msgid "Username"
+msgstr "Uživatelské jméno"
+
+#: app/ui/login.slint:226
+msgid "Password"
+msgstr "Heslo"
+
+#: app/ui/login.slint:237 app/ui/login.slint:312
+msgid "Sign in"
+msgstr "Přihlásit se"
+
+#: app/ui/login.slint:248
+msgid "Your login is stored only on this device and sent only to your school's WebUntis server."
+msgstr "Tvoje přihlašovací údaje se ukládají jen v tomto zařízení a posílají se jen na server WebUntis tvé školy."
+
+#: app/ui/login.slint:284
+msgid "Sign in with a QR code link"
+msgstr "Přihlásit odkazem z QR kódu"
+
+#: app/ui/login.slint:293
+msgid "In WebUntis, open your profile, go to the sharing tab and display the QR code for Untis Mobile. Scan it with any QR scanner app and paste the untis:// link here."
+msgstr "Ve WebUntis otevři svůj profil, přejdi na kartu sdílení a zobraz QR kód pro Untis Mobile. Naskenuj ho libovolnou čtečkou QR kódů a vlož sem odkaz untis://."
+
+#: app/ui/login.slint:299
+msgid "Scan QR code"
+msgstr "Naskenovat QR kód"
+
+#: app/ui/pages.slint:147
+msgid "Average"
+msgstr "Průměr"
+
+#: app/ui/pages.slint:168
+msgid "Grading scale"
+msgstr "Klasifikační stupnice"
+
+#: app/ui/pages.slint:182
+msgid "Target average"
+msgstr "Cílový průměr"
+
+#: app/ui/pages.slint:196
+msgid "Add a possible mark"
+msgstr "Přidat možnou známku"
+
+#: app/ui/pages.slint:362
+msgid "Notify about changes"
+msgstr "Upozorňovat na změny"
+
+#: app/ui/pages.slint:363
+msgid "Substitutions, cancellations, room changes and new exams"
+msgstr "Suplování, odpadlé hodiny, změny učeben a nové písemky"
+
+#: app/ui/pages.slint:370
+msgid "Check every"
+msgstr "Kontrolovat každých"
+
+#: app/ui/pages.slint:402
+msgid "Homework reminders"
+msgstr "Připomínky úkolů"
+
+#: app/ui/pages.slint:403
+msgid "For homework that isn't ticked off yet"
+msgstr "U úkolů, které ještě nemáš odškrtnuté"
+
+#: app/ui/pages.slint:415
+msgid "Exam reminders"
+msgstr "Připomínky písemek"
+
+#: app/ui/pages.slint:416
+msgid "Choose how long before each exam"
+msgstr "Vyber, jak dlouho před každou písemkou"
+
+#: app/ui/pages.slint:428
+msgid "Reminder time"
+msgstr "Čas připomínky"
+
+#: app/ui/pages.slint:460
+msgid "Export to calendar"
+msgstr "Exportovat do kalendáře"
+
+#: app/ui/pages.slint:461
+msgid "Timetable of the next 8 weeks and exams as an .ics file"
+msgstr "Rozvrh na příštích 8 týdnů a písemky jako soubor .ics"
+
+#: app/ui/pages.slint:465
+msgid "Export"
+msgstr "Exportovat"
+
+#: app/ui/pages.slint:482
+msgid "Show timetable of"
+msgstr "Zobrazit rozvrh pro"
+
+#: app/ui/pages.slint:491
+msgid "Search class, teacher or room"
+msgstr "Hledat třídu, vyučujícího nebo učebnu"
+
+#: app/ui/strings.slint:7 app/ui/strings.slint:10
+msgid "%wd, %mon %d"
+msgstr "%wd %d. %mon"
+
+#: app/ui/strings.slint:8
+msgid "%mon %d"
+msgstr "%d. %mon"
+
+#: app/ui/strings.slint:12
+msgid "Monday"
+msgstr "pondělí"
+
+#: app/ui/strings.slint:12
+msgid "Tuesday"
+msgstr "úterý"
+
+#: app/ui/strings.slint:12
+msgid "Wednesday"
+msgstr "středa"
+
+#: app/ui/strings.slint:12
+msgid "Thursday"
+msgstr "čtvrtek"
+
+#: app/ui/strings.slint:12
+msgid "Friday"
+msgstr "pátek"
+
+#: app/ui/strings.slint:13
+msgid "Saturday"
+msgstr "sobota"
+
+#: app/ui/strings.slint:13
+msgid "Sunday"
+msgstr "neděle"
+
+#: app/ui/strings.slint:16
+msgid "January"
+msgstr "ledna"
+
+#: app/ui/strings.slint:16
+msgid "February"
+msgstr "února"
+
+#: app/ui/strings.slint:16
+msgid "March"
+msgstr "března"
+
+#: app/ui/strings.slint:16
+msgid "April"
+msgstr "dubna"
+
+#: app/ui/strings.slint:16
+msgid "May"
+msgstr "května"
+
+#: app/ui/strings.slint:16
+msgid "June"
+msgstr "června"
+
+#: app/ui/strings.slint:17
+msgid "July"
+msgstr "července"
+
+#: app/ui/strings.slint:17
+msgid "August"
+msgstr "srpna"
+
+#: app/ui/strings.slint:17
+msgid "September"
+msgstr "září"
+
+#: app/ui/strings.slint:17
+msgid "October"
+msgstr "října"
+
+#: app/ui/strings.slint:17
+msgid "November"
+msgstr "listopadu"
+
+#: app/ui/strings.slint:17
+msgid "December"
+msgstr "prosince"
+
+#: app/ui/strings.slint:19
+msgctxt "decimal-separator"
+msgid "."
+msgstr ","
+
+#: app/ui/strings.slint:20
+msgid "Mon"
+msgstr "Po"
+
+#: app/ui/strings.slint:20
+msgid "Tue"
+msgstr "Út"
+
+#: app/ui/strings.slint:20
+msgid "Wed"
+msgstr "St"
+
+#: app/ui/strings.slint:20
+msgid "Thu"
+msgstr "Čt"
+
+#: app/ui/strings.slint:20
+msgid "Fri"
+msgstr "Pá"
+
+#: app/ui/strings.slint:20
+msgid "Sat"
+msgstr "So"
+
+#: app/ui/strings.slint:20
+msgid "Sun"
+msgstr "Ne"
+
+#: app/ui/strings.slint:24
+msgid "Jan"
+msgstr "led"
+
+#: app/ui/strings.slint:24
+msgid "Feb"
+msgstr "úno"
+
+#: app/ui/strings.slint:24
+msgid "Mar"
+msgstr "bře"
+
+#: app/ui/strings.slint:24
+msgid "Apr"
+msgstr "dub"
+
+#: app/ui/strings.slint:24
+msgctxt "short month"
+msgid "May"
+msgstr "kvě"
+
+#: app/ui/strings.slint:24
+msgid "Jun"
+msgstr "čvn"
+
+#: app/ui/strings.slint:25
+msgid "Jul"
+msgstr "čvc"
+
+#: app/ui/strings.slint:25
+msgid "Aug"
+msgstr "srp"
+
+#: app/ui/strings.slint:25
+msgid "Sep"
+msgstr "zář"
+
+#: app/ui/strings.slint:25
+msgid "Oct"
+msgstr "říj"
+
+#: app/ui/strings.slint:25
+msgid "Nov"
+msgstr "lis"
+
+#: app/ui/strings.slint:25
+msgid "Dec"
+msgstr "pro"
+
+#: app/ui/strings.slint:27
+msgid "W %n"
+msgstr "%n. týd."
+
+#: app/ui/strings.slint:28 app/ui/timetable.slint:485
+msgid "Today"
+msgstr "Dnes"
+
+#: app/ui/strings.slint:29
+msgid "Tomorrow"
+msgstr "Zítra"
+
+#: app/ui/strings.slint:30
+msgid "Yesterday"
+msgstr "Včera"
+
+#: app/ui/strings.slint:33
+msgid "Cancelled"
+msgstr "Odpadá"
+
+#: app/ui/strings.slint:34
+msgid "Substitution"
+msgstr "Suplování"
+
+#: app/ui/strings.slint:35
+msgid "Room change"
+msgstr "Změna učebny"
+
+#: app/ui/strings.slint:36
+msgid "Changed"
+msgstr "Změna"
+
+#: app/ui/strings.slint:37
+msgid "Exam"
+msgstr "Písemka"
+
+#: app/ui/strings.slint:38
+msgid "Event"
+msgstr "Akce"
+
+#: app/ui/strings.slint:39
+msgid "Holiday"
+msgstr "Volno"
+
+#: app/ui/strings.slint:42 app/ui/strings.slint:108
+msgid "Teacher"
+msgstr "Vyučující"
+
+#: app/ui/strings.slint:43
+msgid "instead of %x"
+msgstr "místo %x"
+
+#: app/ui/strings.slint:44
+msgid "Room"
+msgstr "Učebna"
+
+#: app/ui/strings.slint:45
+msgid "Class"
+msgstr "Třída"
+
+#: app/ui/strings.slint:46
+msgid "Lesson topic"
+msgstr "Učivo"
+
+#: app/ui/strings.slint:47
+msgid "Homework due"
+msgstr "Úkoly k odevzdání"
+
+#: app/ui/strings.slint:48
+msgid "Notes"
+msgstr "Poznámky"
+
+#: app/ui/strings.slint:49
+msgid "Lesson information"
+msgstr "Informace k hodině"
+
+#: app/ui/strings.slint:50
+msgid "Substitution note"
+msgstr "Poznámka k suplování"
+
+#: app/ui/strings.slint:51
+msgid "Type"
+msgstr "Typ"
+
+#: app/ui/strings.slint:54
+msgid "Lessons today"
+msgstr "Dnešní hodiny"
+
+#: app/ui/strings.slint:55
+msgid "Lessons on %x"
+msgstr "Hodiny: %x"
+
+#: app/ui/strings.slint:56
+msgid "No lessons"
+msgstr "Žádné vyučování"
+
+#: app/ui/strings.slint:57
+msgid "No more lessons today"
+msgstr "Dnes už žádné hodiny"
+
+#: app/ui/strings.slint:59
+msgid "Homework due soon"
+msgstr "Úkoly na nejbližší dny"
+
+#: app/ui/strings.slint:60
+msgid "Upcoming exams"
+msgstr "Nadcházející písemky"
+
+#: app/ui/strings.slint:62 app/ui/strings.slint:124
+msgid "Now"
+msgstr "Teď"
+
+#: app/ui/strings.slint:63
+msgid "Next"
+msgstr "Další"
+
+#: app/ui/strings.slint:66
+msgid "Due %x"
+msgstr "Termín: %x"
+
+#: app/ui/strings.slint:67
+msgid "%x due"
+msgstr "K odevzdání: %x"
+
+#: app/ui/strings.slint:68
+msgid "Given %x"
+msgstr "Zadáno: %x"
+
+#: app/ui/strings.slint:69
+msgid "Done"
+msgstr "Hotovo"
+
+#: app/ui/strings.slint:70
+msgid "Earlier"
+msgstr "Dřívější"
+
+#: app/ui/strings.slint:73
+msgid "Upcoming"
+msgstr "Nadcházející"
+
+#: app/ui/strings.slint:74
+msgid "Past"
+msgstr "Proběhlé"
+
+#: app/ui/strings.slint:75
+msgid "Grade %x"
+msgstr "Známka %x"
+
+#: app/ui/strings.slint:78
+msgid "Whole class"
+msgstr "Celá třída"
+
+#: app/ui/strings.slint:79
+msgid "Entry"
+msgstr "Záznam"
+
+#: app/ui/strings.slint:82
+msgid "Average %x"
+msgstr "Průměr %x"
+
+#: app/ui/strings.slint:83
+msgid "not graded yet"
+msgstr "zatím bez známky"
+
+#: app/ui/strings.slint:86
+msgid "Summary"
+msgstr "Přehled"
+
+#: app/ui/strings.slint:87
+msgid "Absences: %x"
+msgstr "Absence: %x"
+
+#: app/ui/strings.slint:88
+msgid "excused"
+msgstr "omluveno"
+
+#: app/ui/strings.slint:89
+msgid "unexcused"
+msgstr "neomluveno"
+
+#: app/ui/strings.slint:90
+msgid "open"
+msgstr "neřešeno"
+
+#: app/ui/strings.slint:93
+msgid "You"
+msgstr "Ty"
+
+#: app/ui/strings.slint:94
+msgid "This week"
+msgstr "Tento týden"
+
+#: app/ui/strings.slint:95
+msgid "Whole school year"
+msgstr "Celý školní rok"
+
+#: app/ui/strings.slint:98
+msgid "New"
+msgstr "Nové"
+
+#: app/ui/strings.slint:99
+msgid "From %x"
+msgstr "Od: %x"
+
+#: app/ui/strings.slint:100
+msgid "Attachment"
+msgstr "Příloha"
+
+#: app/ui/strings.slint:103
+msgid "School"
+msgstr "Škola"
+
+#: app/ui/strings.slint:104
+msgid "Server"
+msgstr "Server"
+
+#: app/ui/strings.slint:105
+msgid "User"
+msgstr "Uživatel"
+
+#: app/ui/strings.slint:106
+msgid "Role"
+msgstr "Role"
+
+#: app/ui/strings.slint:107
+msgid "Student"
+msgstr "Žák"
+
+#: app/ui/strings.slint:109
+msgid "Parent"
+msgstr "Rodič"
+
+#: app/ui/strings.slint:110
+msgid "Demo mode (fictional data)"
+msgstr "Ukázkový režim (smyšlená data)"
+
+#: app/ui/strings.slint:113
+msgid "Source code"
+msgstr "Zdrojový kód"
+
+#: app/ui/strings.slint:115
+msgid "About"
+msgstr "O aplikaci"
+
+#: app/ui/strings.slint:118
+msgid "in %x days"
+msgstr "za %x d."
+
+#: app/ui/strings.slint:119
+msgid "Next exam: %x"
+msgstr "Další písemka: %x"
+
+#: app/ui/strings.slint:120
+msgid "%x periods missed"
+msgstr "Zameškané hodiny: %x"
+
+#: app/ui/strings.slint:121
+msgid "By weekday"
+msgstr "Podle dne v týdnu"
+
+#: app/ui/strings.slint:122
+msgid "Holidays"
+msgstr "Prázdniny"
+
+#: app/ui/strings.slint:123
+msgid "School year %x"
+msgstr "Školní rok %x"
+
+#: app/ui/strings.slint:125
+msgid "Period %x"
+msgstr "%x. hodina"
+
+#: app/ui/strings.slint:126
+msgid "No free rooms at this time"
+msgstr "V tuto dobu nejsou volné učebny"
+
+#: app/ui/strings.slint:127
+msgid "weekly"
+msgstr "každý týden"
+
+#: app/ui/strings.slint:128
+msgid "You need %x on the next exam"
+msgstr "Z příští písemky potřebuješ %x"
+
+#: app/ui/strings.slint:129
+msgid "Not reachable with one more exam"
+msgstr "Jednou písemkou nedosažitelné"
+
+#: app/ui/strings.slint:130
+msgid "Target already reached"
+msgstr "Cíl už máš splněný"
+
+#: app/ui/strings.slint:131
+msgid "Exported %x entries"
+msgstr "Exportované záznamy: %x"
+
+#: app/ui/strings.slint:132
+msgid "Export failed"
+msgstr "Export se nezdařil"
+
+#: app/ui/strings.slint:133
+msgid "Classes"
+msgstr "Třídy"
+
+#: app/ui/strings.slint:134
+msgid "Teachers"
+msgstr "Vyučující"
+
+#: app/ui/strings.slint:135
+msgid "Rooms"
+msgstr "Učebny"
+
+#: app/ui/strings.slint:136
+msgid "Students"
+msgstr "Žáci"
+
+#: app/ui/strings.slint:137
+msgid "Your class"
+msgstr "Tvoje třída"
+
+#: app/ui/strings.slint:138
+msgid "Downloading…"
+msgstr "Stahování…"
+
+#: app/ui/strings.slint:139
+msgid "All"
+msgstr "Vše"
+
+#: app/ui/strings.slint:140
+msgid "No marks yet"
+msgstr "Zatím žádné známky"
+
+#: app/ui/strings.slint:141
+msgid "possible"
+msgstr "možná"
+
+#: app/ui/strings.slint:142
+msgid "weight %x"
+msgstr "váha %x"
+
+#: app/ui/strings.slint:143
+msgid "Active"
+msgstr "Aktivní"
+
+#: app/ui/strings.slint:144
+msgid "Homework given"
+msgstr "Zadané úkoly"
+
+#: app/ui/strings.slint:145
+msgid "Homework due tomorrow: %x"
+msgstr "Úkol na zítra: %x"
+
+#: app/ui/strings.slint:146
+msgid "Exam tomorrow: %x"
+msgstr "Zítra písemka: %x"
+
+#: app/ui/strings.slint:147
+msgid "Exam in %n days: %x"
+msgstr "Písemka za %n d.: %x"
+
+#: app/ui/strings.slint:148
+msgid "%x days"
+msgstr "%x dny"
+
+#: app/ui/strings.slint:149
+msgid "1 day"
+msgstr "1 den"
+
+#: app/ui/strings.slint:150
+msgid "1 week"
+msgstr "1 týden"
+
+#: app/ui/strings.slint:151
+msgid "2 weeks"
+msgstr "2 týdny"
+
+#: app/ui/strings.slint:152
+msgid "Homework due in %n days: %x"
+msgstr "Úkol za %n d.: %x"
+
+#: app/ui/strings.slint:155 app/ui/widgets.slint:504
+msgid "Nothing here yet"
+msgstr "Zatím tu nic není"
+
+#: app/ui/strings.slint:156
+msgid "Not available for your account"
+msgstr "Pro tvůj účet není k dispozici"
+
+#: app/ui/strings.slint:157
+msgid "Could not reach the server. Check your connection."
+msgstr "Server je nedostupný. Zkontroluj připojení."
+
+#: app/ui/strings.slint:158
+msgid "Login failed. Check username and password."
+msgstr "Přihlášení selhalo. Zkontroluj uživatelské jméno a heslo."
+
+#: app/ui/strings.slint:159
+msgid "Offline: showing data saved %x"
+msgstr "Offline: data z %x"
+
+#: app/ui/strings.slint:160
+msgid "Too many results. Keep typing."
+msgstr "Příliš mnoho výsledků. Piš dál."
+
+#: app/ui/strings.slint:161
+msgid "No school found."
+msgstr "Žádná škola nenalezena."
+
+#: app/ui/strings.slint:162
+msgid "Your school hasn't enabled app access. Ask your school's WebUntis administrator."
+msgstr "Tvoje škola nepovolila přístup z aplikací. Zeptej se správce WebUntis na své škole."
+
+#: app/ui/strings.slint:163
+msgid "Sign in on the WebUntis website with Microsoft, open Profile → Sharing → Untis Mobile → Show, and paste the link under \"QR code link\"."
+msgstr "Přihlas se na webu WebUntis přes Microsoft, otevři Profil → Sdílení → Untis Mobile → Zobrazit a vlož odkaz do pole „Odkaz z QR kódu“."
+
+#: app/ui/strings.slint:164
+msgid "That doesn't look like a WebUntis QR link."
+msgstr "Tohle nevypadá jako QR odkaz z WebUntis."
+
+#: app/ui/strings.slint:166
+msgid "Due this lesson"
+msgstr "K odevzdání v této hodině"
+
+#: app/ui/strings.slint:167
+msgid "Given this lesson"
+msgstr "Zadáno v této hodině"
+
+#: app/ui/timetable.slint:478
+msgid "Week view"
+msgstr "Týdenní přehled"
+
+#: app/ui/timetable.slint:478
+msgid "Day view"
+msgstr "Denní přehled"
+
+#: app/ui/timetable.slint:492
+msgid "Previous"
+msgstr "Předchozí"
+
+#: app/ui/timetable.slint:499
+msgctxt "next week/day button"
+msgid "Next"
+msgstr "Další"
+
+#: app/ui/widgets.slint:147
+msgid "Back"
+msgstr "Zpět"
+
+#: app/ui/widgets.slint:177
+msgid "Refresh"
+msgstr "Obnovit"
+
+#: app/ui/widgets.slint:244 app/ui/widgets.slint:285
+msgid "Home"
+msgstr "Domů"
+
+#: app/ui/widgets.slint:255 app/ui/widgets.slint:293
+msgid "Timetable"
+msgstr "Rozvrh"
+
+#: app/ui/widgets.slint:265 app/ui/widgets.slint:300
+msgid "Profile"
+msgstr "Profil"
+

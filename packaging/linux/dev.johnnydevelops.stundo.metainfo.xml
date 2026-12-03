@@ -5,6 +5,30 @@
   <project_license>GPL-3.0-or-later</project_license>
   <name>Stundo</name>
   <summary>Fast, native client for your WebUntis timetable</summary>
+  <summary xml:lang="cs">Rychlý nativní klient pro tvůj rozvrh ve WebUntis</summary>
+  <summary xml:lang="da">Hurtig, nativ klient til dit WebUntis-skema</summary>
+  <summary xml:lang="es">Cliente rápido y nativo para tu horario de WebUntis</summary>
+  <summary xml:lang="fi">Nopea natiivi asiakasohjelma WebUntis-lukujärjestykselle</summary>
+  <summary xml:lang="fr">Client natif et rapide pour ton emploi du temps WebUntis</summary>
+  <summary xml:lang="hr">Brz, izvorni klijent za tvoj WebUntis raspored</summary>
+  <summary xml:lang="hu">Gyors, natív kliens a WebUntis-órarendedhez</summary>
+  <summary xml:lang="it">Client veloce e nativo per il tuo orario WebUntis</summary>
+  <summary xml:lang="ja">WebUntis の時間割をすばやく見られるネイティブアプリ</summary>
+  <summary xml:lang="ko">WebUntis 시간표를 위한 빠른 네이티브 앱</summary>
+  <summary xml:lang="nb">Rask, nativ klient for timeplanen din i WebUntis</summary>
+  <summary xml:lang="nl">Snelle, native app voor je WebUntis-rooster</summary>
+  <summary xml:lang="pl">Szybki, natywny klient twojego planu lekcji z WebUntis</summary>
+  <summary xml:lang="pt">Cliente rápido e nativo para o teu horário do WebUntis</summary>
+  <summary xml:lang="pt_BR">Cliente rápido e nativo para o seu horário do WebUntis</summary>
+  <summary xml:lang="ro">Client nativ și rapid pentru orarul tău WebUntis</summary>
+  <summary xml:lang="ru">Быстрый нативный клиент для расписания WebUntis</summary>
+  <summary xml:lang="sk">Rýchly natívny klient pre tvoj rozvrh vo WebUntis</summary>
+  <summary xml:lang="sl">Hiter, izvorni odjemalec za tvoj urnik WebUntis</summary>
+  <summary xml:lang="sv">Snabb, nativ klient för ditt schema i WebUntis</summary>
+  <summary xml:lang="tr">WebUntis ders programın için hızlı, yerel uygulama</summary>
+  <summary xml:lang="uk">Швидкий нативний клієнт для розкладу WebUntis</summary>
+  <summary xml:lang="zh_CN">快速的原生 WebUntis 课程表客户端</summary>
+  <summary xml:lang="zh_TW">快速的原生 WebUntis 課表用戶端</summary>
   <description>
     <p>
       Stundo shows everything your school puts into WebUntis: timetable, substitutions,
@@ -12,6 +36,54 @@
       in Rust. It notifies you when lessons change and reminds you before exams.
     </p>
     <p>Stundo is an unofficial client and not affiliated with Untis GmbH.</p>
+    <p xml:lang="cs">Stundo ukazuje vše, co tvoje škola zadává do WebUntis: rozvrh, suplování, domácí úkoly, písemky, třídní knihu, známky a absence, v jedné rychlé nativní aplikaci napsané v Rustu. Upozorní tě na změny v hodinách a připomene ti písemky.</p>
+    <p xml:lang="cs">Stundo je neoficiální klient a není nijak spojeno se společností Untis GmbH.</p>
+    <p xml:lang="da">Stundo viser alt, hvad din skole lægger ind i WebUntis: skema, vikarer, lektier, prøver, klassebog, karakterer og fravær, i én hurtig nativ app bygget i Rust. Den giver besked, når lektioner ændres, og minder dig om prøver.</p>
+    <p xml:lang="da">Stundo er en uofficiel klient og er ikke tilknyttet Untis GmbH.</p>
+    <p xml:lang="es">Stundo muestra todo lo que tu centro publica en WebUntis: horario, sustituciones, deberes, exámenes, libro de clase, notas y ausencias, en una app nativa y rápida hecha en Rust. Te avisa cuando cambian las clases y te recuerda los exámenes con antelación.</p>
+    <p xml:lang="es">Stundo es un cliente no oficial y no está afiliado a Untis GmbH.</p>
+    <p xml:lang="fi">Stundo näyttää kaiken, mitä koulusi kirjaa WebUntisiin: lukujärjestyksen, sijaisuudet, läksyt, kokeet, luokkapäiväkirjan, arvosanat ja poissaolot, yhdessä nopeassa, Rustilla tehdyssä natiivisovelluksessa. Se ilmoittaa, kun tunnit muuttuvat, ja muistuttaa ennen kokeita.</p>
+    <p xml:lang="fi">Stundo on epävirallinen asiakasohjelma, eikä se ole yhteydessä Untis GmbH:hon.</p>
+    <p xml:lang="fr">Stundo affiche tout ce que ton école met dans WebUntis : emploi du temps, remplacements, devoirs, examens, registre de classe, notes et absences, dans une app native et rapide écrite en Rust. Il te prévient quand des cours changent et te rappelle tes examens.</p>
+    <p xml:lang="fr">Stundo est un client non officiel, sans lien avec Untis GmbH.</p>
+    <p xml:lang="hr">Stundo prikazuje sve što tvoja škola unese u WebUntis: raspored sati, zamjene, domaće zadaće, ispite, razrednu knjigu, ocjene i izostanke, u jednoj brzoj izvornoj aplikaciji napisanoj u Rustu. Obavještava te kad se sati promijene i podsjeća te prije ispita.</p>
+    <p xml:lang="hr">Stundo je neslužbeni klijent i nije povezan s tvrtkom Untis GmbH.</p>
+    <p xml:lang="hu">A Stundo mindent megmutat, amit az iskolád a WebUntisba feltölt: órarend, helyettesítések, házi feladatok, dolgozatok, napló, jegyek és mulasztások, egyetlen gyors, Rustban írt natív alkalmazásban. Értesít, ha változnak az órák, és emlékeztet a dolgozatok előtt.</p>
+    <p xml:lang="hu">A Stundo nem hivatalos kliens, és nem áll kapcsolatban az Untis GmbH-val.</p>
+    <p xml:lang="it">Stundo mostra tutto ciò che la tua scuola inserisce in WebUntis: orario, supplenze, compiti, verifiche, registro di classe, voti e assenze, in un'app nativa e veloce scritta in Rust. Ti avvisa quando le lezioni cambiano e ti ricorda le verifiche in anticipo.</p>
+    <p xml:lang="it">Stundo è un client non ufficiale e non è affiliato a Untis GmbH.</p>
+    <p xml:lang="ja">Stundo は、学校が WebUntis に登録した時間割、代講、宿題、テスト、学級日誌、成績、欠席をまとめて表示する、Rust 製の高速なネイティブアプリです。授業に変更があると通知し、テストの前にはお知らせします。</p>
+    <p xml:lang="ja">Stundo は非公式のクライアントで、Untis GmbH とは関係ありません。</p>
+    <p xml:lang="ko">Stundo는 학교가 WebUntis에 올린 시간표, 보강, 숙제, 시험, 학급일지, 성적, 결석을 Rust로 만든 빠른 네이티브 앱 하나에서 보여 줘요. 수업이 바뀌면 알려 주고 시험 전에 미리 알림을 보내요.</p>
+    <p xml:lang="ko">Stundo는 비공식 클라이언트이며 Untis GmbH와 관련이 없어요.</p>
+    <p xml:lang="nb">Stundo viser alt skolen din legger inn i WebUntis: timeplan, vikarer, lekser, prøver, klassebok, karakterer og fravær, i én rask nativ app laget i Rust. Den varsler deg når timer endres, og minner deg på prøver.</p>
+    <p xml:lang="nb">Stundo er en uoffisiell klient og er ikke tilknyttet Untis GmbH.</p>
+    <p xml:lang="nl">Stundo toont alles wat je school in WebUntis zet: rooster, vervangingen, huiswerk, toetsen, klassenboek, cijfers en afwezigheid, in één snelle native app gebouwd in Rust. Je krijgt een melding als lessen veranderen en een herinnering voor toetsen.</p>
+    <p xml:lang="nl">Stundo is een onofficiële client en niet verbonden aan Untis GmbH.</p>
+    <p xml:lang="pl">Stundo pokazuje wszystko, co twoja szkoła umieszcza w WebUntis: plan lekcji, zastępstwa, zadania domowe, sprawdziany, dziennik, oceny i nieobecności, w jednej szybkiej, natywnej aplikacji napisanej w Rust. Powiadamia o zmianach w lekcjach i przypomina o sprawdzianach.</p>
+    <p xml:lang="pl">Stundo to nieoficjalny klient, niepowiązany z Untis GmbH.</p>
+    <p xml:lang="pt">O Stundo mostra tudo o que a tua escola põe no WebUntis: horário, substituições, trabalhos de casa, testes, livro de ponto, notas e faltas, numa aplicação nativa e rápida feita em Rust. Avisa-te quando as aulas mudam e lembra-te dos testes com antecedência.</p>
+    <p xml:lang="pt">O Stundo é um cliente não oficial e não tem qualquer ligação à Untis GmbH.</p>
+    <p xml:lang="pt_BR">O Stundo mostra tudo o que a sua escola coloca no WebUntis: horário, substituições, tarefas, provas, diário de classe, notas e faltas, em um app nativo e rápido feito em Rust. Ele avisa quando as aulas mudam e lembra você antes das provas.</p>
+    <p xml:lang="pt_BR">O Stundo é um cliente não oficial e não tem vínculo com a Untis GmbH.</p>
+    <p xml:lang="ro">Stundo îți arată tot ce pune școala ta în WebUntis: orar, supliniri, teme, teste, catalog, note și absențe, într-o singură aplicație nativă și rapidă, scrisă în Rust. Te anunță când se schimbă orele și îți amintește de teste.</p>
+    <p xml:lang="ro">Stundo este un client neoficial și nu este afiliat cu Untis GmbH.</p>
+    <p xml:lang="ru">Stundo показывает всё, что твоя школа вносит в WebUntis: расписание, замены, домашние задания, контрольные, классный журнал, оценки и пропуски — в одном быстром нативном приложении, написанном на Rust. Оно сообщает об изменениях в уроках и напоминает о контрольных.</p>
+    <p xml:lang="ru">Stundo — неофициальный клиент, не связанный с Untis GmbH.</p>
+    <p xml:lang="sk">Stundo ukazuje všetko, čo tvoja škola zadáva do WebUntis: rozvrh, suplovanie, domáce úlohy, písomky, triednu knihu, známky a absencie, v jednej rýchlej natívnej aplikácii napísanej v Ruste. Upozorní ťa na zmeny v hodinách a pripomenie ti písomky.</p>
+    <p xml:lang="sk">Stundo je neoficiálny klient a nie je nijako prepojené so spoločnosťou Untis GmbH.</p>
+    <p xml:lang="sl">Stundo prikaže vse, kar tvoja šola vnese v WebUntis: urnik, nadomeščanja, domače naloge, preizkuse, razredni dnevnik, ocene in izostanke, v eni hitri izvorni aplikaciji, napisani v Rustu. Obvesti te o spremembah ur in te opomni pred preizkusi.</p>
+    <p xml:lang="sl">Stundo je neuradni odjemalec in ni povezan s podjetjem Untis GmbH.</p>
+    <p xml:lang="sv">Stundo visar allt som din skola lägger in i WebUntis: schema, vikarier, läxor, prov, klassbok, betyg och frånvaro, i en snabb nativ app byggd i Rust. Den meddelar dig när lektioner ändras och påminner dig inför prov.</p>
+    <p xml:lang="sv">Stundo är en inofficiell klient och har ingen koppling till Untis GmbH.</p>
+    <p xml:lang="tr">Stundo, okulunun WebUntis'e girdiği her şeyi gösterir: ders programı, vekil öğretmenler, ödevler, sınavlar, sınıf defteri, notlar ve devamsızlıklar, Rust ile yazılmış hızlı ve yerel tek bir uygulamada. Dersler değiştiğinde seni bilgilendirir ve sınavlardan önce hatırlatır.</p>
+    <p xml:lang="tr">Stundo resmî olmayan bir istemcidir ve Untis GmbH ile bağlantılı değildir.</p>
+    <p xml:lang="uk">Stundo показує все, що твоя школа вносить у WebUntis: розклад, заміни, домашні завдання, контрольні, класний журнал, оцінки й пропуски — в одному швидкому нативному застосунку, створеному на Rust. Він сповіщає про зміни в уроках і нагадує про контрольні.</p>
+    <p xml:lang="uk">Stundo — неофіційний клієнт, не пов’язаний з Untis GmbH.</p>
+    <p xml:lang="zh_CN">Stundo 显示学校在 WebUntis 中提供的一切：课程表、代课、作业、考试、班级日志、成绩和缺课记录，集中在一个用 Rust 编写的快速原生应用中。课程有变动时它会通知你，考试前也会提醒你。</p>
+    <p xml:lang="zh_CN">Stundo 是非官方客户端，与 Untis GmbH 无关联。</p>
+    <p xml:lang="zh_TW">Stundo 顯示學校在 WebUntis 中提供的所有內容：課表、代課、作業、考試、班級日誌、成績和缺課紀錄，全都整合在一個以 Rust 打造的快速原生 App 中。課程有異動時會通知你，考試前也會提醒你。</p>
+    <p xml:lang="zh_TW">Stundo 是非官方用戶端，與 Untis GmbH 無任何關聯。</p>
   </description>
   <url type="homepage">https://github.com/johnnydevelops/stundo</url>
   <url type="bugtracker">https://github.com/johnnydevelops/stundo/issues</url>

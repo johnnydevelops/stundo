@@ -7,6 +7,7 @@
 slint::include_modules!();
 
 pub mod background;
+mod locale;
 pub mod platform;
 mod store;
 mod views;
@@ -1219,14 +1220,14 @@ fn open_entry(ui: &AppWindow, entry: TimetableEntry) {
 
 /// Picks the UI language: a bundled translation for `lang`, else English.
 fn select_language(lang: &str) {
-    let code = lang
-        .split(['_', '-', '.'])
-        .next()
-        .unwrap_or("")
-        .to_lowercase();
-    if !code.is_empty() && code != "en" && slint::select_bundled_translation(&code).is_err() {
-        log::info!("no translation for {code}, using English");
+    locale::set_current(lang);
+    // Most specific catalog first ("pt_BR", then "pt"); English is built in.
+    for name in locale::candidates(lang) {
+        if name == "en" || slint::select_bundled_translation(&name).is_ok() {
+            return;
+        }
     }
+    log::info!("no translation for {lang:?}, using English");
 }
 
 pub fn run(data_dir: PathBuf, lang: &str) {

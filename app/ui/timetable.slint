@@ -496,7 +496,7 @@ export component WeekView inherits Rectangle {
             IconButton {
                 y: (parent.height - self.height) / 2;
                 icon: @image-url("icons/forward.svg");
-                label: @tr("Next");
+                label: @tr("next week/day button" => "Next");
                 tint: Theme.text-2;
                 clicked => { root.go(1, 0px); }
             }

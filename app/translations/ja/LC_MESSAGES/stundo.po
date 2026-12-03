@@ -1,0 +1,859 @@
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: ja\n"
+
+#: app/ui/app.slint:171
+msgid "Today | My timetable"
+msgstr "今日 | 私の時間割"
+
+#: app/ui/app.slint:340 app/ui/app.slint:743 app/ui/app.slint:875
+#: app/ui/app.slint:340 app/ui/app.slint:743 app/ui/app.slint:875
+msgid "Homework"
+msgstr "宿題"
+
+#: app/ui/app.slint:346 app/ui/app.slint:745
+msgid "Exams"
+msgstr "テスト"
+
+#: app/ui/app.slint:352 app/ui/app.slint:744
+msgid "Class register"
+msgstr "学級日誌"
+
+#: app/ui/app.slint:358 app/ui/app.slint:746
+msgid "Grades"
+msgstr "成績"
+
+#: app/ui/app.slint:363 app/ui/app.slint:739
+msgid "Lesson topics"
+msgstr "授業内容"
+
+#: app/ui/app.slint:371 app/ui/app.slint:747
+msgid "My absences"
+msgstr "自分の欠席"
+
+#: app/ui/app.slint:376 app/ui/app.slint:740
+msgid "Office hours"
+msgstr "面談時間"
+
+#: app/ui/app.slint:381 app/ui/app.slint:748
+msgid "Class services"
+msgstr "当番"
+
+#: app/ui/app.slint:386 app/ui/app.slint:749
+msgid "Messages"
+msgstr "メッセージ"
+
+#: app/ui/app.slint:391 app/ui/app.slint:750 app/ui/strings.slint:61
+msgid "Messages of the day"
+msgstr "今日のお知らせ"
+
+#: app/ui/app.slint:399 app/ui/app.slint:741
+msgid "School calendar"
+msgstr "年間行事"
+
+#: app/ui/app.slint:404 app/ui/app.slint:742
+msgid "Free rooms"
+msgstr "空き教室"
+
+#: app/ui/app.slint:498 app/ui/pages.slint:346
+msgid "Settings"
+msgstr "設定"
+
+#: app/ui/app.slint:503
+msgid "Add account"
+msgstr "アカウントを追加"
+
+#: app/ui/app.slint:526 app/ui/strings.slint:111
+msgid "Version"
+msgstr "バージョン"
+
+#: app/ui/app.slint:533 app/ui/strings.slint:112
+msgid "License"
+msgstr "ライセンス"
+
+#: app/ui/app.slint:541 app/ui/strings.slint:114
+msgid "Stundo is not affiliated with Untis GmbH."
+msgstr "Stundo は Untis GmbH とは関係ありません。"
+
+#: app/ui/app.slint:550
+msgid "Sign out"
+msgstr "ログアウト"
+
+#: app/ui/app.slint:838 app/ui/pages.slint:123
+msgid "Grade calculator"
+msgstr "成績計算"
+
+#: app/ui/app.slint:880
+msgid "This lesson"
+msgstr "この授業"
+
+#: app/ui/app.slint:880
+msgid "Pending"
+msgstr "未完了"
+
+#: app/ui/app.slint:907 app/ui/strings.slint:58
+msgid "No homework"
+msgstr "宿題なし"
+
+#: app/ui/app.slint:913
+msgid "There is no homework for this lesson"
+msgstr "この授業の宿題はありません"
+
+#: app/ui/app.slint:913
+msgid "There is no open homework for this subject"
+msgstr "この科目の未完了の宿題はありません"
+
+#: app/ui/login.slint:31
+msgid "Find your school to sign in."
+msgstr "学校を検索してログインします。"
+
+#: app/ui/login.slint:38
+msgid "School name or city"
+msgstr "学校名または市区町村"
+
+#: app/ui/login.slint:92 app/ui/login.slint:243
+msgid "QR code link"
+msgstr "QRコードのリンク"
+
+#: app/ui/login.slint:99
+msgid "Try demo"
+msgstr "デモを試す"
+
+#: app/ui/login.slint:105
+msgid "Parent demo"
+msgstr "保護者デモ"
+
+#: app/ui/login.slint:150
+msgid "Sign in with Microsoft 365"
+msgstr "Microsoft 365 でログイン"
+
+#: app/ui/login.slint:213
+msgid "or with your WebUntis login"
+msgstr "または WebUntis のアカウントで"
+
+#: app/ui/login.slint:221
+msgid "Username"
+msgstr "ユーザー名"
+
+#: app/ui/login.slint:226
+msgid "Password"
+msgstr "パスワード"
+
+#: app/ui/login.slint:237 app/ui/login.slint:312
+msgid "Sign in"
+msgstr "ログイン"
+
+#: app/ui/login.slint:248
+msgid "Your login is stored only on this device and sent only to your school's WebUntis server."
+msgstr "ログイン情報はこの端末にのみ保存され、学校の WebUntis サーバーにのみ送信されます。"
+
+#: app/ui/login.slint:284
+msgid "Sign in with a QR code link"
+msgstr "QRコードのリンクでログイン"
+
+#: app/ui/login.slint:293
+msgid "In WebUntis, open your profile, go to the sharing tab and display the QR code for Untis Mobile. Scan it with any QR scanner app and paste the untis:// link here."
+msgstr "WebUntis でプロフィールを開き、「共有」タブで Untis Mobile 用の QRコードを表示します。QRコードリーダーアプリで読み取り、untis:// のリンクをここに貼り付けてください。"
+
+#: app/ui/login.slint:299
+msgid "Scan QR code"
+msgstr "QRコードを読み取る"
+
+#: app/ui/pages.slint:147
+msgid "Average"
+msgstr "平均"
+
+#: app/ui/pages.slint:168
+msgid "Grading scale"
+msgstr "評価スケール"
+
+#: app/ui/pages.slint:182
+msgid "Target average"
+msgstr "目標の平均"
+
+#: app/ui/pages.slint:196
+msgid "Add a possible mark"
+msgstr "予想の点数を追加"
+
+#: app/ui/pages.slint:362
+msgid "Notify about changes"
+msgstr "変更を通知"
+
+#: app/ui/pages.slint:363
+msgid "Substitutions, cancellations, room changes and new exams"
+msgstr "代講、休講、教室変更、新しいテスト"
+
+#: app/ui/pages.slint:370
+msgid "Check every"
+msgstr "確認の間隔"
+
+#: app/ui/pages.slint:402
+msgid "Homework reminders"
+msgstr "宿題のリマインダー"
+
+#: app/ui/pages.slint:403
+msgid "For homework that isn't ticked off yet"
+msgstr "まだチェックしていない宿題"
+
+#: app/ui/pages.slint:415
+msgid "Exam reminders"
+msgstr "テストのリマインダー"
+
+#: app/ui/pages.slint:416
+msgid "Choose how long before each exam"
+msgstr "各テストの何日前に通知するか選択"
+
+#: app/ui/pages.slint:428
+msgid "Reminder time"
+msgstr "通知の時刻"
+
+#: app/ui/pages.slint:460
+msgid "Export to calendar"
+msgstr "カレンダーに書き出す"
+
+#: app/ui/pages.slint:461
+msgid "Timetable of the next 8 weeks and exams as an .ics file"
+msgstr "今後 8 週間の時間割とテストを .ics ファイルで"
+
+#: app/ui/pages.slint:465
+msgid "Export"
+msgstr "書き出す"
+
+#: app/ui/pages.slint:482
+msgid "Show timetable of"
+msgstr "時間割を表示"
+
+#: app/ui/pages.slint:491
+msgid "Search class, teacher or room"
+msgstr "クラス・先生・教室を検索"
+
+#: app/ui/strings.slint:7 app/ui/strings.slint:10
+msgid "%wd, %mon %d"
+msgstr "%mon%d日(%wd)"
+
+#: app/ui/strings.slint:8
+msgid "%mon %d"
+msgstr "%mon%d日"
+
+#: app/ui/strings.slint:12
+msgid "Monday"
+msgstr "月曜日"
+
+#: app/ui/strings.slint:12
+msgid "Tuesday"
+msgstr "火曜日"
+
+#: app/ui/strings.slint:12
+msgid "Wednesday"
+msgstr "水曜日"
+
+#: app/ui/strings.slint:12
+msgid "Thursday"
+msgstr "木曜日"
+
+#: app/ui/strings.slint:12
+msgid "Friday"
+msgstr "金曜日"
+
+#: app/ui/strings.slint:13
+msgid "Saturday"
+msgstr "土曜日"
+
+#: app/ui/strings.slint:13
+msgid "Sunday"
+msgstr "日曜日"
+
+#: app/ui/strings.slint:16
+msgid "January"
+msgstr "1月"
+
+#: app/ui/strings.slint:16
+msgid "February"
+msgstr "2月"
+
+#: app/ui/strings.slint:16
+msgid "March"
+msgstr "3月"
+
+#: app/ui/strings.slint:16
+msgid "April"
+msgstr "4月"
+
+#: app/ui/strings.slint:16
+msgid "May"
+msgstr "5月"
+
+#: app/ui/strings.slint:16
+msgid "June"
+msgstr "6月"
+
+#: app/ui/strings.slint:17
+msgid "July"
+msgstr "7月"
+
+#: app/ui/strings.slint:17
+msgid "August"
+msgstr "8月"
+
+#: app/ui/strings.slint:17
+msgid "September"
+msgstr "9月"
+
+#: app/ui/strings.slint:17
+msgid "October"
+msgstr "10月"
+
+#: app/ui/strings.slint:17
+msgid "November"
+msgstr "11月"
+
+#: app/ui/strings.slint:17
+msgid "December"
+msgstr "12月"
+
+#: app/ui/strings.slint:19
+msgctxt "decimal-separator"
+msgid "."
+msgstr "."
+
+#: app/ui/strings.slint:20
+msgid "Mon"
+msgstr "月"
+
+#: app/ui/strings.slint:20
+msgid "Tue"
+msgstr "火"
+
+#: app/ui/strings.slint:20
+msgid "Wed"
+msgstr "水"
+
+#: app/ui/strings.slint:20
+msgid "Thu"
+msgstr "木"
+
+#: app/ui/strings.slint:20
+msgid "Fri"
+msgstr "金"
+
+#: app/ui/strings.slint:20
+msgid "Sat"
+msgstr "土"
+
+#: app/ui/strings.slint:20
+msgid "Sun"
+msgstr "日"
+
+#: app/ui/strings.slint:24
+msgid "Jan"
+msgstr "1月"
+
+#: app/ui/strings.slint:24
+msgid "Feb"
+msgstr "2月"
+
+#: app/ui/strings.slint:24
+msgid "Mar"
+msgstr "3月"
+
+#: app/ui/strings.slint:24
+msgid "Apr"
+msgstr "4月"
+
+#: app/ui/strings.slint:24
+msgctxt "short month"
+msgid "May"
+msgstr "5月"
+
+#: app/ui/strings.slint:24
+msgid "Jun"
+msgstr "6月"
+
+#: app/ui/strings.slint:25
+msgid "Jul"
+msgstr "7月"
+
+#: app/ui/strings.slint:25
+msgid "Aug"
+msgstr "8月"
+
+#: app/ui/strings.slint:25
+msgid "Sep"
+msgstr "9月"
+
+#: app/ui/strings.slint:25
+msgid "Oct"
+msgstr "10月"
+
+#: app/ui/strings.slint:25
+msgid "Nov"
+msgstr "11月"
+
+#: app/ui/strings.slint:25
+msgid "Dec"
+msgstr "12月"
+
+#: app/ui/strings.slint:27
+msgid "W %n"
+msgstr "第%n週"
+
+#: app/ui/strings.slint:28 app/ui/timetable.slint:485
+msgid "Today"
+msgstr "今日"
+
+#: app/ui/strings.slint:29
+msgid "Tomorrow"
+msgstr "明日"
+
+#: app/ui/strings.slint:30
+msgid "Yesterday"
+msgstr "昨日"
+
+#: app/ui/strings.slint:33
+msgid "Cancelled"
+msgstr "休講"
+
+#: app/ui/strings.slint:34
+msgid "Substitution"
+msgstr "代講"
+
+#: app/ui/strings.slint:35
+msgid "Room change"
+msgstr "教室変更"
+
+#: app/ui/strings.slint:36
+msgid "Changed"
+msgstr "変更あり"
+
+#: app/ui/strings.slint:37
+msgid "Exam"
+msgstr "テスト"
+
+#: app/ui/strings.slint:38
+msgid "Event"
+msgstr "行事"
+
+#: app/ui/strings.slint:39
+msgid "Holiday"
+msgstr "休み"
+
+#: app/ui/strings.slint:42 app/ui/strings.slint:108
+msgid "Teacher"
+msgstr "先生"
+
+#: app/ui/strings.slint:43
+msgid "instead of %x"
+msgstr "%x の代わり"
+
+#: app/ui/strings.slint:44
+msgid "Room"
+msgstr "教室"
+
+#: app/ui/strings.slint:45
+msgid "Class"
+msgstr "クラス"
+
+#: app/ui/strings.slint:46
+msgid "Lesson topic"
+msgstr "授業内容"
+
+#: app/ui/strings.slint:47
+msgid "Homework due"
+msgstr "提出する宿題"
+
+#: app/ui/strings.slint:48
+msgid "Notes"
+msgstr "メモ"
+
+#: app/ui/strings.slint:49
+msgid "Lesson information"
+msgstr "授業の情報"
+
+#: app/ui/strings.slint:50
+msgid "Substitution note"
+msgstr "代講のお知らせ"
+
+#: app/ui/strings.slint:51
+msgid "Type"
+msgstr "種類"
+
+#: app/ui/strings.slint:54
+msgid "Lessons today"
+msgstr "今日の授業"
+
+#: app/ui/strings.slint:55
+msgid "Lessons on %x"
+msgstr "%x の授業"
+
+#: app/ui/strings.slint:56
+msgid "No lessons"
+msgstr "授業なし"
+
+#: app/ui/strings.slint:57
+msgid "No more lessons today"
+msgstr "今日の授業は終わりです"
+
+#: app/ui/strings.slint:59
+msgid "Homework due soon"
+msgstr "期限が近い宿題"
+
+#: app/ui/strings.slint:60
+msgid "Upcoming exams"
+msgstr "今後のテスト"
+
+#: app/ui/strings.slint:62 app/ui/strings.slint:124
+msgid "Now"
+msgstr "現在"
+
+#: app/ui/strings.slint:63
+msgid "Next"
+msgstr "次"
+
+#: app/ui/strings.slint:66
+msgid "Due %x"
+msgstr "期限：%x"
+
+#: app/ui/strings.slint:67
+msgid "%x due"
+msgstr "提出 %x 件"
+
+#: app/ui/strings.slint:68
+msgid "Given %x"
+msgstr "出題：%x"
+
+#: app/ui/strings.slint:69
+msgid "Done"
+msgstr "完了"
+
+#: app/ui/strings.slint:70
+msgid "Earlier"
+msgstr "以前"
+
+#: app/ui/strings.slint:73
+msgid "Upcoming"
+msgstr "今後"
+
+#: app/ui/strings.slint:74
+msgid "Past"
+msgstr "過去"
+
+#: app/ui/strings.slint:75
+msgid "Grade %x"
+msgstr "成績 %x"
+
+#: app/ui/strings.slint:78
+msgid "Whole class"
+msgstr "クラス全体"
+
+#: app/ui/strings.slint:79
+msgid "Entry"
+msgstr "記録"
+
+#: app/ui/strings.slint:82
+msgid "Average %x"
+msgstr "平均 %x"
+
+#: app/ui/strings.slint:83
+msgid "not graded yet"
+msgstr "未採点"
+
+#: app/ui/strings.slint:86
+msgid "Summary"
+msgstr "概要"
+
+#: app/ui/strings.slint:87
+msgid "Absences: %x"
+msgstr "欠席：%x"
+
+#: app/ui/strings.slint:88
+msgid "excused"
+msgstr "届出済"
+
+#: app/ui/strings.slint:89
+msgid "unexcused"
+msgstr "無断"
+
+#: app/ui/strings.slint:90
+msgid "open"
+msgstr "未処理"
+
+#: app/ui/strings.slint:93
+msgid "You"
+msgstr "あなた"
+
+#: app/ui/strings.slint:94
+msgid "This week"
+msgstr "今週"
+
+#: app/ui/strings.slint:95
+msgid "Whole school year"
+msgstr "年度全体"
+
+#: app/ui/strings.slint:98
+msgid "New"
+msgstr "新着"
+
+#: app/ui/strings.slint:99
+msgid "From %x"
+msgstr "差出人：%x"
+
+#: app/ui/strings.slint:100
+msgid "Attachment"
+msgstr "添付ファイル"
+
+#: app/ui/strings.slint:103
+msgid "School"
+msgstr "学校"
+
+#: app/ui/strings.slint:104
+msgid "Server"
+msgstr "サーバー"
+
+#: app/ui/strings.slint:105
+msgid "User"
+msgstr "ユーザー"
+
+#: app/ui/strings.slint:106
+msgid "Role"
+msgstr "役割"
+
+#: app/ui/strings.slint:107
+msgid "Student"
+msgstr "生徒"
+
+#: app/ui/strings.slint:109
+msgid "Parent"
+msgstr "保護者"
+
+#: app/ui/strings.slint:110
+msgid "Demo mode (fictional data)"
+msgstr "デモモード（架空のデータ）"
+
+#: app/ui/strings.slint:113
+msgid "Source code"
+msgstr "ソースコード"
+
+#: app/ui/strings.slint:115
+msgid "About"
+msgstr "このアプリについて"
+
+#: app/ui/strings.slint:118
+msgid "in %x days"
+msgstr "%x日後"
+
+#: app/ui/strings.slint:119
+msgid "Next exam: %x"
+msgstr "次のテスト：%x"
+
+#: app/ui/strings.slint:120
+msgid "%x periods missed"
+msgstr "%x時限欠席"
+
+#: app/ui/strings.slint:121
+msgid "By weekday"
+msgstr "曜日別"
+
+#: app/ui/strings.slint:122
+msgid "Holidays"
+msgstr "休暇"
+
+#: app/ui/strings.slint:123
+msgid "School year %x"
+msgstr "%x年度"
+
+#: app/ui/strings.slint:125
+msgid "Period %x"
+msgstr "%x限"
+
+#: app/ui/strings.slint:126
+msgid "No free rooms at this time"
+msgstr "この時間に空き教室はありません"
+
+#: app/ui/strings.slint:127
+msgid "weekly"
+msgstr "毎週"
+
+#: app/ui/strings.slint:128
+msgid "You need %x on the next exam"
+msgstr "次のテストで %x が必要です"
+
+#: app/ui/strings.slint:129
+msgid "Not reachable with one more exam"
+msgstr "あと1回のテストでは届きません"
+
+#: app/ui/strings.slint:130
+msgid "Target already reached"
+msgstr "目標を達成済みです"
+
+#: app/ui/strings.slint:131
+msgid "Exported %x entries"
+msgstr "%x 件を書き出しました"
+
+#: app/ui/strings.slint:132
+msgid "Export failed"
+msgstr "書き出しに失敗しました"
+
+#: app/ui/strings.slint:133
+msgid "Classes"
+msgstr "クラス"
+
+#: app/ui/strings.slint:134
+msgid "Teachers"
+msgstr "先生"
+
+#: app/ui/strings.slint:135
+msgid "Rooms"
+msgstr "教室"
+
+#: app/ui/strings.slint:136
+msgid "Students"
+msgstr "生徒"
+
+#: app/ui/strings.slint:137
+msgid "Your class"
+msgstr "自分のクラス"
+
+#: app/ui/strings.slint:138
+msgid "Downloading…"
+msgstr "ダウンロード中…"
+
+#: app/ui/strings.slint:139
+msgid "All"
+msgstr "すべて"
+
+#: app/ui/strings.slint:140
+msgid "No marks yet"
+msgstr "まだ成績がありません"
+
+#: app/ui/strings.slint:141
+msgid "possible"
+msgstr "予想"
+
+#: app/ui/strings.slint:142
+msgid "weight %x"
+msgstr "比重 %x"
+
+#: app/ui/strings.slint:143
+msgid "Active"
+msgstr "使用中"
+
+#: app/ui/strings.slint:144
+msgid "Homework given"
+msgstr "出された宿題"
+
+#: app/ui/strings.slint:145
+msgid "Homework due tomorrow: %x"
+msgstr "明日が期限の宿題：%x"
+
+#: app/ui/strings.slint:146
+msgid "Exam tomorrow: %x"
+msgstr "明日のテスト：%x"
+
+#: app/ui/strings.slint:147
+msgid "Exam in %n days: %x"
+msgstr "%n日後のテスト：%x"
+
+#: app/ui/strings.slint:148
+msgid "%x days"
+msgstr "%x日"
+
+#: app/ui/strings.slint:149
+msgid "1 day"
+msgstr "1日"
+
+#: app/ui/strings.slint:150
+msgid "1 week"
+msgstr "1週間"
+
+#: app/ui/strings.slint:151
+msgid "2 weeks"
+msgstr "2週間"
+
+#: app/ui/strings.slint:152
+msgid "Homework due in %n days: %x"
+msgstr "%n日後が期限の宿題：%x"
+
+#: app/ui/strings.slint:155 app/ui/widgets.slint:504
+msgid "Nothing here yet"
+msgstr "まだ何もありません"
+
+#: app/ui/strings.slint:156
+msgid "Not available for your account"
+msgstr "このアカウントでは利用できません"
+
+#: app/ui/strings.slint:157
+msgid "Could not reach the server. Check your connection."
+msgstr "サーバーに接続できません。接続を確認してください。"
+
+#: app/ui/strings.slint:158
+msgid "Login failed. Check username and password."
+msgstr "ログインに失敗しました。ユーザー名とパスワードを確認してください。"
+
+#: app/ui/strings.slint:159
+msgid "Offline: showing data saved %x"
+msgstr "オフライン：%x 時点のデータ"
+
+#: app/ui/strings.slint:160
+msgid "Too many results. Keep typing."
+msgstr "結果が多すぎます。続けて入力してください。"
+
+#: app/ui/strings.slint:161
+msgid "No school found."
+msgstr "学校が見つかりません。"
+
+#: app/ui/strings.slint:162
+msgid "Your school hasn't enabled app access. Ask your school's WebUntis administrator."
+msgstr "学校がアプリからのアクセスを有効にしていません。学校の WebUntis 管理者に問い合わせてください。"
+
+#: app/ui/strings.slint:163
+msgid "Sign in on the WebUntis website with Microsoft, open Profile → Sharing → Untis Mobile → Show, and paste the link under \"QR code link\"."
+msgstr "WebUntis のウェブサイトに Microsoft でログインし、「プロフィール → 共有 → Untis Mobile → 表示」を開いて、リンクを「QRコードのリンク」に貼り付けてください。"
+
+#: app/ui/strings.slint:164
+msgid "That doesn't look like a WebUntis QR link."
+msgstr "WebUntis の QR リンクではないようです。"
+
+#: app/ui/strings.slint:166
+msgid "Due this lesson"
+msgstr "この授業が期限"
+
+#: app/ui/strings.slint:167
+msgid "Given this lesson"
+msgstr "この授業で出題"
+
+#: app/ui/timetable.slint:478
+msgid "Week view"
+msgstr "週表示"
+
+#: app/ui/timetable.slint:478
+msgid "Day view"
+msgstr "日表示"
+
+#: app/ui/timetable.slint:492
+msgid "Previous"
+msgstr "前へ"
+
+#: app/ui/timetable.slint:499
+msgctxt "next week/day button"
+msgid "Next"
+msgstr "次へ"
+
+#: app/ui/widgets.slint:147
+msgid "Back"
+msgstr "戻る"
+
+#: app/ui/widgets.slint:177
+msgid "Refresh"
+msgstr "更新"
+
+#: app/ui/widgets.slint:244 app/ui/widgets.slint:285
+msgid "Home"
+msgstr "ホーム"
+
+#: app/ui/widgets.slint:255 app/ui/widgets.slint:293
+msgid "Timetable"
+msgstr "時間割"
+
+#: app/ui/widgets.slint:265 app/ui/widgets.slint:300
+msgid "Profile"
+msgstr "プロフィール"
+

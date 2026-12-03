@@ -68,9 +68,12 @@ def po_path(lang):
 
 
 def extract():
-    ui = os.path.join(APP, "ui")
-    files = sorted(os.path.join(ui, f) for f in os.listdir(ui) if f.endswith(".slint"))
-    subprocess.run(["slint-tr-extractor", "--no-default-translation-context", "-o", POT, *files], check=True)
+    # Relative paths, so the template's "#:" references are the same on every machine
+    # (and don't contain anyone's home directory).
+    ui = os.path.join("app", "ui")
+    files = sorted(os.path.join(ui, f) for f in os.listdir(os.path.join(ROOT, ui)) if f.endswith(".slint"))
+    subprocess.run(["slint-tr-extractor", "--no-default-translation-context", "-o", POT, *files],
+                   check=True, cwd=ROOT)
 
 
 def merge(lang):

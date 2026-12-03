@@ -68,6 +68,24 @@ API references: [TEACHER-API.md](TEACHER-API.md) (sections 15–17 are the build
 - [ ] Try the teacher writes against a real teacher account (only the Teacher demo and
       the request formats of the official clients so far).
 
+## 3b. Beyond Untis Mobile (teacher view, beta)
+
+- [x] Absence details: minutes late, until end of lesson/day, reason, note (editAbsence2017).
+- [x] Entries for several students or the whole class; editing entries.
+- [x] "My class" for class teachers: absences (excuse status) and entries over 1 week to
+      3 months.
+- [x] Lesson info: exemptions, students away at activities/exams, class services,
+      earlier topics to reuse.
+- [x] Lesson notes for students and teachers, video call link, room change (REST
+      calendar-entry PATCH, rooms/form).
+- [x] Exams: plan, change (GET + PUT /exams), delete. Grades per lesson.
+- [x] Parents' day appointments (getPDayAppointments; nesting inferred).
+- [x] Messages: write and reply for every role the school allows.
+- [x] Offline mode: register changes queued on the device and sent later; registers
+      cached, today's fetched ahead.
+- [x] Tested with the Teacher demo on an Android emulator (taps through every feature).
+- [ ] Try all of it against a real teacher account.
+
 ## 4. Release
 
 - [x] CI green on every platform (.github/workflows/ci.yml): Linux, Windows (cross + native),
@@ -78,8 +96,8 @@ API references: [TEACHER-API.md](TEACHER-API.md) (sections 15–17 are the build
 - [x] Teacher view and watch apps labelled beta (untested with a real teacher account and
       on a real watch).
 - [x] Tag `v1.1.0` → GitHub release with desktop packages.
-- [x] App Store (2026-12-03): 1.0.0's review cancelled; that version became 1.1.0 with
-      build 4, listings in 23 more languages (no Slovenian on the App Store), Apple Watch
+- [x] App Store (2026-12-03): 1.0.0's review cancelled; that version became 1.1.0 (now
+      build 5, with the features above), listings in 23 more languages (no Slovenian on the App Store), Apple Watch
       screenshots (en-US), review notes mention the Teacher demo; submitted for review.
       1.1.0 is the app's first public version, so What's New starts with the next one.
 - Google Play: Stundo is not on Google Play yet; publishing there is a separate step.

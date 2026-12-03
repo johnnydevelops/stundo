@@ -16,8 +16,7 @@
 </p>
 
 <p align="center">
-  <!-- Point this at https://apps.apple.com/app/id<app id> once the app is live. -->
-  <a href="#download"><img src="assets/badges/app-store.svg" alt="Download on the App Store" height="48"></a>
+  <a href="https://apps.apple.com/app/stundo-school-timetable/id6842179634"><img src="assets/badges/app-store.svg" alt="Download on the App Store" height="48"></a>
 </p>
 
 ---
@@ -79,7 +78,7 @@ Version 1.0 is out. Get it from the [latest release](https://github.com/johnnyde
 
 | Platform | Status |
 |---|---|
-| iOS / iPadOS | App Store (in review, link follows) |
+| iOS / iPadOS (with Apple Watch app) | [App Store](https://apps.apple.com/app/stundo-school-timetable/id6842179634) |
 | Android | [APK](https://github.com/johnnydevelops/stundo/releases/latest) (Google Play later) |
 | Windows, macOS, Linux | [Zip, DMG, AppImage, deb](https://github.com/johnnydevelops/stundo/releases/latest). See the release notes for the first start |
 

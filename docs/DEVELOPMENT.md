@@ -355,7 +355,7 @@ desktop `Platform` from `app/src/desktop/`:
 scripts/desktop.sh run          # cargo run --features demo
 scripts/desktop.sh linux        # dist/linux: .tar.gz, .deb (cargo-deb), .AppImage
 scripts/desktop.sh windows      # dist/windows: portable .zip, cross-built with cargo-xwin
-scripts/desktop.sh macos        # dist/macos: .dmg, built on the Mac over SSH
+scripts/desktop.sh macos        # dist/macos: .dmg, built on a Mac (also works over SSH)
 ```
 
 - Linux needs `cargo install cargo-deb`; appimagetool is downloaded to

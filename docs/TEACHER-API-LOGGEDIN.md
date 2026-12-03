@@ -1,7 +1,7 @@
 # WebUntis teacher API: gaps closed with a logged-in student session
 
 Date: 2026-12-03. Server build: legacy static `2027.5.4`, same as in `docs/WEBUNTIS-WEB-API.md`.
-Account: the user's own **student** account (`personType 5`, role `STUDENT`).
+Account: a **student** account (`personType 5`, role `STUDENT`).
 
 **Method.** Each run did one JSON-RPC `authenticate` on `/WebUntis/jsonrpc.do`, then `GET /WebUntis/api/token/new` for the bearer runs, then only GETs, then `logout`. In total that was 176 GETs over 11 sessions, sent one after another with a 0.7 s pause.
 - No POST, PUT, PATCH or DELETE went to any other endpoint.

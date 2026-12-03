@@ -82,5 +82,4 @@ API references: [TEACHER-API.md](TEACHER-API.md) (sections 15–17 are the build
       build 4, listings in 23 more languages (no Slovenian on the App Store), Apple Watch
       screenshots (en-US), review notes mention the Teacher demo; submitted for review.
       1.1.0 is the app's first public version, so What's New starts with the next one.
-- Google Play: Stundo is not on Google Play yet; publishing there is a separate step (the
-  release key, android/keystore.properties, is not on the Mac).
+- Google Play: Stundo is not on Google Play yet; publishing there is a separate step.

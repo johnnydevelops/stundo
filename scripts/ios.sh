@@ -106,8 +106,15 @@ case "${1:-}" in
             cp ExportOptions.plist "$OPTIONS"
             plutil -replace teamID -string "$STUNDO_TEAM" "$OPTIONS"
         fi
+        # Without an Apple account in Xcode, sign in with an App Store Connect API key:
+        # ASC_KEY_PATH (.p8), ASC_KEY_ID and ASC_ISSUER_ID.
+        AUTH=()
+        if [ -n "${ASC_KEY_PATH:-}" ]; then
+            AUTH=(-authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID"
+                -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+        fi
         xcodebuild -exportArchive -archivePath "$ARCHIVE" -exportPath "$BUILD/export" \
-            -exportOptionsPlist "$OPTIONS" -allowProvisioningUpdates
+            -exportOptionsPlist "$OPTIONS" -allowProvisioningUpdates ${AUTH[@]+"${AUTH[@]}"}
         echo "ipa: ios/$BUILD/export/Stundo.ipa"
         ;;
     *) usage ;;

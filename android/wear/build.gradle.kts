@@ -20,7 +20,9 @@ android {
         applicationId = "dev.johnnydevelops.stundo"
         minSdk = 30
         targetSdk = 36
-        versionCode = appVersionCode
+        // Play needs a distinct version code per APK/bundle of one app: the phone uses
+        // 1.2.3 -> 10203, Wear OS the same plus 1,000,000 (1010203).
+        versionCode = 1_000_000 + appVersionCode
         versionName = appVersion
     }
 

@@ -19,7 +19,8 @@ Tick items off as they land.
       platforms). The watchOS WatchConnectivity path works on paired simulators.
 - [ ] Device/archive builds of the watchOS targets: automatic signing must provision the
       App Group `group.dev.johnnydevelops.stundo` for the two new bundle ids.
-- [ ] Play Store: phone and Wear APKs need distinct version codes for the same release.
+- [x] Play Store: phone and Wear APKs need distinct version codes for the same release
+      (Wear OS: phone code + 1,000,000).
 
 ## 2. Safe areas and layout fixes
 
@@ -51,18 +52,21 @@ API references: [TEACHER-API.md](TEACHER-API.md) (sections 15–17 are the build
 
 - [x] untis-core: mobile JSON-RPC (`jsonrpc_intern.do`) with the OTP auth object;
       `getAppSharedSecret` for password logins.
-- [ ] Role detection (`getUserData2017` / `app_data` roles) → teacher mode.
-- [ ] Backend trait: `period_data` (students, absences, topic, homework, events, rights),
+- [x] Role detection (`getUserData2017` / `app_data` roles) → teacher mode.
+- [x] Backend trait: `period_data` (students, absences, topic, homework, events, rights),
       attendance writes (immediate absence / lateness / delete / edit, "checked"),
       `submit_lesson_topic`, `submit_homework`, `submit_classreg_event`, open periods.
-- [ ] Demo: `Demo::teacher` as "Schneider" (id 101, class teacher of 10b), writes kept in
+- [x] Demo: `Demo::teacher` as "Schneider" (id 101, class teacher of 10b), writes kept in
       memory per session; "Teacher demo" button next to "Parent demo" (developer builds).
-- [ ] UI: teacher home (today's lessons, open attendance checks), lesson screen with
+- [x] UI: teacher home (today's lessons, open attendance checks), lesson screen with
       student list and attendance, Lehrstoff editor, homework and Klassenbuch entry forms.
 - [x] `untis-probe intern <method> <json>` for testing against a real teacher account
       (read methods only unless `--write`).
-- [ ] Later: grade entry and exam create/edit/delete (web REST with cookie + CSRF, see
+- [x] Later: grade entry and exam create/edit/delete (web REST with cookie + CSRF, see
       WEBUNTIS-WEB-API.md). Seating plans and class-service assignment have no write API.
+      Done: grade entry, exams (plan/delete) and excuses for class teachers.
+- [ ] Try the teacher writes against a real teacher account (only the Teacher demo and
+      the request formats of the official clients so far).
 
 ## 4. Release
 

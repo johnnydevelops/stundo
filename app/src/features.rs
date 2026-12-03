@@ -291,11 +291,13 @@ pub fn row_clicked(ui: &AppWindow, kind: ListKind, action: i32) -> bool {
             true
         }
         ListKind::Homework => {
+            // Outside `st`: `homework_id` reads the state itself (nested borrows panic).
+            let id = homework_id(action);
             let att = st(|s| {
                 s.homework.as_ref().and_then(|h| {
                     h.homeworks
                         .iter()
-                        .find(|x| x.id == homework_id(action))
+                        .find(|x| x.id == id)
                         .and_then(|x| x.attachments.first().cloned())
                 })
             });

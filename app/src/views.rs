@@ -17,6 +17,7 @@ use crate::{
 macro_rules! tr_strings {
     ($($f:ident),* $(,)?) => {
         /// Snapshot of the translated strings from the `Strings` global.
+        #[derive(Default)]
         pub struct Tr {
             $(pub $f: String,)*
             pub weekdays: Vec<String>,
@@ -615,6 +616,24 @@ fn lanes(times: &[(i32, i32)]) -> Vec<(f32, f32)> {
     result
 }
 
+/// A timed entry that takes the whole day (a trip, an exchange, a project day): seven
+/// hours or more, or from early morning into the evening. Shown in the day's header
+/// rather than as a lesson cell, and it does not stretch the grid or add weekend columns.
+pub fn is_all_day(e: &TimetableEntry) -> bool {
+    let Some(d) = e.duration.as_ref() else { return false };
+    let (s, t) = (minutes(d.start.time()), minutes(d.end.time()));
+    t - s >= 7 * 60 || (s <= 6 * 60 && t >= 18 * 60) || d.end.date() > d.start.date()
+}
+
+/// What an all-day entry is called: its name, its text, else its subject.
+fn all_day_label(e: &TimetableEntry) -> String {
+    [e.name.clone().unwrap_or_default(), e.lesson_text.clone(), subject_long(e), e.substitution_text.clone()]
+        .into_iter()
+        .map(|x| x.trim().to_string())
+        .find(|x| !x.is_empty())
+        .unwrap_or_default()
+}
+
 pub fn week_vm(
     tt: &Timetable,
     grid: &[TimegridDay],
@@ -622,11 +641,11 @@ pub fn week_vm(
     today: NaiveDate,
     tr: &Tr,
 ) -> WeekVm {
-    // Weekend days only if they have lessons.
+    // Weekend days only if they have lessons (an all-day trip or event does not count).
     let has_lessons = |d: NaiveDate| {
         tt.days
             .iter()
-            .any(|day| day.date == d && !day.grid_entries.is_empty())
+            .any(|day| day.date == d && day.grid_entries.iter().any(|e| e.duration.is_some() && !is_all_day(e)))
     };
     let ndays = if has_lessons(monday + Days::new(6)) {
         7
@@ -655,12 +674,15 @@ pub fn week_vm(
             .unwrap_or_default();
         let event = day
             .map(|d| {
-                d.day_entries
+                let mut names: Vec<String> = d
+                    .day_entries
                     .iter()
                     .filter_map(|e| e.name.clone().or(Some(e.lesson_text.clone())))
+                    .chain(d.grid_entries.iter().filter(|e| is_all_day(e)).map(all_day_label))
                     .filter(|n| !n.is_empty())
-                    .collect::<Vec<_>>()
-                    .join(", ")
+                    .collect();
+                names.dedup();
+                names.join(", ")
             })
             .unwrap_or_default();
         days.push(DayHeader {
@@ -676,7 +698,7 @@ pub fn week_vm(
         let grid_entries: Vec<&TimetableEntry> = day
             .grid_entries
             .iter()
-            .filter(|e| e.duration.is_some())
+            .filter(|e| e.duration.is_some() && !is_all_day(e))
             .collect();
         let times: Vec<(i32, i32)> = grid_entries
             .iter()
@@ -2072,6 +2094,46 @@ pub fn widget_data(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// An all-day exchange (Friday to Sunday, 00:00–23:59) is a header note, not a cell:
+    /// no weekend columns, no grid stretched over the whole day.
+    #[test]
+    fn all_day_entries_go_in_the_header() {
+        let el = |kind: &str, short: &str| {
+            serde_json::json!([{ "current": { "shortName": short, "longName": short, "displayName": short, "status": "REGULAR", "type": kind }, "removed": null }])
+        };
+        let entry = |id: i64, day: &str, from: &str, to: &str, text: &str| {
+            serde_json::json!({
+                "id": id, "status": "REGULAR", "type": "EVENT", "lessonText": text,
+                "duration": { "start": format!("{day}T{from}"), "end": format!("{day}T{to}") },
+                "position1": el("CLASS", "9a"),
+            })
+        };
+        let lesson = serde_json::json!({
+            "id": 9, "status": "REGULAR", "type": "NORMAL_TEACHING_PERIOD",
+            "duration": { "start": "2026-12-07T08:00", "end": "2026-12-07T08:45" },
+            "position1": el("TEACHER", "Mau"), "position2": el("SUBJECT", "M"), "position3": el("ROOM", "R1"),
+        });
+        let tt: Timetable = serde_json::from_value(serde_json::json!({ "days": [
+            { "date": "2026-12-07", "gridEntries": [lesson] },
+            { "date": "2026-12-11", "gridEntries": [entry(1, "2026-12-11", "00:00", "23:59", "Austausch")] },
+            { "date": "2026-12-12", "gridEntries": [entry(2, "2026-12-12", "00:00", "23:59", "Austausch")] },
+            { "date": "2026-12-13", "gridEntries": [entry(3, "2026-12-13", "00:00", "23:59", "Austausch")] },
+        ]}))
+        .unwrap();
+        let tr = Tr {
+            weekdays: vec![String::new(); 7],
+            weekdays_long: vec![String::new(); 7],
+            months: vec![String::new(); 12],
+            months_long: vec![String::new(); 12],
+            ..Default::default()
+        };
+        let monday = NaiveDate::from_ymd_opt(2026, 12, 7).unwrap();
+        let vm = week_vm(&tt, &[], monday, monday, &tr);
+        assert_eq!(vm.days.len(), 5, "no weekend columns for an all-day event");
+        assert_eq!(vm.lessons.len(), 1, "only the real lesson is a cell");
+        assert_eq!(vm.days[4].event.as_str(), "Austausch");
+    }
 
     /// A substitution without a replacement teacher: the cell shows the original one
     /// crossed out instead of falling back to subject-first lines.

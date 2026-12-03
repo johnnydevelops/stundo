@@ -163,6 +163,18 @@ export component CalcPage inherits PushedPage {
                         }
                     }
                 }
+                // Grading scale
+                Text {
+                    text: @tr("Grading scale");
+                    color: Theme.text-2;
+                    font-size: 13px;
+                    font-weight: 700;
+                }
+                Chips {
+                    items: App.calc-scales;
+                    selected: App.calc-scale;
+                    chosen(i) => { App.select-calc-scale(i); }
+                }
                 // Target average
                 HorizontalLayout {
                     spacing: 10px;
@@ -174,7 +186,7 @@ export component CalcPage inherits PushedPage {
                     }
                     TextField {
                         width: 110px;
-                        placeholder: "2,0";
+                        placeholder: App.calc-target-hint;
                         text <=> App.calc-target;
                         edited(t) => { App.calc-target-changed(t); }
                     }
@@ -186,12 +198,15 @@ export component CalcPage inherits PushedPage {
                     font-size: 13px;
                     font-weight: 700;
                 }
-                HorizontalLayout {
-                    spacing: 6px;
-                    alignment: start;
-                    for m in [1, 2, 3, 4, 5, 6]: MarkButton {
+                // Mark buttons, wrapped into rows (long scales have up to 21).
+                marks := Rectangle {
+                    property <int> cols: max(1, floor((self.width + 6px) / 54px));
+                    height: ceil(App.calc-buttons.length / self.cols) * 46px - 6px;
+                    for m[i] in App.calc-buttons: MarkButton {
+                        x: mod(i, marks.cols) * 54px;
+                        y: floor(i / marks.cols) * 46px;
                         label: m;
-                        clicked => { App.calc-add(m); }
+                        clicked => { App.calc-add(App.calc-button-values[i]); }
                     }
                 }
                 if App.calc-hypo.length > 0: HorizontalLayout {

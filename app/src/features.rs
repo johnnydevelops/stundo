@@ -195,6 +195,20 @@ pub fn wire(ui: &AppWindow) {
         });
         with_ui_now(refresh_calc);
     });
+    app.on_select_calc_scale(|i| {
+        if let Some(scale) = views::GradeScale::ALL.get(i as usize) {
+            let mut s = store().settings();
+            s.grade_scale = Some(*scale);
+            store().save_settings(&s);
+            st(|s| s.calc_hypo.clear());
+        }
+        with_ui_now(|ui| {
+            refresh_calc(ui);
+            // The grades list colours by the same scale.
+            let rows = st(|s| views::grades_rows(&s.grades, grade_scale(&s.grades), &tr(ui)));
+            ui.global::<App>().set_grades_rows(model(rows));
+        });
+    });
     app.on_calc_target_changed(|_| {
         with_ui_now(refresh_calc);
     });
@@ -952,9 +966,34 @@ fn open_attachment(ui: &AppWindow, a: Attachment) {
 // Grade calculator
 // ---------------------------------------------------------------------------
 
+/// The grading scale for these grades: the one picked in the calculator, else a guess
+/// from the marks and the app's language.
+pub fn grade_scale(grades: &[GradeEntry]) -> views::GradeScale {
+    store().settings().grade_scale.unwrap_or_else(|| {
+        let marks: Vec<f64> = grades
+            .iter()
+            .filter_map(|g| g.grade.mark.as_ref())
+            .map(|m| m.mark_display_value)
+            .filter(|v| *v > 0.0)
+            .collect();
+        views::GradeScale::guess(&marks, crate::locale::current())
+    })
+}
+
 fn refresh_calc(ui: &AppWindow) {
     let tr = tr(ui);
     let app = ui.global::<App>();
+    let scale = st(|s| grade_scale(&s.grades));
+    app.set_calc_scales(model(views::GradeScale::ALL.iter().map(|s| ss(s.label())).collect()));
+    app.set_calc_scale(
+        views::GradeScale::ALL.iter().position(|s| *s == scale).unwrap_or(0) as i32,
+    );
+    let buttons = scale.buttons();
+    app.set_calc_buttons(model(buttons.iter().map(|b| ss(format!("{b}"))).collect()));
+    app.set_calc_button_values(model(buttons.iter().map(|b| *b as f32).collect()));
+    // A target in the middle of the good range as the example ("2,0" on 1–6).
+    let (best, worst) = scale.ends();
+    app.set_calc_target_hint(ss(tr.number(((best + (worst - best) * 0.2) * 2.0).round() / 2.0)));
     let idx = app.get_calc_subject().max(0) as usize;
     let (marks, hypo) = st(|s| {
         let by = views::marks_by_subject(&s.grades);
@@ -974,10 +1013,10 @@ fn refresh_calc(ui: &AppWindow) {
         .map(|a| tr.number(a))
         .unwrap_or_else(|| "–".into())));
     app.set_calc_needed(ss(match (target, r.needed) {
-        // German scale: 1 is best. Needing better than a 1 is out of reach; if even a 6
+        // Needing better than the best mark is out of reach; if even the worst mark
         // keeps the target, it's already reached.
-        (Some(_), Some(n)) if n > 6.0 => tr.target_reached.clone(),
-        (Some(_), Some(n)) if n < 1.0 => tr.target_unreachable.clone(),
+        (Some(_), Some(n)) if scale.better(n, best) => tr.target_unreachable.clone(),
+        (Some(_), Some(n)) if scale.better(worst, n) || n == worst => tr.target_reached.clone(),
         (Some(_), Some(n)) => Tr::x(&tr.needed_mark, &tr.number(n)),
         _ => String::new(),
     }));
@@ -1004,15 +1043,7 @@ fn refresh_calc(ui: &AppWindow) {
                 } else {
                     mark.to_string()
                 });
-                r.tone = if *v <= 2.5 {
-                    Tone::Good
-                } else if *v <= 3.5 {
-                    Tone::Info
-                } else if *v <= 4.5 {
-                    Tone::Warn
-                } else {
-                    Tone::Bad
-                };
+                r.tone = scale.tone(*v);
                 r
             })
             .collect()

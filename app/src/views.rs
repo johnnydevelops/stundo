@@ -1188,22 +1188,159 @@ pub fn exams_rows(exams: &[Exam], today: NaiveDate, tr: &Tr) -> Vec<Row> {
     rows
 }
 
-fn grade_tone(v: f64) -> Tone {
-    // German 1–6 scale; other scales stay neutral.
-    if !(1.0..=6.0).contains(&v) {
-        Tone::Neutral
-    } else if v <= 2.5 {
-        Tone::Good
-    } else if v <= 3.5 {
-        Tone::Info
-    } else if v <= 4.5 {
-        Tone::Warn
-    } else {
-        Tone::Bad
+/// A grading scale: which mark is best and which is worst. Marks are numbers on the
+/// scale (WebUntis `markDisplayValue`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub enum GradeScale {
+    /// 1 (best) to 6: Germany.
+    OneToSix,
+    /// 1 (best) to 5: Austria, Czechia, Slovakia.
+    OneToFive,
+    /// 5 (best) to 1: Hungary, Slovenia, Croatia, Russia.
+    FiveToOne,
+    /// 6 (best) to 1: Switzerland, Poland, Norway.
+    SixToOne,
+    /// 10 (best) to 1: Italy, Netherlands, Romania, Spain, Brazil, Finland.
+    TenToOne,
+    /// 12 (best) to 1: Ukraine.
+    TwelveToOne,
+    /// 15 (best) to 0 points: German upper school.
+    Points15,
+    /// 20 (best) to 0: France, Portugal.
+    TwentyToZero,
+    /// 100 (best) to 0: percentages.
+    Percent,
+}
+
+impl GradeScale {
+    pub const ALL: [GradeScale; 9] = [
+        Self::OneToSix,
+        Self::OneToFive,
+        Self::FiveToOne,
+        Self::SixToOne,
+        Self::TenToOne,
+        Self::TwelveToOne,
+        Self::Points15,
+        Self::TwentyToZero,
+        Self::Percent,
+    ];
+
+    /// (best, worst)
+    pub fn ends(self) -> (f64, f64) {
+        match self {
+            Self::OneToSix => (1.0, 6.0),
+            Self::OneToFive => (1.0, 5.0),
+            Self::FiveToOne => (5.0, 1.0),
+            Self::SixToOne => (6.0, 1.0),
+            Self::TenToOne => (10.0, 1.0),
+            Self::TwelveToOne => (12.0, 1.0),
+            Self::Points15 => (15.0, 0.0),
+            Self::TwentyToZero => (20.0, 0.0),
+            Self::Percent => (100.0, 0.0),
+        }
+    }
+
+    /// Language-neutral label, best first ("1–6", "6–1", "15–0").
+    pub fn label(self) -> String {
+        let (b, w) = self.ends();
+        format!("{b}–{w}")
+    }
+
+    pub fn contains(self, v: f64) -> bool {
+        let (b, w) = self.ends();
+        v >= b.min(w) && v <= b.max(w)
+    }
+
+    /// 0.0 for the best mark, 1.0 for the worst; `None` outside the scale.
+    pub fn badness(self, v: f64) -> Option<f64> {
+        let (b, w) = self.ends();
+        self.contains(v).then(|| (v - b) / (w - b))
+    }
+
+    /// Whether `a` is better than `b`.
+    pub fn better(self, a: f64, b: f64) -> bool {
+        let (best, worst) = self.ends();
+        if best < worst { a < b } else { a > b }
+    }
+
+    /// Whole marks for the "add a possible mark" buttons, best first. Long scales get
+    /// a coarser step so the buttons stay few.
+    pub fn buttons(self) -> Vec<f64> {
+        let (b, w) = self.ends();
+        let step = match self {
+            Self::Percent => 10.0,
+            Self::TwentyToZero | Self::Points15 => 1.0,
+            _ => 1.0,
+        };
+        let n = ((b - w).abs() / step).round() as usize;
+        let dir = if w > b { step } else { -step };
+        (0..=n).map(|i| b + dir * i as f64).collect()
+    }
+
+    /// Colour for a mark: the best 30% good, then info, warn, and the worst 30% bad.
+    /// (On 1–6: up to 2.5 good, 3.5 info, 4.5 warn, worse bad.)
+    pub fn tone(self, v: f64) -> Tone {
+        match self.badness(v) {
+            None => Tone::Neutral,
+            Some(q) if q <= 0.3 + 1e-9 => Tone::Good,
+            Some(q) if q <= 0.5 + 1e-9 => Tone::Info,
+            Some(q) if q <= 0.7 + 1e-9 => Tone::Warn,
+            Some(_) => Tone::Bad,
+        }
+    }
+
+    /// The likely scale for this school: from the marks themselves (a mark the
+    /// locale's usual scale can't hold rules it out), else the usual scale of the
+    /// app's locale ("de-CH" → 6–1, "pl" → 6–1, "fr" → 20–0, …).
+    pub fn guess(marks: &[f64], locale: &str) -> Self {
+        let lang = locale.split(['_', '-', '.']).next().unwrap_or("").to_lowercase();
+        let region = locale
+            .split(['_', '-', '.'])
+            .nth(1)
+            .unwrap_or("")
+            .to_uppercase();
+        let by_locale = match (lang.as_str(), region.as_str()) {
+            (_, "CH") => Self::SixToOne,
+            ("de", "AT") => Self::OneToFive,
+            ("de", _) => Self::OneToSix,
+            ("cs" | "sk", _) => Self::OneToFive,
+            ("hu" | "sl" | "hr" | "sr" | "bs" | "ru", _) => Self::FiveToOne,
+            ("pl" | "nb" | "no" | "nn", _) => Self::SixToOne,
+            ("uk", _) => Self::TwelveToOne,
+            ("fr", _) => Self::TwentyToZero,
+            ("pt", "BR") => Self::TenToOne,
+            ("pt", _) => Self::TwentyToZero,
+            ("it" | "nl" | "ro" | "es" | "fi", _) => Self::TenToOne,
+            ("tr" | "zh" | "ja" | "ko", _) => Self::Percent,
+            _ => Self::OneToSix,
+        };
+        if marks.iter().all(|m| by_locale.contains(*m)) {
+            return by_locale;
+        }
+        // Some mark doesn't fit: the smallest scale (of the same direction family
+        // first) that holds them all.
+        let high_best = {
+            let (b, w) = by_locale.ends();
+            b > w
+        };
+        let fits = |s: &GradeScale| marks.iter().all(|m| s.contains(*m));
+        // German schools that go past 6 use the upper-school points (0–15).
+        let preferred: &[GradeScale] = if lang == "de" { &[Self::Points15] } else { &[] };
+        let same_direction = Self::ALL.iter().filter(|s| {
+            let (b, w) = s.ends();
+            (b > w) == high_best
+        });
+        preferred
+            .iter()
+            .chain(same_direction)
+            .chain(Self::ALL.iter())
+            .find(|s| fits(s))
+            .copied()
+            .unwrap_or(Self::Percent)
     }
 }
 
-pub fn grades_rows(grades: &[GradeEntry], tr: &Tr) -> Vec<Row> {
+pub fn grades_rows(grades: &[GradeEntry], scale: GradeScale, tr: &Tr) -> Vec<Row> {
     let mut by_subject: BTreeMap<&str, Vec<&GradeEntry>> = BTreeMap::new();
     for g in grades {
         by_subject.entry(g.subject.as_str()).or_default().push(g);
@@ -1245,7 +1382,7 @@ pub fn grades_rows(grades: &[GradeEntry], tr: &Tr) -> Vec<Row> {
             match g.grade.mark.as_ref() {
                 Some(m) if m.mark_display_value > 0.0 => {
                     r.badge = ss(&m.name);
-                    r.tone = grade_tone(m.mark_display_value);
+                    r.tone = scale.tone(m.mark_display_value);
                 }
                 _ => {
                     r.badge = ss(&tr.no_grade);
@@ -1878,7 +2015,34 @@ mod tests {
 
 #[cfg(test)]
 mod calc_tests {
-    use super::calc;
+    use super::{GradeScale, calc};
+    use crate::Tone;
+
+    #[test]
+    fn scales() {
+        use GradeScale::*;
+        assert_eq!(OneToSix.tone(2.5), Tone::Good);
+        assert_eq!(OneToSix.tone(3.5), Tone::Info);
+        assert_eq!(OneToSix.tone(4.5), Tone::Warn);
+        assert_eq!(OneToSix.tone(5.0), Tone::Bad);
+        assert_eq!(SixToOne.tone(6.0), Tone::Good);
+        assert_eq!(SixToOne.tone(1.0), Tone::Bad);
+        assert_eq!(TenToOne.tone(9.0), Tone::Good);
+        assert_eq!(OneToSix.tone(9.0), Tone::Neutral);
+        assert_eq!(OneToSix.buttons(), [1.0, 2.0, 3.0, 4.0, 5.0, 6.0]);
+        assert_eq!(SixToOne.buttons(), [6.0, 5.0, 4.0, 3.0, 2.0, 1.0]);
+        assert_eq!(Percent.buttons().len(), 11);
+        assert!(SixToOne.better(5.0, 4.0) && OneToSix.better(1.0, 2.0));
+        assert_eq!(OneToSix.label(), "1–6");
+        assert_eq!(Points15.label(), "15–0");
+        // Locale, then marks that don't fit the locale's scale.
+        assert_eq!(GradeScale::guess(&[2.0, 3.0], "de-DE"), OneToSix);
+        assert_eq!(GradeScale::guess(&[], "de-CH"), SixToOne);
+        assert_eq!(GradeScale::guess(&[5.5], "pl-PL"), SixToOne);
+        assert_eq!(GradeScale::guess(&[12.0, 9.0], "de-DE"), Points15);
+        assert_eq!(GradeScale::guess(&[8.0, 7.0], "it-IT"), TenToOne);
+        assert_eq!(GradeScale::guess(&[17.0], "fr"), TwentyToZero);
+    }
 
     #[test]
     fn needed_mark() {

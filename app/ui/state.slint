@@ -200,6 +200,14 @@ export global App {
     in property <string> calc-needed;
     in property <[string]> calc-hypo;
     in-out property <string> calc-target;
+    // Grading scales ("1–6", "6–1", …), the one in use, its mark buttons and an example
+    // target for it.
+    in property <[string]> calc-scales;
+    in property <int> calc-scale;
+    in property <[string]> calc-buttons;
+    in property <[float]> calc-button-values;
+    in property <string> calc-target-hint;
+    callback select-calc-scale(int);
     callback select-calc-subject(int);
     callback calc-add(float);
     callback calc-remove(int);

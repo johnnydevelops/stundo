@@ -96,6 +96,9 @@ pub struct Settings {
     pub homework_reminder_days: Vec<u32>,
     /// "HH:MM" on the day before the due date.
     pub reminder_time: String,
+    /// Grading scale chosen in the grade calculator; `None` = guessed from the marks
+    /// and the language.
+    pub grade_scale: Option<crate::views::GradeScale>,
 }
 
 impl Default for Settings {
@@ -108,6 +111,7 @@ impl Default for Settings {
             exam_reminder_days: vec![7, 3, 1],
             homework_reminder_days: vec![1],
             reminder_time: "18:00".into(),
+            grade_scale: None,
         }
     }
 }

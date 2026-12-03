@@ -899,7 +899,7 @@ fn load_grades() {
         |c| c.grades(start, end),
         |ui: &AppWindow, d: &Vec<GradeEntry>| {
             st(|s| s.grades = d.clone());
-            let rows = views::grades_rows(d, &tr(ui));
+            let rows = views::grades_rows(d, features::grade_scale(d), &tr(ui));
             ui.global::<App>().set_grades_rows(model(rows));
         }
     );

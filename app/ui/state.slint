@@ -191,6 +191,39 @@ export global App {
     callback reg-add-event(int, int, string);
     callback reg-delete-event(int);
 
+    // Grade book of the lesson (register tab "Grades").
+    in property <bool> reg-can-grade;
+    in property <[string]> reg-grade-columns;
+    in-out property <int> reg-grade-column;
+    // Students: `action` = index, `badge` = mark in the selected column.
+    in property <[Row]> reg-grade-rows;
+    // The student whose mark is being picked ("" = none) and the marks to pick from.
+    in property <string> reg-grade-student;
+    in property <[string]> reg-grade-marks;
+    in property <[string]> reg-grade-types;
+    callback reg-grade-select-column(int);
+    callback reg-grade-student-clicked(int);
+    callback reg-grade-set-mark(int);
+    callback reg-grade-remove();
+    callback reg-grade-new-column(int);
+
+    // Exams of the lesson (register tab "Lesson").
+    in property <[Row]> reg-exams;
+    in property <[string]> reg-exam-types;
+    in-out property <int> reg-exam-type: 0;
+    in property <bool> reg-can-exam;
+    callback reg-create-exam(string, string);
+    callback reg-delete-exam(int);
+
+    // Class teachers: absences of the own class, to excuse them.
+    in property <bool> class-teacher;
+    in property <string> excuses-title;
+    in property <[Row]> excuse-rows;
+    in property <ListState> excuses-state;
+    callback open-excuses();
+    callback excuses-reload();
+    callback excuse-clicked(int);
+
     // Home extras
     in property <string> exam-countdown;
 

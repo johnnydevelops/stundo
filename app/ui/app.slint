@@ -8,6 +8,7 @@ import { Icon, IconButton, Badge, TopBar, BottomNav, NavRail, ListPage, Banner, 
 import { WeekView } from "timetable.slint";
 import { SchoolSearchPage, LoginPage, QrLoginPage } from "login.slint";
 import { RegisterPage } from "register.slint";
+import { ExcusesPage } from "excuses.slint";
 
 export { App, ChartBar, Strings, Theme, Tone, Screen, ListKind, School, Row, ListState, DayHeader, Period, Lesson, LessonState, HomeLesson, DetailKind, DetailItem, LessonDetail }
 
@@ -370,6 +371,12 @@ component HomePage inherits ScrollView {
             }
         }
         Group {
+            // Class teachers: excuse the absences of the own class.
+            if App.class-teacher: GroupItem {
+                icon: @image-url("icons/absence.svg");
+                label: @tr("Absences of my class");
+                clicked => { App.open-excuses(); }
+            }
             // Students and parents only.
             if !App.teacher: GroupItem {
                 icon: @image-url("icons/absence.svg");
@@ -1064,7 +1071,7 @@ export component AppWindow inherits Window {
             App.close-to(Screen.detail);
             return true;
         }
-        if App.screen == Screen.detail || App.screen == Screen.list || App.screen == Screen.settings || App.screen == Screen.picker {
+        if App.screen == Screen.detail || App.screen == Screen.list || App.screen == Screen.settings || App.screen == Screen.picker || App.screen == Screen.excuses {
             App.close-to(Screen.main);
             return true;
         }
@@ -1219,6 +1226,9 @@ export component AppWindow inherits Window {
                         height: parent.height;
                     }
                     if App.screen == Screen.register: RegisterPage { }
+                    if App.screen == Screen.excuses: ExcusesPage {
+                        docked: root.wide;
+                    }
                     if App.screen == Screen.lessonhw: LessonHomeworkPage {
                         width: parent.width;
                         height: parent.height;

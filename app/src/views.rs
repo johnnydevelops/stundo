@@ -108,6 +108,7 @@ tr_strings!(
     reg_present_count,
     reg_absent_count,
     reg_late_count,
+    class_absences_title,
     parent,
     demo_mode,
     app_version,
@@ -402,10 +403,29 @@ pub fn subject_long(e: &TimetableEntry) -> String {
     subject_short(e)
 }
 
+/// Names of the signed-in teacher (short and long). In their own lessons the cells
+/// show the class instead of the teacher's own name.
+static OWN_TEACHER: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+
+pub fn set_own_teacher(names: Vec<String>) {
+    if let Ok(mut n) = OWN_TEACHER.lock() {
+        *n = names.into_iter().filter(|x| !x.is_empty()).collect();
+    }
+}
+
+fn is_own_lesson(e: &TimetableEntry) -> bool {
+    let Ok(own) = OWN_TEACHER.lock() else { return false };
+    !own.is_empty()
+        && e.elements("TEACHER")
+            .iter()
+            .any(|t| own.iter().any(|o| *o == t.short_name || *o == t.long_name))
+}
+
 /// Cell lines like the official app: teacher / subject / room. Returns whether the
-/// first line is the teacher.
+/// first line is the teacher. In the signed-in teacher's own lessons: class / subject
+/// / room.
 fn cell_lines(e: &TimetableEntry) -> (String, String, String, bool) {
-    let teacher = names(e, "TEACHER");
+    let teacher = if is_own_lesson(e) { names(e, "CLASS") } else { names(e, "TEACHER") };
     let subject = subject_short(e);
     let mut room = names(e, "ROOM");
     if room.is_empty() {

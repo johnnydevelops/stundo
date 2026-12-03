@@ -1,0 +1,36 @@
+// Class teachers: absences of the own class over the last weeks; tap one to change its
+// excuse status (open → excused → not excused → …). Data: App.excuse-* (app/src/register.rs).
+import { Theme, Tone } from "theme.slint";
+import { Screen } from "types.slint";
+import { App } from "state.slint";
+import { TopBar, Banner, PushedPage, ListPage } from "widgets.slint";
+
+export component ExcusesPage inherits PushedPage {
+    page: Screen.excuses;
+    VerticalLayout {
+        TopBar {
+            title: App.excuses-title;
+            show-back: true;
+            show-refresh: true;
+            refreshing: App.excuses-state.loading;
+            back => { App.close-to(Screen.main); }
+            refresh => { App.excuses-reload(); }
+        }
+        HorizontalLayout {
+            padding-left: Theme.pad;
+            padding-right: Theme.pad;
+            padding-bottom: 8px;
+            Banner {
+                text: @tr("Tap an absence to change whether it is excused.");
+                tone: Tone.info;
+            }
+        }
+        ListPage {
+            vertical-stretch: 1;
+            rows: App.excuse-rows;
+            state: App.excuses-state;
+            empty-icon: @image-url("icons/absence.svg");
+            row-clicked(a) => { App.excuse-clicked(a); }
+        }
+    }
+}

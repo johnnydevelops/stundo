@@ -9,8 +9,10 @@ use crate::{
     Result, Session, StudentRef, TimegridDay, Timetable, TimetableElement, Untis,
     demo::Demo,
     teacher::{
-        EventDraft, LessonHomework, LessonRegister, RegisterEvent, StudentAbsence, TeacherData,
+        ClassAbsences, EventDraft, LessonHomework, LessonRegister, RegisterEvent, StudentAbsence,
+        TeacherData,
     },
+    teacher_web::{ExamWizard, GradeBook, GradeDraft, TeacherExam},
 };
 
 /// Every view's data source. Date ranges are inclusive.
@@ -163,6 +165,45 @@ pub trait Backend {
     }
     /// Deletes a Klassenbuch entry.
     async fn delete_event(&mut self, _event: &EventDraft) -> Result<()> {
+        Err(Error::Unsupported)
+    }
+
+    // --- Teachers: grade book, exams, excuses ---
+
+    /// The grade book of a lesson (Unterricht): columns, students, marks, mark schemas.
+    async fn grade_book(&mut self, _lesson_id: i64) -> Result<GradeBook> {
+        Err(Error::Unsupported)
+    }
+    /// Creates (`grade_id` -1) or changes a grade.
+    async fn save_grade(&mut self, _grade: &GradeDraft) -> Result<()> {
+        Err(Error::Unsupported)
+    }
+    /// Deletes a grade.
+    async fn delete_grade(&mut self, _grade_id: i64) -> Result<()> {
+        Err(Error::Unsupported)
+    }
+    /// The teacher's exams in a range.
+    async fn teacher_exams(&mut self, _start: NaiveDate, _end: NaiveDate) -> Result<Vec<TeacherExam>> {
+        Err(Error::Unsupported)
+    }
+    /// The prefilled "new exam" form for a lesson.
+    async fn exam_wizard(&mut self, _period_id: i64, _start: NaiveDateTime, _end: NaiveDateTime) -> Result<ExamWizard> {
+        Err(Error::Unsupported)
+    }
+    /// Creates the exam of a form with a name, type and text.
+    async fn create_exam(&mut self, _wizard: &ExamWizard, _name: &str, _type_id: i64, _text: &str) -> Result<()> {
+        Err(Error::Unsupported)
+    }
+    /// Deletes an exam.
+    async fn delete_exam(&mut self, _exam_id: i64) -> Result<()> {
+        Err(Error::Unsupported)
+    }
+    /// Absences of a class the teacher leads, for excusing them.
+    async fn class_absences(&mut self, _class_id: i64, _start: NaiveDate, _end: NaiveDate) -> Result<ClassAbsences> {
+        Err(Error::Unsupported)
+    }
+    /// Sets an absence's excuse status (entschuldigt, nicht entschuldigt, …).
+    async fn excuse_absence(&mut self, _absence_id: i64, _status_id: i64, _text: &str) -> Result<()> {
         Err(Error::Unsupported)
     }
 }
@@ -318,5 +359,32 @@ impl Backend for Client {
     }
     async fn delete_event(&mut self, event: &EventDraft) -> Result<()> {
         dispatch!(self, c => c.delete_event(event).await)
+    }
+    async fn grade_book(&mut self, lesson_id: i64) -> Result<GradeBook> {
+        dispatch!(self, c => c.grade_book(lesson_id).await)
+    }
+    async fn save_grade(&mut self, grade: &GradeDraft) -> Result<()> {
+        dispatch!(self, c => c.save_grade(grade).await)
+    }
+    async fn delete_grade(&mut self, grade_id: i64) -> Result<()> {
+        dispatch!(self, c => c.delete_grade(grade_id).await)
+    }
+    async fn teacher_exams(&mut self, start: NaiveDate, end: NaiveDate) -> Result<Vec<TeacherExam>> {
+        dispatch!(self, c => c.teacher_exams(start, end).await)
+    }
+    async fn exam_wizard(&mut self, period_id: i64, start: NaiveDateTime, end: NaiveDateTime) -> Result<ExamWizard> {
+        dispatch!(self, c => c.exam_wizard(period_id, start, end).await)
+    }
+    async fn create_exam(&mut self, wizard: &ExamWizard, name: &str, type_id: i64, text: &str) -> Result<()> {
+        dispatch!(self, c => c.create_exam(wizard, name, type_id, text).await)
+    }
+    async fn delete_exam(&mut self, exam_id: i64) -> Result<()> {
+        dispatch!(self, c => c.delete_exam(exam_id).await)
+    }
+    async fn class_absences(&mut self, class_id: i64, start: NaiveDate, end: NaiveDate) -> Result<ClassAbsences> {
+        dispatch!(self, c => c.class_absences(class_id, start, end).await)
+    }
+    async fn excuse_absence(&mut self, absence_id: i64, status_id: i64, text: &str) -> Result<()> {
+        dispatch!(self, c => c.excuse_absence(absence_id, status_id, text).await)
     }
 }

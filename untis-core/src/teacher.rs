@@ -160,6 +160,25 @@ pub struct StudentAbsence {
     pub excused: bool,
     #[serde(deserialize_with = "de::null_default")]
     pub text: String,
+    /// The excuse (Entschuldigung), if one was recorded.
+    pub excuse: Option<Excuse>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Excuse {
+    #[serde(deserialize_with = "de::null_default")]
+    pub excuse_status_id: i64,
+    #[serde(deserialize_with = "de::null_default")]
+    pub text: String,
+}
+
+/// Absences of a class over some days (class teachers), for excusing them.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ClassAbsences {
+    pub students: Vec<RegisterStudent>,
+    pub absences: Vec<StudentAbsence>,
 }
 
 impl StudentAbsence {
@@ -457,6 +476,34 @@ impl Untis {
             .cloned()
             .map(serde_json::from_value)
             .transpose()?)
+    }
+}
+
+impl Untis {
+    pub(crate) async fn class_absences_live(&mut self, class_id: i64, start: NaiveDate, end: NaiveDate) -> Result<ClassAbsences> {
+        let v: Value = self
+            .intern(
+                "getClassregData2017",
+                json!({ "klasseId": class_id, "startDate": ymd(start), "endDate": ymd(end) }),
+            )
+            .await?;
+        let mut students: Vec<RegisterStudent> =
+            serde_json::from_value(v.get("referencedStudents").cloned().unwrap_or_default()).unwrap_or_default();
+        students.sort_by(|a, b| (&a.last_name, &a.first_name).cmp(&(&b.last_name, &b.first_name)));
+        let mut absences: Vec<StudentAbsence> =
+            serde_json::from_value(v.get("absences").cloned().unwrap_or_default()).unwrap_or_default();
+        absences.sort_by(|a, b| b.start_date_time.cmp(&a.start_date_time));
+        Ok(ClassAbsences { students, absences })
+    }
+
+    pub(crate) async fn excuse_absence_live(&mut self, absence_id: i64, status_id: i64, text: &str) -> Result<()> {
+        let _: Value = self
+            .intern(
+                "submitExcuse2017",
+                json!({ "absenceId": absence_id, "excuseStatusId": status_id, "text": text.trim(), "date": null }),
+            )
+            .await?;
+        Ok(())
     }
 }
 

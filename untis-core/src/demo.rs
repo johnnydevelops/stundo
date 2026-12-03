@@ -884,6 +884,8 @@ pub struct Demo {
     /// by the lesson's first period id.
     registers: HashMap<i64, crate::teacher::LessonRegister>,
     next_id: i64,
+    /// Teacher: grade books, exams and excuses changed in this session.
+    tstate: teacher::TeacherState,
 }
 
 impl Default for Demo {
@@ -908,6 +910,7 @@ impl Demo {
             kid: 0,
             registers: HashMap::new(),
             next_id: 0,
+            tstate: Default::default(),
         }
     }
 
@@ -928,6 +931,7 @@ impl Demo {
             kid: 0,
             registers: HashMap::new(),
             next_id: 0,
+            tstate: Default::default(),
         }
     }
 
@@ -948,6 +952,7 @@ impl Demo {
             kid: 0,
             registers: HashMap::new(),
             next_id: 0,
+            tstate: Default::default(),
         }
     }
 
@@ -1149,6 +1154,7 @@ impl Backend for Demo {
             .collect();
         let mut detail: CalendarDetail = decode(json!({ "calendarEntries": [{
             "id": l.id(l.first_period),
+            "lesson": { "lessonId": l.lesson_id() },
             "startDateTime": dt(date, l.start()),
             "endDateTime": dt(date, l.end()),
             "type": if matches!(change, Change::Exam) { "EXAM" } else { "NORMAL_TEACHING_PERIOD" },
@@ -1717,6 +1723,33 @@ impl Backend for Demo {
     }
     async fn delete_event(&mut self, event: &crate::teacher::EventDraft) -> Result<()> {
         self.event_delete(event)
+    }
+    async fn grade_book(&mut self, lesson_id: i64) -> Result<crate::teacher_web::GradeBook> {
+        self.book(lesson_id)
+    }
+    async fn save_grade(&mut self, grade: &crate::teacher_web::GradeDraft) -> Result<()> {
+        self.grade_save(grade)
+    }
+    async fn delete_grade(&mut self, grade_id: i64) -> Result<()> {
+        self.grade_delete(grade_id)
+    }
+    async fn teacher_exams(&mut self, start: NaiveDate, end: NaiveDate) -> Result<Vec<crate::teacher_web::TeacherExam>> {
+        self.exams_of_teacher(start, end)
+    }
+    async fn exam_wizard(&mut self, period_id: i64, _start: NaiveDateTime, _end: NaiveDateTime) -> Result<crate::teacher_web::ExamWizard> {
+        self.wizard(period_id)
+    }
+    async fn create_exam(&mut self, wizard: &crate::teacher_web::ExamWizard, name: &str, type_id: i64, text: &str) -> Result<()> {
+        self.exam_create(wizard, name, type_id, text)
+    }
+    async fn delete_exam(&mut self, exam_id: i64) -> Result<()> {
+        self.exam_delete(exam_id)
+    }
+    async fn class_absences(&mut self, class_id: i64, start: NaiveDate, end: NaiveDate) -> Result<crate::teacher::ClassAbsences> {
+        self.absences_of_class(class_id, start, end)
+    }
+    async fn excuse_absence(&mut self, absence_id: i64, status_id: i64, text: &str) -> Result<()> {
+        self.excuse(absence_id, status_id, text)
     }
 }
 

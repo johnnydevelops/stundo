@@ -70,7 +70,7 @@ export component RegisterPage inherits PushedPage {
             refresh => { App.reg-reload(); }
         }
         Chips {
-            items: [@tr("Attendance"), @tr("Lesson"), @tr("Entries")];
+            items: [@tr("Attendance"), @tr("Lesson"), @tr("Entries"), @tr("Grades")];
             selected: App.reg-tab;
             chosen(i) => { App.reg-tab = i; }
         }
@@ -192,6 +192,39 @@ export component RegisterPage inherits PushedPage {
                         }
                     }
                 }
+                SectionTitle {
+                    text: @tr("Exams");
+                }
+                for x[i] in App.reg-exams: RemovableRow {
+                    item: x;
+                    removable: x.checkable;
+                    remove => { App.reg-delete-exam(i); }
+                }
+                if App.reg-can-exam: VerticalLayout {
+                    spacing: 8px;
+                    Chips {
+                        items: App.reg-exam-types;
+                        selected: App.reg-exam-type;
+                        chosen(i) => { App.reg-exam-type = i; }
+                    }
+                    exname := TextField {
+                        placeholder: @tr("Exam name");
+                    }
+                    extext := TextField {
+                        placeholder: @tr("Topics (optional)");
+                    }
+                    PrimaryButton {
+                        text: @tr("Plan exam");
+                        secondary: true;
+                        enabled: exname.text != "";
+                        busy: App.reg-busy;
+                        clicked => {
+                            App.reg-create-exam(exname.text, extext.text);
+                            exname.text = "";
+                            extext.text = "";
+                        }
+                    }
+                }
             }
         }
 
@@ -242,6 +275,70 @@ export component RegisterPage inherits PushedPage {
                         }
                     }
                 }
+            }
+        }
+
+        // --- Grades of the lesson (Unterricht) ---
+        if App.reg-tab == 3: VerticalLayout {
+            vertical-stretch: 1;
+            if App.reg-grade-columns.length > 0: Chips {
+                items: App.reg-grade-columns;
+                selected: App.reg-grade-column;
+                chosen(i) => { App.reg-grade-select-column(i); }
+            }
+            if App.reg-grade-student != "": VerticalLayout {
+                vertical-stretch: 0;
+                padding-left: Theme.pad;
+                padding-right: Theme.pad;
+                padding-bottom: 8px;
+                spacing: 6px;
+                SectionTitle {
+                    text: App.reg-grade-student;
+                }
+                Chips {
+                    items: App.reg-grade-marks;
+                    selected: -1;
+                    chosen(i) => { App.reg-grade-set-mark(i); }
+                }
+                Text {
+                    text: @tr("Remove mark");
+                    color: Theme.bad;
+                    font-size: 14px;
+                    font-weight: 700;
+                    TouchArea {
+                        clicked => { App.reg-grade-remove(); }
+                    }
+                }
+            }
+            if !App.reg-can-grade && !App.reg-state.loading: HorizontalLayout {
+                padding-left: Theme.pad;
+                padding-right: Theme.pad;
+                padding-bottom: 8px;
+                Banner {
+                    text: @tr("You can't enter grades for this lesson.");
+                    tone: Tone.info;
+                }
+            }
+            if App.reg-can-grade: VerticalLayout {
+                vertical-stretch: 0;
+                padding-left: Theme.pad;
+                padding-right: Theme.pad;
+                padding-bottom: 6px;
+                spacing: 4px;
+                SectionTitle {
+                    text: @tr("New column today");
+                }
+                Chips {
+                    items: App.reg-grade-types;
+                    selected: -1;
+                    chosen(i) => { App.reg-grade-new-column(i); }
+                }
+            }
+            ListPage {
+                vertical-stretch: 1;
+                rows: App.reg-grade-rows;
+                state: App.reg-state;
+                row-clicked(a) => { App.reg-grade-student-clicked(a); }
             }
         }
     }

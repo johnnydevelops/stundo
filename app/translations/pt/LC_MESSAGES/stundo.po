@@ -1,106 +1,114 @@
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: pt\n"
 
-#: app/ui/app.slint:172
+#: app/ui/app.slint:173
 msgid "Today | My timetable"
 msgstr "Hoje | O meu horário"
 
-#: app/ui/app.slint:342 app/ui/app.slint:757 app/ui/app.slint:889
-#: app/ui/app.slint:342 app/ui/app.slint:757 app/ui/app.slint:889 app/ui/strings.slint:165
+#: app/ui/app.slint:343 app/ui/app.slint:764 app/ui/app.slint:896
+#: app/ui/app.slint:343 app/ui/app.slint:764 app/ui/app.slint:896 app/ui/strings.slint:165
 msgid "Homework"
 msgstr "TPC"
 
-#: app/ui/app.slint:348 app/ui/app.slint:759
+#: app/ui/app.slint:349 app/ui/app.slint:766 app/ui/register.slint:196
 msgid "Exams"
 msgstr "Testes"
 
-#: app/ui/app.slint:355 app/ui/app.slint:618 app/ui/app.slint:758
+#: app/ui/app.slint:356 app/ui/app.slint:625 app/ui/app.slint:765
 msgid "Class register"
 msgstr "Livro de ponto"
 
-#: app/ui/app.slint:362 app/ui/app.slint:760
+#: app/ui/app.slint:363 app/ui/app.slint:767 app/ui/register.slint:73
 msgid "Grades"
 msgstr "Notas"
 
-#: app/ui/app.slint:367 app/ui/app.slint:753
+#: app/ui/app.slint:368 app/ui/app.slint:760
 msgid "Lesson topics"
 msgstr "Sumários"
 
-#: app/ui/app.slint:376 app/ui/app.slint:761
+#: app/ui/app.slint:377 app/ui/strings.slint:175
+msgid "Absences of my class"
+msgstr "Faltas da minha turma"
+
+#: app/ui/app.slint:383 app/ui/app.slint:768
 msgid "My absences"
 msgstr "As minhas faltas"
 
-#: app/ui/app.slint:381 app/ui/app.slint:754
+#: app/ui/app.slint:388 app/ui/app.slint:761
 msgid "Office hours"
 msgstr "Horário de atendimento"
 
-#: app/ui/app.slint:387 app/ui/app.slint:762
+#: app/ui/app.slint:394 app/ui/app.slint:769
 msgid "Class services"
 msgstr "Tarefas da turma"
 
-#: app/ui/app.slint:392 app/ui/app.slint:763
+#: app/ui/app.slint:399 app/ui/app.slint:770
 msgid "Messages"
 msgstr "Mensagens"
 
-#: app/ui/app.slint:397 app/ui/app.slint:764 app/ui/strings.slint:61
+#: app/ui/app.slint:404 app/ui/app.slint:771 app/ui/strings.slint:61
 msgid "Messages of the day"
 msgstr "Mensagens do dia"
 
-#: app/ui/app.slint:405 app/ui/app.slint:755
+#: app/ui/app.slint:412 app/ui/app.slint:762
 msgid "School calendar"
 msgstr "Calendário escolar"
 
-#: app/ui/app.slint:410 app/ui/app.slint:756
+#: app/ui/app.slint:417 app/ui/app.slint:763
 msgid "Free rooms"
 msgstr "Salas livres"
 
-#: app/ui/app.slint:504 app/ui/pages.slint:346
+#: app/ui/app.slint:511 app/ui/pages.slint:346
 msgid "Settings"
 msgstr "Definições"
 
-#: app/ui/app.slint:509
+#: app/ui/app.slint:516
 msgid "Add account"
 msgstr "Adicionar conta"
 
-#: app/ui/app.slint:532 app/ui/strings.slint:111
+#: app/ui/app.slint:539 app/ui/strings.slint:111
 msgid "Version"
 msgstr "Versão"
 
-#: app/ui/app.slint:539 app/ui/strings.slint:112
+#: app/ui/app.slint:546 app/ui/strings.slint:112
 msgid "License"
 msgstr "Licença"
 
-#: app/ui/app.slint:547 app/ui/strings.slint:114
+#: app/ui/app.slint:554 app/ui/strings.slint:114
 msgid "Stundo is not affiliated with Untis GmbH."
 msgstr "O Stundo não tem qualquer ligação à Untis GmbH."
 
-#: app/ui/app.slint:556
+#: app/ui/app.slint:563
 msgid "Sign out"
 msgstr "Terminar sessão"
 
-#: app/ui/app.slint:852 app/ui/pages.slint:123
+#: app/ui/app.slint:859 app/ui/pages.slint:123
 msgid "Grade calculator"
 msgstr "Calculadora de notas"
 
-#: app/ui/app.slint:894
+#: app/ui/app.slint:901
 msgid "This lesson"
 msgstr "Esta aula"
 
-#: app/ui/app.slint:894
+#: app/ui/app.slint:901
 msgid "Pending"
 msgstr "Por fazer"
 
-#: app/ui/app.slint:921 app/ui/strings.slint:58
+#: app/ui/app.slint:928 app/ui/strings.slint:58
 msgid "No homework"
 msgstr "Sem TPC"
 
-#: app/ui/app.slint:927
+#: app/ui/app.slint:934
 msgid "There is no homework for this lesson"
 msgstr "Não há TPC para esta aula"
 
-#: app/ui/app.slint:927
+#: app/ui/app.slint:934
 msgid "There is no open homework for this subject"
 msgstr "Não há TPC por fazer nesta disciplina"
+
+#: app/ui/excuses.slint:24
+msgid "Tap an absence to change whether it is excused."
+msgstr "Toca numa falta para mudar se está justificada."
 
 #: app/ui/login.slint:32
 msgid "Find your school to sign in."
@@ -290,21 +298,45 @@ msgstr "Daqui a 2 semanas"
 msgid "Give homework"
 msgstr "Marcar TPC"
 
-#: app/ui/register.slint:208
+#: app/ui/register.slint:211
+msgid "Exam name"
+msgstr "Nome do teste"
+
+#: app/ui/register.slint:214
+msgid "Topics (optional)"
+msgstr "Conteúdos (opcional)"
+
+#: app/ui/register.slint:217
+msgid "Plan exam"
+msgstr "Marcar teste"
+
+#: app/ui/register.slint:241
 msgid "No entries for this lesson"
 msgstr "Sem registos nesta aula"
 
-#: app/ui/register.slint:220
+#: app/ui/register.slint:253
 msgid "New entry"
 msgstr "Novo registo"
 
-#: app/ui/register.slint:233
+#: app/ui/register.slint:266
 msgid "Note (optional)"
 msgstr "Observação (opcional)"
 
-#: app/ui/register.slint:236
+#: app/ui/register.slint:269
 msgid "Add entry"
 msgstr "Adicionar registo"
+
+#: app/ui/register.slint:303
+msgid "Remove mark"
+msgstr "Remover nota"
+
+#: app/ui/register.slint:317
+msgid "You can't enter grades for this lesson."
+msgstr "Não podes lançar notas nesta aula."
+
+#: app/ui/register.slint:327
+msgid "New column today"
+msgstr "Nova coluna hoje"
 
 #: app/ui/strings.slint:7 app/ui/strings.slint:10
 msgid "%wd, %mon %d"

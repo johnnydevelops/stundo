@@ -15,6 +15,7 @@ pub mod models;
 pub mod qr;
 pub mod sso;
 pub mod teacher;
+pub mod teacher_web;
 mod wire;
 
 use std::sync::Arc;

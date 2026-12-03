@@ -6,6 +6,16 @@
 
 use super::*;
 use untis_core::teacher::{EventDraft, LessonHomework, LessonRegister, TeacherData, ymd};
+use untis_core::teacher_web::{ExamWizard, GradeDraft, TeacherExam};
+
+/// The lesson (Unterricht) id of the open lesson, from its detail.
+fn lesson_id() -> Option<i64> {
+    st(|s| {
+        let (_, detail) = s.lesson.as_ref()?;
+        let l = detail.as_ref()?.calendar_entries.first()?.lesson.as_ref()?.lesson_id;
+        (l > 0).then_some(l)
+    })
+}
 
 /// What a student's row shows.
 #[derive(Clone, Copy, PartialEq)]
@@ -168,13 +178,51 @@ fn load() {
         app.set_reg_state(s);
     });
     let need_td = st(|s| s.teacher_data.is_none());
+    // UI state is per thread (the UI thread): read it before going to the runtime.
+    let lesson_id = lesson_id();
+    let span = lesson().map(|(_, s, e)| (s, e));
     runtime().spawn(async move {
         let handle = client();
         let mut guard = handle.lock().await;
         let result = match ensure(&mut guard).await {
             Ok(c) => {
                 let td = if need_td { c.teacher_data().await.ok() } else { None };
-                c.lesson_register(&ids).await.map(|r| (td, r))
+                match c.lesson_register(&ids).await {
+                    Ok(r) => {
+                        // Grade book, exams and the exam form are optional extras: a
+                        // school without them (or a right missing) leaves them empty.
+                        // The lesson id is in the lesson detail; a cached detail from an
+                        // older version may lack it, so fetch it then.
+                        let mut lid = lesson_id.or_else(|| r.homework.first().map(|h| h.lesson_id)).filter(|l| *l > 0);
+                        if let (None, Some((s, e))) = (lid, span) {
+                            let (kind, id) = tt_element(c);
+                            lid = c
+                                .lesson_detail(kind, id, s, e)
+                                .await
+                                .ok()
+                                .and_then(|d| d.calendar_entries.first()?.lesson.as_ref().map(|l| l.lesson_id))
+                                .filter(|l| *l > 0);
+                        }
+                        let book = match lid {
+                            Some(l) => c.grade_book(l).await.ok(),
+                            None => None,
+                        };
+                        let (exams, wizard) = match span {
+                            Some((s, e)) => (
+                                c.teacher_exams(s.date(), s.date())
+                                    .await
+                                    .unwrap_or_default()
+                                    .into_iter()
+                                    .filter(|x| x.start.is_some_and(|xs| xs < e) && x.end.is_some_and(|xe| xe > s))
+                                    .collect(),
+                                c.exam_wizard(ids[0], s, e).await.ok(),
+                            ),
+                            None => (Vec::new(), None),
+                        };
+                        Ok((td, r, book, exams, wizard))
+                    }
+                    Err(e) => Err(e),
+                }
             }
             Err(e) => Err(e),
         };
@@ -184,14 +232,22 @@ fn load() {
             let mut s = app.get_reg_state();
             s.loading = false;
             match result {
-                Ok((td, reg)) => {
+                Ok((td, reg, book, exams, wizard)) => {
                     st(|s| {
                         if td.is_some() {
                             s.teacher_data = td;
                         }
                         s.register = Some(reg);
+                        if s.grade_book.as_ref().map(|b| b.lesson_id) != book.as_ref().map(|b| b.lesson_id) {
+                            s.grade_col = 0;
+                        }
+                        s.grade_book = book;
+                        s.lesson_exams = exams;
+                        s.exam_wizard = wizard;
                     });
                     refresh(ui);
+                    refresh_grades(ui);
+                    refresh_exams(ui);
                 }
                 Err(e) => s.error = ss(error_text(&e, &tr(ui))),
             }
@@ -301,8 +357,11 @@ pub fn wire(ui: &AppWindow) {
             2 => 14,
             _ => 7,
         };
-        // The lesson (Unterricht) id comes with homework already given in it.
-        let lesson_id = st(|s| s.register.as_ref().and_then(|r| r.homework.first()).map(|h| h.lesson_id)).unwrap_or(0);
+        // The lesson (Unterricht) id: from the lesson detail, else from homework already
+        // given in this lesson.
+        let lesson_id = lesson_id()
+            .or_else(|| st(|s| s.register.as_ref().and_then(|r| r.homework.first()).map(|h| h.lesson_id)))
+            .unwrap_or(0);
         let hw = LessonHomework {
             lesson_id,
             start_date: ymd(start.date()),
@@ -339,4 +398,369 @@ pub fn wire(ui: &AppWindow) {
         };
         change(move |c| Box::pin(async move { c.delete_event(&draft).await }));
     });
+}
+
+// ---------------------------------------------------------------------------
+// Grades
+// ---------------------------------------------------------------------------
+
+fn refresh_grades(ui: &AppWindow) {
+    let app = ui.global::<App>();
+    let (book, col, student) = st(|s| (s.grade_book.clone(), s.grade_col, s.grade_student));
+    let Some(book) = book else {
+        app.set_reg_can_grade(false);
+        app.set_reg_grade_columns(model(vec![]));
+        app.set_reg_grade_rows(model(vec![]));
+        app.set_reg_grade_student(ss(""));
+        return;
+    };
+    app.set_reg_can_grade(book.can_create || book.can_write);
+    let tr = tr(ui);
+    app.set_reg_grade_columns(model(
+        book.columns
+            .iter()
+            .map(|c| {
+                let date = chrono::NaiveDate::parse_from_str(&c.date.to_string(), "%Y%m%d").map(|d| tr.date(d)).unwrap_or_default();
+                ss(if date.is_empty() { c.name.clone() } else { format!("{} · {}", c.name, date) })
+            })
+            .collect(),
+    ));
+    let col = col.min(book.columns.len().saturating_sub(1));
+    app.set_reg_grade_column(col as i32);
+    let column = book.columns.get(col);
+    app.set_reg_grade_rows(model(
+        book.students
+            .iter()
+            .enumerate()
+            .map(|(i, s)| {
+                let mut r = features::blank_row();
+                r.title = ss(&s.name);
+                r.action = if book.can_write || book.can_create { i as i32 } else { -1 };
+                if let Some(cell) = column.and_then(|c| book.cell(s.id, &c.key)) {
+                    r.badge = ss(&cell.mark);
+                    r.tone = Tone::Info;
+                }
+                r
+            })
+            .collect(),
+    ));
+    let schema = column.and_then(|c| book.schema(c.mark_schema_id)).or_else(|| book.schema(book.default_mark_schema_id));
+    app.set_reg_grade_marks(model(schema.map(|s| s.marks.iter().map(|m| ss(&m.name)).collect()).unwrap_or_default()));
+    app.set_reg_grade_types(model(book.exam_types.iter().map(|t| ss(&t.name)).collect()));
+    app.set_reg_grade_student(ss(student.and_then(|i| book.students.get(i)).map(|s| s.name.clone()).unwrap_or_default()));
+}
+
+/// Saves the chosen mark for the selected student in the selected column.
+fn save_mark(mark_index: usize) {
+    let Some((ids, start, _)) = lesson() else { return };
+    let (book, col, student) = st(|s| (s.grade_book.clone(), s.grade_col, s.grade_student));
+    let (Some(book), Some(si)) = (book, student) else { return };
+    let (Some(st_), Some(column)) = (book.students.get(si), book.columns.get(col)) else { return };
+    let Some(schema) = book.schema(column.mark_schema_id) else { return };
+    let Some(mark) = schema.marks.get(mark_index) else { return };
+    let existing = book.cell(st_.id, &column.key).map(|c| c.grade_id).unwrap_or(-1);
+    let date = chrono::NaiveDate::parse_from_str(&column.date.to_string(), "%Y%m%d").unwrap_or(start.date());
+    let draft = GradeDraft {
+        grade_id: existing,
+        lesson_id: book.lesson_id,
+        period_id: ids[0],
+        student_id: st_.id,
+        exam_id: column.exam_id,
+        exam_type_id: column.exam_type_id,
+        mark_schema_id: schema.id,
+        mark_id: mark.id,
+        text: String::new(),
+        date,
+    };
+    st(|s| s.grade_student = None);
+    change(move |c| Box::pin(async move { c.save_grade(&draft).await }));
+}
+
+// ---------------------------------------------------------------------------
+// Exams
+// ---------------------------------------------------------------------------
+
+fn refresh_exams(ui: &AppWindow) {
+    let app = ui.global::<App>();
+    let (exams, wizard) = st(|s| (s.lesson_exams.clone(), s.exam_wizard.clone()));
+    app.set_reg_exams(model(
+        exams
+            .iter()
+            .map(|e: &TeacherExam| {
+                let mut r = features::blank_row();
+                r.meta = ss(match (e.start, e.end) {
+                    (Some(s), Some(x)) => format!("{} · {}–{}", e.type_name, views::hm(s.time()), views::hm(x.time())),
+                    _ => e.type_name.clone(),
+                });
+                r.title = ss(&e.name);
+                r.subtitle = ss(&e.text);
+                r.checkable = e.can_delete && !e.from_untis;
+                r
+            })
+            .collect(),
+    ));
+    let types: Vec<slint::SharedString> = wizard.as_ref().map(|w: &ExamWizard| w.exam_types.iter().map(|t| ss(&t.name)).collect()).unwrap_or_default();
+    app.set_reg_can_exam(!types.is_empty());
+    app.set_reg_exam_types(model(types));
+}
+
+// ---------------------------------------------------------------------------
+// Excuses (class teachers)
+// ---------------------------------------------------------------------------
+
+/// Teacher master data, loaded once after sign-in (class teacher: excuses menu item).
+pub fn load_teacher_data() {
+    if st(|s| s.teacher_data.is_some()) {
+        with_ui_now(|ui| {
+            let ct = st(|s| s.teacher_data.as_ref().is_some_and(|t| !t.class_ids.is_empty()));
+            ui.global::<App>().set_class_teacher(ct);
+        });
+        return;
+    }
+    runtime().spawn(async move {
+        let handle = client();
+        let mut guard = handle.lock().await;
+        let td = match ensure(&mut guard).await {
+            Ok(c) => c.teacher_data().await.ok(),
+            Err(_) => None,
+        };
+        drop(guard);
+        on_ui(move |ui| {
+            let ct = td.as_ref().is_some_and(|t| !t.class_ids.is_empty());
+            if let Some(t) = &td {
+                let person = st(|s| {
+                    s.app_data.as_ref().and_then(|a| a.user.as_ref()).and_then(|u| u.person.as_ref()).map(|p| p.display_name.clone())
+                });
+                views::set_own_teacher([Some(t.display_name.clone()), person].into_iter().flatten().collect());
+                // Redraw the timetable cells with classes instead of the own name.
+                crate::show_view("today", false);
+            }
+            if td.is_some() {
+                st(|s| s.teacher_data = td);
+            }
+            ui.global::<App>().set_class_teacher(ct);
+        });
+    });
+}
+
+const EXCUSE_DAYS: u64 = 28;
+
+fn load_excuses() {
+    let Some(class) = st(|s| s.teacher_data.as_ref().and_then(|t| t.class_ids.first().copied())) else { return };
+    with_ui_now(|ui| {
+        let app = ui.global::<App>();
+        let mut s = app.get_excuses_state();
+        s.loading = true;
+        s.error = ss("");
+        app.set_excuses_state(s);
+    });
+    let end = today();
+    let start = end - chrono::Days::new(EXCUSE_DAYS);
+    runtime().spawn(async move {
+        let handle = client();
+        let mut guard = handle.lock().await;
+        let result = match ensure(&mut guard).await {
+            Ok(c) => c.class_absences(class, start, end).await,
+            Err(e) => Err(e),
+        };
+        drop(guard);
+        on_ui(move |ui| {
+            let app = ui.global::<App>();
+            let mut s = app.get_excuses_state();
+            s.loading = false;
+            match result {
+                Ok(c) => {
+                    st(|s| s.class_absences = Some(c));
+                    refresh_excuses(ui);
+                }
+                Err(e) => s.error = ss(error_text(&e, &tr(ui))),
+            }
+            app.set_excuses_state(s);
+        });
+    });
+}
+
+fn refresh_excuses(ui: &AppWindow) {
+    let tr = tr(ui);
+    let app = ui.global::<App>();
+    let (data, td) = st(|s| (s.class_absences.clone(), s.teacher_data.clone()));
+    let Some(data) = data else { return };
+    let statuses = td.map(|t| t.excuse_statuses).unwrap_or_default();
+    let mut last_day = String::new();
+    let rows: Vec<Row> = data
+        .absences
+        .iter()
+        .enumerate()
+        .map(|(i, a)| {
+            let mut r = features::blank_row();
+            let (s, e) = (a.start(), a.end());
+            let day = s.map(|s| tr.date(s.date())).unwrap_or_default();
+            if day != last_day {
+                r.section = ss(&day);
+                last_day = day;
+            }
+            let name = data
+                .students
+                .iter()
+                .find(|x| x.id == a.student_id)
+                .map(|x| format!("{} {}", x.first_name, x.last_name))
+                .unwrap_or_default();
+            r.title = ss(name);
+            r.meta = ss(match (s, e) {
+                (Some(s), Some(e)) => format!("{}–{}", views::hm(s.time()), views::hm(e.time())),
+                _ => String::new(),
+            });
+            r.subtitle = ss(&a.absence_reason);
+            let status = a.excuse.as_ref().map(|x| x.excuse_status_id).unwrap_or(0);
+            let st_ = statuses.iter().find(|x| x.id == status);
+            r.badge = ss(st_.map(|x| x.long_name.clone()).unwrap_or_default());
+            r.tone = match st_ {
+                Some(x) if x.excused => Tone::Good,
+                Some(_) if a.excused => Tone::Good,
+                Some(x) if x.name.contains("offen") || x.long_name.to_lowercase().contains("open") => Tone::Info,
+                Some(_) => Tone::Bad,
+                None => Tone::Info,
+            };
+            r.action = i as i32;
+            r
+        })
+        .collect();
+    app.set_excuse_rows(model(rows));
+}
+
+pub fn wire_more(ui: &AppWindow) {
+    let app = ui.global::<App>();
+    app.on_reg_grade_select_column(|i| {
+        st(|s| {
+            s.grade_col = i.max(0) as usize;
+            s.grade_student = None;
+        });
+        with_ui_now(refresh_grades);
+    });
+    app.on_reg_grade_student_clicked(|i| {
+        st(|s| s.grade_student = if s.grade_student == Some(i as usize) { None } else { Some(i as usize) });
+        with_ui_now(refresh_grades);
+    });
+    app.on_reg_grade_set_mark(|i| save_mark(i.max(0) as usize));
+    app.on_reg_grade_remove(|| {
+        let (book, col, student) = st(|s| (s.grade_book.clone(), s.grade_col, s.grade_student));
+        let Some(id) = book.and_then(|b| {
+            let s = b.students.get(student?)?;
+            Some(b.cell(s.id, &b.columns.get(col)?.key)?.grade_id)
+        }) else { return };
+        st(|s| s.grade_student = None);
+        change(move |c| Box::pin(async move { c.delete_grade(id).await }));
+    });
+    app.on_reg_grade_new_column(|i| {
+        // A column persists with its first grade: add it locally until then.
+        let Some((_, start, _)) = lesson() else { return };
+        st(|s| {
+            let Some(b) = s.grade_book.as_mut() else { return };
+            let Some(t) = b.exam_types.get(i.max(0) as usize).cloned() else { return };
+            let schema = if t.mark_schema_id > 0 { t.mark_schema_id } else { b.default_mark_schema_id };
+            let date: i64 = start.date().format("%Y%m%d").to_string().parse().unwrap_or(0);
+            b.columns.push(untis_core::teacher_web::GradeColumn {
+                key: format!("0_{}_{}_{}", t.id, schema, b.columns.len()),
+                name: t.name.clone(),
+                exam_id: -1,
+                exam_type_id: t.id,
+                mark_schema_id: schema,
+                date,
+            });
+            s.grade_col = b.columns.len() - 1;
+            s.grade_student = None;
+        });
+        with_ui_now(refresh_grades);
+    });
+    app.on_reg_create_exam(|name, text| {
+        let Some(wizard) = st(|s| s.exam_wizard.clone()) else { return };
+        let idx = with_ui_now(|ui| ui.global::<App>().get_reg_exam_type()).unwrap_or(0).max(0) as usize;
+        let type_id = wizard.exam_types.get(idx).map(|t| t.id).unwrap_or(-1);
+        let (name, text) = (name.to_string(), text.to_string());
+        change(move |c| Box::pin(async move { c.create_exam(&wizard, &name, type_id, &text).await }));
+    });
+    app.on_reg_delete_exam(|i| {
+        let Some(id) = st(|s| s.lesson_exams.get(i as usize).map(|e| e.id)) else { return };
+        change(move |c| Box::pin(async move { c.delete_exam(id).await }));
+    });
+    app.on_open_excuses(|| {
+        with_ui_now(|ui| {
+            let app = ui.global::<App>();
+            app.set_excuses_title(ss(&tr(ui).class_absences_title));
+            app.set_excuse_rows(model(vec![]));
+            app.set_screen(Screen::Excuses);
+        });
+        load_excuses();
+    });
+    app.on_excuses_reload(load_excuses);
+    app.on_excuse_clicked(|i| {
+        let (data, td) = st(|s| (s.class_absences.clone(), s.teacher_data.clone()));
+        let (Some(data), Some(td)) = (data, td) else { return };
+        let Some(a) = data.absences.get(i as usize) else { return };
+        let statuses: Vec<_> = td.excuse_statuses.iter().filter(|s| s.active).collect();
+        if statuses.is_empty() {
+            return;
+        }
+        let current = a.excuse.as_ref().map(|x| x.excuse_status_id).unwrap_or(0);
+        let next = statuses
+            .iter()
+            .position(|s| s.id == current)
+            .map(|p| statuses[(p + 1) % statuses.len()])
+            .unwrap_or(statuses[0])
+            .id;
+        let id = a.id;
+        let text = a.excuse.as_ref().map(|x| x.text.clone()).unwrap_or_default();
+        runtime().spawn(async move {
+            let handle = client();
+            let mut guard = handle.lock().await;
+            let r = match ensure(&mut guard).await {
+                Ok(c) => c.excuse_absence(id, next, &text).await,
+                Err(e) => Err(e),
+            };
+            drop(guard);
+            on_ui(move |ui| {
+                if let Err(e) = r {
+                    let app = ui.global::<App>();
+                    let mut s = app.get_excuses_state();
+                    s.error = ss(error_text(&e, &tr(ui)));
+                    app.set_excuses_state(s);
+                }
+            });
+            let _ = slint::invoke_from_event_loop(load_excuses);
+        });
+    });
+}
+
+/// The exams list: a teacher's own exams (as the list's `Exam` rows), else the
+/// student's.
+pub async fn exams_for(
+    c: &mut Client,
+    teacher: bool,
+    start: chrono::NaiveDate,
+    end: chrono::NaiveDate,
+) -> untis_core::Result<Vec<untis_core::Exam>> {
+    if !teacher {
+        return c.exams(start, end).await;
+    }
+    Ok(c.teacher_exams(start, end)
+        .await?
+        .into_iter()
+        .filter_map(|e| {
+            let (s, x) = (e.start?, e.end?);
+            Some(untis_core::Exam {
+                id: e.id,
+                exam_date: s.date(),
+                start_time: s.time(),
+                end_time: x.time(),
+                exam_type: e.type_name,
+                name: e.name,
+                subject: e.subject,
+                text: e.text,
+                grade: String::new(),
+                teachers: Vec::new(),
+                rooms: Vec::new(),
+                student_class: e.classes,
+            })
+        })
+        .collect())
 }

@@ -3,7 +3,7 @@
 //! what the user changes (attendance, Lehrstoff, homework, entries) is kept in memory
 //! for the session.
 
-use chrono::{Local, NaiveDate, NaiveDateTime, Timelike};
+use chrono::{Datelike, Local, NaiveDate, NaiveDateTime, Timelike};
 use serde_json::{Value, json};
 
 use super::{
@@ -214,6 +214,7 @@ pub(super) fn base_register(l: &Lesson) -> LessonRegister {
                 absence_reason: "krank".into(),
                 excused: over && roll(l.date, l.salt() + 30) < 0.6,
                 text: String::new(),
+                excuse: None,
             });
         }
         if roll(l.date, l.salt() + 12) < 0.3 {
@@ -228,6 +229,7 @@ pub(super) fn base_register(l: &Lesson) -> LessonRegister {
                     absence_reason: "verspätet".into(),
                     excused: false,
                     text: String::new(),
+                    excuse: None,
                 });
             }
         }
@@ -323,6 +325,7 @@ impl super::Demo {
             absence_reason: "krank".into(),
             excused: false,
             text: String::new(),
+            excuse: None,
         };
         reg.absences.retain(|x| x.student_id != student_id);
         reg.absences.push(a.clone());
@@ -347,6 +350,7 @@ impl super::Demo {
             absence_reason: "verspätet".into(),
             excused: false,
             text: String::new(),
+            excuse: None,
         };
         reg.absences.retain(|x| x.student_id != student_id);
         reg.absences.push(a.clone());
@@ -415,6 +419,263 @@ impl super::Demo {
         for reg in self.registers.values_mut() {
             reg.events.retain(|x| x.id != e.id);
         }
+        Ok(())
+    }
+}
+
+
+// ---------------------------------------------------------------------------
+// Grade book, exams, excuses
+// ---------------------------------------------------------------------------
+
+use crate::teacher::{ClassAbsences, Excuse};
+use crate::teacher_web::{
+    ExamTypeRef, ExamWizard, GradeBook, GradeCell, GradeColumn, GradeDraft, GradeStudent, MarkRef,
+    MarkSchema, TeacherExam,
+};
+
+/// What the user changed in this session (grade books, exams, excuses).
+#[derive(Default)]
+pub(super) struct TeacherState {
+    books: std::collections::HashMap<i64, GradeBook>,
+    created_exams: Vec<TeacherExam>,
+    deleted_exams: Vec<i64>,
+    /// absence id -> (excuse status id, text)
+    excuses: std::collections::HashMap<i64, (i64, String)>,
+}
+
+const EXAM_TYPES: [(i64, &str); 3] = [(1, "Schularbeit"), (2, "Test"), (3, "Mitarbeit")];
+
+fn mark_schema() -> MarkSchema {
+    MarkSchema {
+        id: 1,
+        name: "Noten 1–6".into(),
+        marks: (1..=6).map(|m| MarkRef { id: m, name: m.to_string() }).collect(),
+    }
+}
+
+fn kid_of_lesson(lesson_id: i64) -> Option<&'static Kid> {
+    let slot = lesson_id / 100;
+    KIDS.iter().chain(OTHER_CLASSES.iter()).find(|k| k.slot == slot)
+}
+
+fn yyyymmdd(d: NaiveDate) -> i64 {
+    d.format("%Y%m%d").to_string().parse().unwrap_or(0)
+}
+
+/// The grade book as the school year so far would have it.
+fn base_book(lesson_id: i64, today: NaiveDate) -> Option<GradeBook> {
+    let kid = kid_of_lesson(lesson_id)?;
+    let students = students(kid);
+    // School days: back to Friday from a weekend.
+    let weekday = |d: NaiveDate| match d.weekday() {
+        chrono::Weekday::Sat => d - chrono::Days::new(1),
+        chrono::Weekday::Sun => d - chrono::Days::new(2),
+        _ => d,
+    };
+    let d1 = weekday(today - chrono::Days::new(40));
+    let d2 = weekday(today - chrono::Days::new(18));
+    let columns = vec![
+        GradeColumn { key: format!("e{lesson_id}1"), name: "Schularbeit 1".into(), exam_id: lesson_id * 10 + 1, exam_type_id: 1, mark_schema_id: 1, date: yyyymmdd(d1) },
+        GradeColumn { key: format!("t{lesson_id}2"), name: "Test".into(), exam_id: -1, exam_type_id: 2, mark_schema_id: 1, date: yyyymmdd(d2) },
+        GradeColumn { key: format!("m{lesson_id}3"), name: "Mitarbeit".into(), exam_id: -1, exam_type_id: 3, mark_schema_id: 1, date: yyyymmdd(today) },
+    ];
+    let mut cells = Vec::new();
+    for (si, st) in students.iter().enumerate() {
+        for (ci, c) in columns.iter().enumerate() {
+            // The newest column is still being filled in.
+            if ci == 2 && si % 3 != 0 {
+                continue;
+            }
+            let r = roll(d1, (lesson_id as u64) * 131 + si as u64 * 17 + ci as u64);
+            let mark = 1 + (r * r * 5.0) as i64 % 6 + (si as i64 % 2);
+            let mark = mark.clamp(1, 6);
+            cells.push(GradeCell {
+                student_id: st.id,
+                column: c.key.clone(),
+                grade_id: 400_000 + lesson_id * 1000 + si as i64 * 10 + ci as i64,
+                mark_id: mark,
+                mark: mark.to_string(),
+            });
+        }
+    }
+    Some(GradeBook {
+        lesson_id,
+        period_id: super::school_year(today).0.format("%Y").to_string().parse().unwrap_or(0),
+        columns,
+        students: students
+            .iter()
+            .map(|s| GradeStudent { id: s.id, name: format!("{}, {}", s.last_name, s.first_name) })
+            .collect(),
+        cells,
+        mark_schemas: vec![mark_schema()],
+        exam_types: EXAM_TYPES.iter().map(|(id, n)| ExamTypeRef { id: *id, name: (*n).into(), mark_schema_id: 1 }).collect(),
+        default_mark_schema_id: 1,
+        can_create: true,
+        can_write: true,
+        can_delete: true,
+    })
+}
+
+/// Demo absences of 10b: one or two a school day, older ones mostly excused.
+fn class_absences_base(start: NaiveDate, end: NaiveDate, today: NaiveDate) -> ClassAbsences {
+    let kid = &KIDS[0];
+    let students = students(kid);
+    let mut absences = Vec::new();
+    for d in days(start, end) {
+        let lessons = lessons_on(d, kid);
+        let (Some(first), Some(last)) = (lessons.first(), lessons.last()) else { continue };
+        if d > today {
+            continue;
+        }
+        for n in 0..(1 + (roll(d, 71) * 2.0) as u64) {
+            let st = pick(&students, d, 80 + n);
+            if absences.iter().any(|a: &StudentAbsence| a.student_id == st.id && a.start_date_time.starts_with(&ymd(d))) {
+                continue;
+            }
+            let old = (today - d).num_days() > 7;
+            let excused = old && roll(d, 90 + n) < 0.8;
+            absences.push(StudentAbsence {
+                id: 900_000 + yyyymmdd(d) % 1_000_000 * 10 + n as i64,
+                student_id: st.id,
+                start_date_time: dt_minutes(at(d, first.start())),
+                end_date_time: dt_minutes(at(d, last.end())),
+                absence_reason_id: 1,
+                absence_reason: "krank".into(),
+                excused,
+                text: String::new(),
+                excuse: Some(Excuse { excuse_status_id: if excused { 1 } else if old { 2 } else { 3 }, text: String::new() }),
+            });
+        }
+    }
+    absences.sort_by(|a, b| b.start_date_time.cmp(&a.start_date_time));
+    ClassAbsences { students, absences }
+}
+
+impl super::Demo {
+    pub(super) fn book(&mut self, lesson_id: i64) -> Result<GradeBook> {
+        if !self.teacher {
+            return Err(Error::Unsupported);
+        }
+        let today = self.today;
+        if !self.tstate.books.contains_key(&lesson_id) {
+            let b = base_book(lesson_id, today).ok_or(Error::Unsupported)?;
+            self.tstate.books.insert(lesson_id, b);
+        }
+        Ok(self.tstate.books[&lesson_id].clone())
+    }
+
+    pub(super) fn grade_save(&mut self, g: &GradeDraft) -> Result<()> {
+        self.book(g.lesson_id)?;
+        let new_id = 800_000 + self.next_id();
+        let book = self.tstate.books.get_mut(&g.lesson_id).ok_or(Error::Unsupported)?;
+        let mark = book.schema(g.mark_schema_id).and_then(|s| s.marks.iter().find(|m| m.id == g.mark_id)).map(|m| m.name.clone()).unwrap_or_default();
+        let date = yyyymmdd(g.date);
+        // Like the server: a grade goes into its exam's column, else the column of its
+        // type and date; a new combination makes a new column.
+        let key = match book.columns.iter().find(|c| if g.exam_id > 0 { c.exam_id == g.exam_id } else { c.exam_id <= 0 && c.exam_type_id == g.exam_type_id && c.date == date }) {
+            Some(c) => c.key.clone(),
+            None => {
+                let key = format!("n{}", new_id);
+                let name = EXAM_TYPES.iter().find(|t| t.0 == g.exam_type_id).map(|t| t.1).unwrap_or("Note").to_string();
+                book.columns.push(GradeColumn { key: key.clone(), name, exam_id: -1, exam_type_id: g.exam_type_id, mark_schema_id: g.mark_schema_id, date });
+                key
+            }
+        };
+        book.cells.retain(|c| !(c.grade_id == g.grade_id && g.grade_id > 0) && !(c.student_id == g.student_id && c.column == key));
+        book.cells.push(GradeCell { student_id: g.student_id, column: key, grade_id: if g.grade_id > 0 { g.grade_id } else { new_id }, mark_id: g.mark_id, mark });
+        Ok(())
+    }
+
+    pub(super) fn grade_delete(&mut self, grade_id: i64) -> Result<()> {
+        for b in self.tstate.books.values_mut() {
+            b.cells.retain(|c| c.grade_id != grade_id);
+        }
+        Ok(())
+    }
+
+    pub(super) fn exams_of_teacher(&mut self, start: NaiveDate, end: NaiveDate) -> Result<Vec<TeacherExam>> {
+        if !self.teacher {
+            return Err(Error::Unsupported);
+        }
+        let mut v: Vec<TeacherExam> = days(start, end)
+            .flat_map(lessons_of_teacher)
+            .filter(|l| l.is_exam())
+            .map(|l| TeacherExam {
+                id: l.id(l.first_period),
+                name: format!("Klassenarbeit {}", l.subj().long),
+                text: l.topic().into(),
+                start: Some(at(l.date, l.start())),
+                end: Some(at(l.date, l.end())),
+                type_name: "Schularbeit".into(),
+                subject: l.subj().short.into(),
+                classes: vec![l.kid.class_name.into()],
+                can_edit: true,
+                can_delete: true,
+                from_untis: false,
+            })
+            .collect();
+        v.extend(self.tstate.created_exams.iter().filter(|e| e.start.is_some_and(|s| s.date() >= start && s.date() <= end)).cloned());
+        v.retain(|e| !self.tstate.deleted_exams.contains(&e.id));
+        v.sort_by_key(|e| e.start);
+        Ok(v)
+    }
+
+    pub(super) fn wizard(&mut self, period_id: i64) -> Result<ExamWizard> {
+        if !self.teacher {
+            return Err(Error::Unsupported);
+        }
+        let l = lesson_by_period(period_id).ok_or(Error::Unsupported)?;
+        Ok(ExamWizard {
+            exam: json!({
+                "examId": -1, "examName": "", "examText": "",
+                "examStart": at(l.date, l.start()).format("%Y-%m-%dT%H:%M:%S").to_string(),
+                "examEnd": at(l.date, l.end()).format("%Y-%m-%dT%H:%M:%S").to_string(),
+                "subject": { "shortName": l.subj().short, "displayName": l.subj().long },
+                "classes": [{ "shortName": l.kid.class_name }],
+            }),
+            exam_types: EXAM_TYPES.iter().map(|(id, n)| ExamTypeRef { id: *id, name: (*n).into(), mark_schema_id: 1 }).collect(),
+        })
+    }
+
+    pub(super) fn exam_create(&mut self, w: &ExamWizard, name: &str, type_id: i64, text: &str) -> Result<()> {
+        let id = 950_000 + self.next_id();
+        let mut e = crate::teacher_web::exam_from(&w.exam);
+        e.id = id;
+        e.name = name.trim().into();
+        e.text = text.trim().into();
+        e.type_name = EXAM_TYPES.iter().find(|t| t.0 == type_id).map(|t| t.1.to_string()).unwrap_or_default();
+        e.can_edit = true;
+        e.can_delete = true;
+        self.tstate.created_exams.push(e);
+        Ok(())
+    }
+
+    pub(super) fn exam_delete(&mut self, id: i64) -> Result<()> {
+        self.tstate.created_exams.retain(|e| e.id != id);
+        self.tstate.deleted_exams.push(id);
+        Ok(())
+    }
+
+    pub(super) fn absences_of_class(&mut self, class_id: i64, start: NaiveDate, end: NaiveDate) -> Result<ClassAbsences> {
+        if !self.teacher || class_id != KIDS[0].class_id {
+            return Err(Error::Unsupported);
+        }
+        let mut c = class_absences_base(start, end, self.today);
+        for a in &mut c.absences {
+            if let Some((status, text)) = self.tstate.excuses.get(&a.id) {
+                a.excuse = Some(Excuse { excuse_status_id: *status, text: text.clone() });
+                a.excused = *status == 1;
+            }
+        }
+        Ok(c)
+    }
+
+    pub(super) fn excuse(&mut self, absence_id: i64, status: i64, text: &str) -> Result<()> {
+        if !self.teacher {
+            return Err(Error::Unsupported);
+        }
+        self.tstate.excuses.insert(absence_id, (status, text.trim().into()));
         Ok(())
     }
 }
@@ -495,6 +756,42 @@ mod tests {
         assert!(reg.absences_of(s).next().is_none());
         assert!(!reg.homework.iter().any(|h| h.id == hw_id));
         assert!(!reg.events.iter().any(|e| e.id == ev.id));
+    }
+
+    #[test]
+    fn grade_book_exams_and_excuses() {
+        let today = NaiveDate::from_ymd_opt(2026, 12, 3).unwrap();
+        let rt = rt();
+        let mut demo = Demo::teacher(today);
+        let l = lessons_of_teacher(NaiveDate::from_ymd_opt(2026, 12, 1).unwrap()).into_iter().next().unwrap();
+        let book = rt.block_on(demo.grade_book(l.lesson_id())).unwrap();
+        assert_eq!(book.columns.len(), 3);
+        assert!(book.students.len() >= 22 && !book.cells.is_empty());
+        let st = book.students[1].id;
+        // A new oral grade today goes into the existing "Mitarbeit" column of today.
+        let g = GradeDraft { grade_id: -1, lesson_id: l.lesson_id(), student_id: st, exam_id: -1, exam_type_id: 3, mark_schema_id: 1, mark_id: 2, date: today, ..Default::default() };
+        rt.block_on(demo.save_grade(&g)).unwrap();
+        let book = rt.block_on(demo.grade_book(l.lesson_id())).unwrap();
+        let cell = book.cell(st, &book.columns[2].key).unwrap().clone();
+        assert_eq!(cell.mark, "2");
+        rt.block_on(demo.delete_grade(cell.grade_id)).unwrap();
+        assert!(rt.block_on(demo.grade_book(l.lesson_id())).unwrap().cell(st, &book.columns[2].key).is_none());
+
+        let w = rt.block_on(demo.exam_wizard(l.id(l.first_period), at(l.date, l.start()), at(l.date, l.end()))).unwrap();
+        rt.block_on(demo.create_exam(&w, "Test 3", 2, "Kapitel 5")).unwrap();
+        let exams = rt.block_on(demo.teacher_exams(l.date, l.date)).unwrap();
+        let e = exams.iter().find(|e| e.name == "Test 3").unwrap().clone();
+        assert_eq!(e.type_name, "Test");
+        rt.block_on(demo.delete_exam(e.id)).unwrap();
+        assert!(!rt.block_on(demo.teacher_exams(l.date, l.date)).unwrap().iter().any(|x| x.id == e.id));
+
+        let c = rt.block_on(demo.class_absences(KIDS[0].class_id, today - chrono::Days::new(28), today)).unwrap();
+        assert!(!c.absences.is_empty());
+        let a = c.absences.iter().find(|a| a.excuse.as_ref().is_some_and(|e| e.excuse_status_id != 1)).unwrap();
+        rt.block_on(demo.excuse_absence(a.id, 1, "Attest")).unwrap();
+        let c = rt.block_on(demo.class_absences(KIDS[0].class_id, today - chrono::Days::new(28), today)).unwrap();
+        let a = c.absences.iter().find(|x| x.id == a.id).unwrap();
+        assert!(a.excused && a.excuse.as_ref().unwrap().text == "Attest");
     }
 
     #[test]

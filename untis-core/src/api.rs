@@ -31,7 +31,8 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 
 use chrono::NaiveTime;
 
-use crate::teacher::{
+use crate::teacher_web::{ExamWizard, GradeBook, GradeDraft, TeacherExam};
+use crate::teacher::{ClassAbsences, 
     EventDraft, LessonHomework, LessonRegister, RegisterEvent, StudentAbsence, TeacherData,
 };
 
@@ -717,6 +718,33 @@ impl Backend for Untis {
     }
 
     // --- Teachers: see teacher.rs ---
+    async fn grade_book(&mut self, lesson_id: i64) -> Result<GradeBook> {
+        self.grade_book_live(lesson_id).await
+    }
+    async fn save_grade(&mut self, grade: &GradeDraft) -> Result<()> {
+        self.save_grade_live(grade).await
+    }
+    async fn delete_grade(&mut self, grade_id: i64) -> Result<()> {
+        self.delete_grade_live(grade_id).await
+    }
+    async fn teacher_exams(&mut self, start: NaiveDate, end: NaiveDate) -> Result<Vec<TeacherExam>> {
+        self.teacher_exams_live(start, end).await
+    }
+    async fn exam_wizard(&mut self, period_id: i64, start: NaiveDateTime, end: NaiveDateTime) -> Result<ExamWizard> {
+        self.exam_wizard_live(period_id, start, end).await
+    }
+    async fn create_exam(&mut self, wizard: &ExamWizard, name: &str, type_id: i64, text: &str) -> Result<()> {
+        self.create_exam_live(wizard, name, type_id, text).await
+    }
+    async fn delete_exam(&mut self, exam_id: i64) -> Result<()> {
+        self.delete_exam_live(exam_id).await
+    }
+    async fn class_absences(&mut self, class_id: i64, start: NaiveDate, end: NaiveDate) -> Result<ClassAbsences> {
+        self.class_absences_live(class_id, start, end).await
+    }
+    async fn excuse_absence(&mut self, absence_id: i64, status_id: i64, text: &str) -> Result<()> {
+        self.excuse_absence_live(absence_id, status_id, text).await
+    }
     async fn teacher_data(&mut self) -> Result<TeacherData> {
         self.teacher_data_live().await
     }

@@ -1,106 +1,114 @@
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: ja\n"
 
-#: app/ui/app.slint:172
+#: app/ui/app.slint:173
 msgid "Today | My timetable"
 msgstr "今日 | 私の時間割"
 
-#: app/ui/app.slint:342 app/ui/app.slint:757 app/ui/app.slint:889
-#: app/ui/app.slint:342 app/ui/app.slint:757 app/ui/app.slint:889 app/ui/strings.slint:165
+#: app/ui/app.slint:343 app/ui/app.slint:764 app/ui/app.slint:896
+#: app/ui/app.slint:343 app/ui/app.slint:764 app/ui/app.slint:896 app/ui/strings.slint:165
 msgid "Homework"
 msgstr "宿題"
 
-#: app/ui/app.slint:348 app/ui/app.slint:759
+#: app/ui/app.slint:349 app/ui/app.slint:766 app/ui/register.slint:196
 msgid "Exams"
 msgstr "テスト"
 
-#: app/ui/app.slint:355 app/ui/app.slint:618 app/ui/app.slint:758
+#: app/ui/app.slint:356 app/ui/app.slint:625 app/ui/app.slint:765
 msgid "Class register"
 msgstr "学級日誌"
 
-#: app/ui/app.slint:362 app/ui/app.slint:760
+#: app/ui/app.slint:363 app/ui/app.slint:767 app/ui/register.slint:73
 msgid "Grades"
 msgstr "成績"
 
-#: app/ui/app.slint:367 app/ui/app.slint:753
+#: app/ui/app.slint:368 app/ui/app.slint:760
 msgid "Lesson topics"
 msgstr "授業内容"
 
-#: app/ui/app.slint:376 app/ui/app.slint:761
+#: app/ui/app.slint:377 app/ui/strings.slint:175
+msgid "Absences of my class"
+msgstr "担任クラスの欠席"
+
+#: app/ui/app.slint:383 app/ui/app.slint:768
 msgid "My absences"
 msgstr "自分の欠席"
 
-#: app/ui/app.slint:381 app/ui/app.slint:754
+#: app/ui/app.slint:388 app/ui/app.slint:761
 msgid "Office hours"
 msgstr "面談時間"
 
-#: app/ui/app.slint:387 app/ui/app.slint:762
+#: app/ui/app.slint:394 app/ui/app.slint:769
 msgid "Class services"
 msgstr "当番"
 
-#: app/ui/app.slint:392 app/ui/app.slint:763
+#: app/ui/app.slint:399 app/ui/app.slint:770
 msgid "Messages"
 msgstr "メッセージ"
 
-#: app/ui/app.slint:397 app/ui/app.slint:764 app/ui/strings.slint:61
+#: app/ui/app.slint:404 app/ui/app.slint:771 app/ui/strings.slint:61
 msgid "Messages of the day"
 msgstr "今日のお知らせ"
 
-#: app/ui/app.slint:405 app/ui/app.slint:755
+#: app/ui/app.slint:412 app/ui/app.slint:762
 msgid "School calendar"
 msgstr "年間行事"
 
-#: app/ui/app.slint:410 app/ui/app.slint:756
+#: app/ui/app.slint:417 app/ui/app.slint:763
 msgid "Free rooms"
 msgstr "空き教室"
 
-#: app/ui/app.slint:504 app/ui/pages.slint:346
+#: app/ui/app.slint:511 app/ui/pages.slint:346
 msgid "Settings"
 msgstr "設定"
 
-#: app/ui/app.slint:509
+#: app/ui/app.slint:516
 msgid "Add account"
 msgstr "アカウントを追加"
 
-#: app/ui/app.slint:532 app/ui/strings.slint:111
+#: app/ui/app.slint:539 app/ui/strings.slint:111
 msgid "Version"
 msgstr "バージョン"
 
-#: app/ui/app.slint:539 app/ui/strings.slint:112
+#: app/ui/app.slint:546 app/ui/strings.slint:112
 msgid "License"
 msgstr "ライセンス"
 
-#: app/ui/app.slint:547 app/ui/strings.slint:114
+#: app/ui/app.slint:554 app/ui/strings.slint:114
 msgid "Stundo is not affiliated with Untis GmbH."
 msgstr "Stundo は Untis GmbH とは関係ありません。"
 
-#: app/ui/app.slint:556
+#: app/ui/app.slint:563
 msgid "Sign out"
 msgstr "ログアウト"
 
-#: app/ui/app.slint:852 app/ui/pages.slint:123
+#: app/ui/app.slint:859 app/ui/pages.slint:123
 msgid "Grade calculator"
 msgstr "成績計算"
 
-#: app/ui/app.slint:894
+#: app/ui/app.slint:901
 msgid "This lesson"
 msgstr "この授業"
 
-#: app/ui/app.slint:894
+#: app/ui/app.slint:901
 msgid "Pending"
 msgstr "未完了"
 
-#: app/ui/app.slint:921 app/ui/strings.slint:58
+#: app/ui/app.slint:928 app/ui/strings.slint:58
 msgid "No homework"
 msgstr "宿題なし"
 
-#: app/ui/app.slint:927
+#: app/ui/app.slint:934
 msgid "There is no homework for this lesson"
 msgstr "この授業の宿題はありません"
 
-#: app/ui/app.slint:927
+#: app/ui/app.slint:934
 msgid "There is no open homework for this subject"
 msgstr "この科目の未完了の宿題はありません"
+
+#: app/ui/excuses.slint:24
+msgid "Tap an absence to change whether it is excused."
+msgstr "欠席をタップすると届出済かどうかを変更できます。"
 
 #: app/ui/login.slint:32
 msgid "Find your school to sign in."
@@ -290,21 +298,45 @@ msgstr "2週間後"
 msgid "Give homework"
 msgstr "宿題を出す"
 
-#: app/ui/register.slint:208
+#: app/ui/register.slint:211
+msgid "Exam name"
+msgstr "テスト名"
+
+#: app/ui/register.slint:214
+msgid "Topics (optional)"
+msgstr "内容（任意）"
+
+#: app/ui/register.slint:217
+msgid "Plan exam"
+msgstr "テストを予定"
+
+#: app/ui/register.slint:241
 msgid "No entries for this lesson"
 msgstr "この授業の記録はありません"
 
-#: app/ui/register.slint:220
+#: app/ui/register.slint:253
 msgid "New entry"
 msgstr "新しい記録"
 
-#: app/ui/register.slint:233
+#: app/ui/register.slint:266
 msgid "Note (optional)"
 msgstr "メモ（任意）"
 
-#: app/ui/register.slint:236
+#: app/ui/register.slint:269
 msgid "Add entry"
 msgstr "記録を追加"
+
+#: app/ui/register.slint:303
+msgid "Remove mark"
+msgstr "点数を削除"
+
+#: app/ui/register.slint:317
+msgid "You can't enter grades for this lesson."
+msgstr "この授業の成績は入力できません。"
+
+#: app/ui/register.slint:327
+msgid "New column today"
+msgstr "今日の新しい列"
 
 #: app/ui/strings.slint:7 app/ui/strings.slint:10
 msgid "%wd, %mon %d"

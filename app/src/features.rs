@@ -1317,7 +1317,7 @@ pub fn screenshot_mode(ui: &AppWindow) -> bool {
         let app = ui.global::<App>();
         match screen.as_str() {
             "week" => app.invoke_select_tab(1),
-            "day" | "lesson" | "register" | "register-lesson" | "register-entries" => {
+            "day" | "lesson" | "register" | "register-lesson" | "register-entries" | "register-grades" => {
                 app.invoke_select_tab(1);
                 let t = app.get_today_index().max(0);
                 app.set_sel_day(t);
@@ -1331,6 +1331,7 @@ pub fn screenshot_mode(ui: &AppWindow) -> bool {
             "calc" => {
                 app.invoke_open_list(ListKind::Grades);
             }
+            "excuses" => app.invoke_open_excuses(),
             "settings" => {
                 app.set_set_notifications(true);
                 app.set_set_reminders(true);
@@ -1345,7 +1346,7 @@ pub fn screenshot_mode(ui: &AppWindow) -> bool {
             let Some(ui) = weak.upgrade() else { return };
             let app = ui.global::<App>();
             match screen.as_str() {
-                "register" | "register-lesson" | "register-entries" => {
+                "register" | "register-lesson" | "register-entries" | "register-grades" => {
                     // A lesson of this week that has begun (attendance can be taken).
                     let now = app_now().naive_local();
                     let key = st(|s| {
@@ -1366,6 +1367,7 @@ pub fn screenshot_mode(ui: &AppWindow) -> bool {
                                 app.set_reg_tab(match screen.as_str() {
                                     "register-lesson" => 1,
                                     "register-entries" => 2,
+                                    "register-grades" => 3,
                                     _ => 0,
                                 });
                             }

@@ -1,106 +1,114 @@
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: hu\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: app/ui/app.slint:172
+#: app/ui/app.slint:173
 msgid "Today | My timetable"
 msgstr "Ma | Órarendem"
 
-#: app/ui/app.slint:342 app/ui/app.slint:757 app/ui/app.slint:889
-#: app/ui/app.slint:342 app/ui/app.slint:757 app/ui/app.slint:889 app/ui/strings.slint:165
+#: app/ui/app.slint:343 app/ui/app.slint:764 app/ui/app.slint:896
+#: app/ui/app.slint:343 app/ui/app.slint:764 app/ui/app.slint:896 app/ui/strings.slint:165
 msgid "Homework"
 msgstr "Házi feladatok"
 
-#: app/ui/app.slint:348 app/ui/app.slint:759
+#: app/ui/app.slint:349 app/ui/app.slint:766 app/ui/register.slint:196
 msgid "Exams"
 msgstr "Dolgozatok"
 
-#: app/ui/app.slint:355 app/ui/app.slint:618 app/ui/app.slint:758
+#: app/ui/app.slint:356 app/ui/app.slint:625 app/ui/app.slint:765
 msgid "Class register"
 msgstr "Napló"
 
-#: app/ui/app.slint:362 app/ui/app.slint:760
+#: app/ui/app.slint:363 app/ui/app.slint:767 app/ui/register.slint:73
 msgid "Grades"
 msgstr "Jegyek"
 
-#: app/ui/app.slint:367 app/ui/app.slint:753
+#: app/ui/app.slint:368 app/ui/app.slint:760
 msgid "Lesson topics"
 msgstr "Óratémák"
 
-#: app/ui/app.slint:376 app/ui/app.slint:761
+#: app/ui/app.slint:377 app/ui/strings.slint:175
+msgid "Absences of my class"
+msgstr "Osztályom mulasztásai"
+
+#: app/ui/app.slint:383 app/ui/app.slint:768
 msgid "My absences"
 msgstr "Mulasztásaim"
 
-#: app/ui/app.slint:381 app/ui/app.slint:754
+#: app/ui/app.slint:388 app/ui/app.slint:761
 msgid "Office hours"
 msgstr "Fogadóórák"
 
-#: app/ui/app.slint:387 app/ui/app.slint:762
+#: app/ui/app.slint:394 app/ui/app.slint:769
 msgid "Class services"
 msgstr "Hetesek"
 
-#: app/ui/app.slint:392 app/ui/app.slint:763
+#: app/ui/app.slint:399 app/ui/app.slint:770
 msgid "Messages"
 msgstr "Üzenetek"
 
-#: app/ui/app.slint:397 app/ui/app.slint:764 app/ui/strings.slint:61
+#: app/ui/app.slint:404 app/ui/app.slint:771 app/ui/strings.slint:61
 msgid "Messages of the day"
 msgstr "Hirdetmények"
 
-#: app/ui/app.slint:405 app/ui/app.slint:755
+#: app/ui/app.slint:412 app/ui/app.slint:762
 msgid "School calendar"
 msgstr "Iskolai naptár"
 
-#: app/ui/app.slint:410 app/ui/app.slint:756
+#: app/ui/app.slint:417 app/ui/app.slint:763
 msgid "Free rooms"
 msgstr "Szabad termek"
 
-#: app/ui/app.slint:504 app/ui/pages.slint:346
+#: app/ui/app.slint:511 app/ui/pages.slint:346
 msgid "Settings"
 msgstr "Beállítások"
 
-#: app/ui/app.slint:509
+#: app/ui/app.slint:516
 msgid "Add account"
 msgstr "Fiók hozzáadása"
 
-#: app/ui/app.slint:532 app/ui/strings.slint:111
+#: app/ui/app.slint:539 app/ui/strings.slint:111
 msgid "Version"
 msgstr "Verzió"
 
-#: app/ui/app.slint:539 app/ui/strings.slint:112
+#: app/ui/app.slint:546 app/ui/strings.slint:112
 msgid "License"
 msgstr "Licenc"
 
-#: app/ui/app.slint:547 app/ui/strings.slint:114
+#: app/ui/app.slint:554 app/ui/strings.slint:114
 msgid "Stundo is not affiliated with Untis GmbH."
 msgstr "A Stundo nem áll kapcsolatban az Untis GmbH-val."
 
-#: app/ui/app.slint:556
+#: app/ui/app.slint:563
 msgid "Sign out"
 msgstr "Kijelentkezés"
 
-#: app/ui/app.slint:852 app/ui/pages.slint:123
+#: app/ui/app.slint:859 app/ui/pages.slint:123
 msgid "Grade calculator"
 msgstr "Jegykalkulátor"
 
-#: app/ui/app.slint:894
+#: app/ui/app.slint:901
 msgid "This lesson"
 msgstr "Ez az óra"
 
-#: app/ui/app.slint:894
+#: app/ui/app.slint:901
 msgid "Pending"
 msgstr "Hátralévő"
 
-#: app/ui/app.slint:921 app/ui/strings.slint:58
+#: app/ui/app.slint:928 app/ui/strings.slint:58
 msgid "No homework"
 msgstr "Nincs házi feladat"
 
-#: app/ui/app.slint:927
+#: app/ui/app.slint:934
 msgid "There is no homework for this lesson"
 msgstr "Ehhez az órához nincs házi feladat"
 
-#: app/ui/app.slint:927
+#: app/ui/app.slint:934
 msgid "There is no open homework for this subject"
 msgstr "Ebből a tárgyból nincs hátralévő házi feladat"
+
+#: app/ui/excuses.slint:24
+msgid "Tap an absence to change whether it is excused."
+msgstr "Koppints egy mulasztásra, hogy módosítsd, igazolt-e."
 
 #: app/ui/login.slint:32
 msgid "Find your school to sign in."
@@ -290,21 +298,45 @@ msgstr "2 hét múlva"
 msgid "Give homework"
 msgstr "Házi feladat kiadása"
 
-#: app/ui/register.slint:208
+#: app/ui/register.slint:211
+msgid "Exam name"
+msgstr "Dolgozat neve"
+
+#: app/ui/register.slint:214
+msgid "Topics (optional)"
+msgstr "Témák (nem kötelező)"
+
+#: app/ui/register.slint:217
+msgid "Plan exam"
+msgstr "Dolgozat kiírása"
+
+#: app/ui/register.slint:241
 msgid "No entries for this lesson"
 msgstr "Nincs bejegyzés ehhez az órához"
 
-#: app/ui/register.slint:220
+#: app/ui/register.slint:253
 msgid "New entry"
 msgstr "Új bejegyzés"
 
-#: app/ui/register.slint:233
+#: app/ui/register.slint:266
 msgid "Note (optional)"
 msgstr "Megjegyzés (nem kötelező)"
 
-#: app/ui/register.slint:236
+#: app/ui/register.slint:269
 msgid "Add entry"
 msgstr "Bejegyzés hozzáadása"
+
+#: app/ui/register.slint:303
+msgid "Remove mark"
+msgstr "Jegy törlése"
+
+#: app/ui/register.slint:317
+msgid "You can't enter grades for this lesson."
+msgstr "Ehhez az órához nem adhatsz jegyet."
+
+#: app/ui/register.slint:327
+msgid "New column today"
+msgstr "Új oszlop ma"
 
 #: app/ui/strings.slint:7 app/ui/strings.slint:10
 msgid "%wd, %mon %d"

@@ -411,6 +411,16 @@ pub struct CalendarEntry {
     pub single_entries: Vec<SingleEntry>,
     pub previous_id: Option<i64>,
     pub next_id: Option<i64>,
+    /// The lesson (Unterricht) this entry belongs to: grade book, exams, homework.
+    #[serde(default)]
+    pub lesson: Option<EntryLesson>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct EntryLesson {
+    #[serde(default, deserialize_with = "de::null_default")]
+    pub lesson_id: i64,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]

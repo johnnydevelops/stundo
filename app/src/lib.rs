@@ -105,6 +105,15 @@ struct UiState {
     /// Teachers: master data (reasons) and the open lesson's class register.
     teacher_data: Option<untis_core::teacher::TeacherData>,
     register: Option<untis_core::teacher::LessonRegister>,
+    /// The lesson's grade book, the selected column and student (grades tab).
+    grade_book: Option<untis_core::teacher_web::GradeBook>,
+    grade_col: usize,
+    grade_student: Option<usize>,
+    /// Exams of the open lesson and the form for a new one.
+    lesson_exams: Vec<untis_core::teacher_web::TeacherExam>,
+    exam_wizard: Option<untis_core::teacher_web::ExamWizard>,
+    /// Class teachers: absences of the own class.
+    class_absences: Option<untis_core::teacher::ClassAbsences>,
 }
 
 /// Element whose timetable the week view shows; `None` = own timetable. Read from
@@ -440,6 +449,9 @@ fn refresh_account_rows(ui: &AppWindow) {
     let teacher = person_type.contains("TEACHER")
         || st(|s| matches!(s.account, Some(Account::DemoTeacher)));
     app.set_teacher(teacher);
+    if teacher {
+        register::load_teacher_data();
+    }
     let role = if person_type.contains("TEACHER") {
         tr.teacher_role.clone()
     } else if person_type.contains("PARENT") || person_type.contains("LEGAL") {
@@ -885,11 +897,12 @@ fn load_classreg() {
 fn load_exams() {
     let (start, end) = school_year();
     let t = today();
+    let teacher = with_ui_now(|ui| ui.global::<App>().get_teacher()).unwrap_or(false);
     load!(
         Vec<Exam>,
         "exams".into(),
         set_exams_state,
-        |c| c.exams(start, end),
+        |c| register::exams_for(c, teacher, start, end),
         move |ui: &AppWindow, d: &Vec<Exam>| {
             features::schedule_exam_reminders(d);
             let rows = views::exams_rows(d, t, &tr(ui));
@@ -1049,6 +1062,7 @@ fn enter_main(ui: &AppWindow, account: Account) {
         *t = None;
     }
     ACTIVE_CHILD.store(0, std::sync::atomic::Ordering::Relaxed);
+    views::set_own_teacher(Vec::new());
     st(|s| {
         *s = UiState {
             account: Some(account.clone()),
@@ -1418,6 +1432,7 @@ pub fn run(data_dir: PathBuf, lang: &str) {
 
     features::wire(&ui);
     register::wire(&ui);
+    register::wire_more(&ui);
 
     // Keep the "now" line current.
     let now_timer = slint::Timer::default();

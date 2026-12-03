@@ -491,6 +491,15 @@ fn refresh_lesson_fields(ui: &AppWindow) {
     app.set_reg_room(shown.iter().position(|r| r.id == current).map_or(-1, |p| p as i32));
 }
 
+/// Phone keyboards capitalise the first letter: "Https://…" → "https://…".
+fn normalize_url(u: &str) -> String {
+    let u = u.trim();
+    match u.split_once("://") {
+        Some((scheme, rest)) => format!("{}://{rest}", scheme.to_ascii_lowercase()),
+        None => u.to_string(),
+    }
+}
+
 /// Sends a change of notes, video link or room, then shows it in the lesson's detail.
 fn update_lesson(u: untis_core::teacher_web::LessonUpdate) {
     let Some(entry_id) = st(|s| s.lesson.as_ref().and_then(|(_, d)| d.as_ref()?.calendar_entries.first().map(|c| c.id))) else {
@@ -591,6 +600,7 @@ fn submit(ops: Vec<Op>) {
             }
             if failed.is_empty() {
                 load();
+                crate::refresh_detail();
                 return;
             }
             // Offline: keep the changes and show them in the register now.
@@ -646,7 +656,10 @@ where
             }
         });
         // Show what the server stored (also after an error).
-        let _ = slint::invoke_from_event_loop(load);
+        let _ = slint::invoke_from_event_loop(|| {
+            load();
+            crate::refresh_detail();
+        });
     });
 }
 
@@ -814,7 +827,7 @@ pub fn wire(ui: &AppWindow) {
             untis_core::teacher_web::LessonUpdate {
                 notes_all: app.get_reg_can_notes_all().then(|| app.get_reg_notes_all().to_string()),
                 notes_staff: app.get_reg_can_notes_staff().then(|| app.get_reg_notes_staff().to_string()),
-                video_url: app.get_reg_can_video().then(|| app.get_reg_video().to_string()),
+                video_url: app.get_reg_can_video().then(|| normalize_url(&app.get_reg_video())),
                 room_ids: None,
             }
         }) else {

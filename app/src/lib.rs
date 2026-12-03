@@ -1273,6 +1273,23 @@ fn open_entry(ui: &AppWindow, entry: TimetableEntry) {
         app.set_detail(views::detail_vm(&entry, Some(&cached), &tr(ui)));
         st(|s| s.lesson = Some((entry.clone(), Some(cached))));
     }
+    fetch_detail(entry, d, key);
+}
+
+/// Fetches the open lesson's detail again (e.g. after the teacher changed its topic,
+/// homework or room in the class register), keeping the current page.
+pub(crate) fn refresh_detail() {
+    let Some(entry) = st(|s| s.lesson.as_ref().map(|(e, _)| e.clone())) else { return };
+    let Some(d) = entry.duration.clone() else { return };
+    let key = format!(
+        "detail-{}-{}",
+        d.start.format("%Y%m%d%H%M"),
+        entry.ids.first().copied().unwrap_or(0)
+    );
+    fetch_detail(entry, d, key);
+}
+
+fn fetch_detail(entry: TimetableEntry, d: untis_core::Duration, key: String) {
     runtime().spawn(async move {
         let handle = client();
         let mut guard = handle.lock().await;
@@ -1292,9 +1309,12 @@ fn open_entry(ui: &AppWindow, entry: TimetableEntry) {
             app.set_detail_loading(false);
             match result {
                 Ok(detail) => {
-                    app.set_detail(views::detail_vm(&entry, Some(&detail), &tr(ui)));
-                    st(|s| s.lesson = Some((entry.clone(), Some(detail))));
-                    features::refresh_lesson_homework(ui);
+                    // Still the same lesson (the user may have opened another meanwhile).
+                    if st(|s| s.lesson.as_ref().is_some_and(|(e, _)| e.ids == entry.ids)) {
+                        app.set_detail(views::detail_vm(&entry, Some(&detail), &tr(ui)));
+                        st(|s| s.lesson = Some((entry.clone(), Some(detail))));
+                        features::refresh_lesson_homework(ui);
+                    }
                 }
                 Err(e) => app.set_detail_error(ss(error_text(&e, &tr(ui)))),
             }

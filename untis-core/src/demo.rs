@@ -1185,6 +1185,31 @@ impl Backend for Demo {
             e["permissions"] = json!(["ACCESS_CLASS_REGISTER", "WRITE_TEACHING_CONTENT", "WRITE_HOMEWORK",
                 "WRITE_STUD_ABSENCE", "WRITE_NOTES_ALL", "WRITE_NOTES_STAFF", "WRITE_VIDEO_CALL", "EDIT_ROOM",
                 "CREATE_EXAM", "EDIT_EXAM"]);
+            // The register's Lehrstoff and the homework given in it this session.
+            if let Some(reg) = self.registers.get(&l.id(l.first_period)) {
+                e["teachingContent"] = json!(reg.topic);
+                let list = e["homeworks"].as_array_mut().map(std::mem::take).unwrap_or_default();
+                let mut list: Vec<Value> = list
+                    .into_iter()
+                    .filter(|h| {
+                        let id = h["id"].as_i64().unwrap_or(0);
+                        // Given in this lesson but deleted in the register: drop it.
+                        let given_here = h["dateTime"].as_str().is_some_and(|d| d.starts_with(&date.to_string()));
+                        !given_here || reg.homework.iter().any(|x| x.id == id)
+                    })
+                    .collect();
+                for h in &reg.homework {
+                    if !list.iter().any(|x| x["id"].as_i64() == Some(h.id)) {
+                        list.push(json!({
+                            "id": h.id, "text": h.text, "remark": null, "completed": false,
+                            "dateTime": format!("{}T00:00:00", h.start_date),
+                            "dueDateTime": format!("{}T23:59:00", h.end_date),
+                            "attachments": [],
+                        }));
+                    }
+                }
+                e["homeworks"] = Value::Array(list);
+            }
             if let Some(u) = self.tstate.lessons.get(&l.id(l.first_period)) {
                 if let Some(n) = &u.notes_all {
                     e["notesAll"] = json!(n);

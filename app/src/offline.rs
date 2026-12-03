@@ -76,12 +76,17 @@ impl Op {
                     2 => (td.map_or(0, |t| t.default_lateness_reason_id), (*start + chrono::Duration::minutes(5)).min(*end)),
                     _ => return,
                 };
+                let name = td
+                    .and_then(|t| t.absence_reasons.iter().find(|r| r.id == reason))
+                    .map(|r| r.name.clone())
+                    .unwrap_or_default();
                 reg.absences.push(StudentAbsence {
                     id: -n,
                     student_id: *student,
                     start_date_time: fmt(*start),
                     end_date_time: fmt(until),
                     absence_reason_id: reason,
+                    absence_reason: name,
                     ..Default::default()
                 });
             }
@@ -106,14 +111,12 @@ impl Op {
     }
 }
 
-/// Developer builds: `STUNDO_OFFLINE=1` (Android: `debug.stundo.offline`) makes the
-/// Teacher demo's register act as if offline.
+/// `STUNDO_OFFLINE=1` (Android: `debug.stundo.offline`) makes the Teacher demo's
+/// register act as if offline. Only read while a demo account is active.
 pub fn simulate_from_settings() {
-    #[cfg(debug_assertions)]
-    {
-        let on = crate::features::dev_setting("STUNDO_OFFLINE", "debug.stundo.offline").is_some_and(|v| v == "1");
-        untis_core::demo::SIMULATE_OFFLINE.store(on, std::sync::atomic::Ordering::Relaxed);
-    }
+    let on = st(|s| s.account.as_ref().is_some_and(|a| a.is_demo()))
+        && crate::features::dev_setting("STUNDO_OFFLINE", "debug.stundo.offline").is_some_and(|v| v == "1");
+    untis_core::demo::SIMULATE_OFFLINE.store(on, std::sync::atomic::Ordering::Relaxed);
 }
 
 pub fn queue() -> Vec<Op> {

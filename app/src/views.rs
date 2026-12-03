@@ -944,7 +944,11 @@ pub fn detail_vm(e: &TimetableEntry, detail: Option<&CalendarDetail>, tr: &Tr) -
         subject: ss(subject_long(e)),
         status: ss(status),
         status_tone,
-        room: ss(long_or_short_rooms(e)),
+        // The detail's rooms when it has them (a teacher may have just changed it).
+        room: ss(c
+            .map(|c| c.rooms.iter().map(|r| r.display_name.clone()).filter(|n| !n.is_empty()).collect::<Vec<_>>().join(", "))
+            .filter(|r| !r.is_empty())
+            .unwrap_or_else(|| long_or_short_rooms(e))),
         room_old: ss(removed_names(e, "ROOM")),
         teacher: ss(full_names(e.elements("TEACHER"))),
         teacher_old: ss(full_names(e.removed_elements("TEACHER"))),

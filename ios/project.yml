@@ -10,8 +10,8 @@ settings:
   base:
     DEVELOPMENT_TEAM: P6W2HPMYUF
     CODE_SIGN_STYLE: Automatic
-    MARKETING_VERSION: "1.1.0"
-    CURRENT_PROJECT_VERSION: "5"
+    MARKETING_VERSION: "1.1.1"
+    CURRENT_PROJECT_VERSION: "6"
     # The iPhone app's bundle id; the watch app, its complications and the App Group
     # derive theirs from it (scripts/ios.sh overrides it with STUNDO_BUNDLE).
     STUNDO_BUNDLE_ID: dev.johnnydevelops.stundo

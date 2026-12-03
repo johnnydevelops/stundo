@@ -72,13 +72,12 @@ Your login is stored encrypted on your device and is only ever sent to your scho
 Stundo is an independent app and is not affiliated with Untis GmbH. It can only show what your school makes available to your account in WebUntis.
 ```
 
-**What's New** (version 1.1.0):
+**What's New** (version 1.1.1):
 
 ```
-• New Apple Watch and Wear OS apps (beta): timetable, homework and exams on your wrist, with complications and a tile
-• For teachers (beta): class register with attendance, entries, lesson topic, homework, grades and exams
-• Stundo now speaks 24 more languages
-• Substitutions without a replacement teacher show the teacher crossed out; layout fixes on tablets and Android
+• Fixed a crash when tapping a homework item
+• All-day events such as trips or exchanges now appear at the top of the day instead of filling the timetable, and no longer add weekend columns
+• Teachers: newest grade columns first, and an easier recipient search when writing messages
 ```
 
 ## German
@@ -125,13 +124,12 @@ Deine Anmeldung wird verschlüsselt auf deinem Gerät gespeichert und nur an den
 Stundo ist eine unabhängige App und steht in keiner Verbindung zur Untis GmbH. Sie kann nur anzeigen, was deine Schule deinem Konto in WebUntis freigibt.
 ```
 
-**Neuerungen** (Version 1.1.0):
+**Neuerungen** (Version 1.1.1):
 
 ```
-• Neue Apps für Apple Watch und Wear OS (Beta): Stundenplan, Hausaufgaben und Prüfungen am Handgelenk, mit Komplikationen und Kachel
-• Für Lehrkräfte (Beta): Klassenbuch mit Anwesenheit, Einträgen, Lehrstoff, Hausaufgaben, Noten und Prüfungen
-• Stundo gibt es jetzt in 24 weiteren Sprachen
-• Vertretungen ohne Ersatzlehrkraft zeigen die Lehrkraft durchgestrichen; Layout-Korrekturen auf Tablets und Android
+• Absturz beim Antippen einer Hausaufgabe behoben
+• Ganztägige Termine wie Ausflüge oder Austausche erscheinen jetzt oben am Tag statt den Stundenplan zu füllen und fügen keine Wochenendspalten mehr hinzu
+• Für Lehrkräfte: neueste Notenspalten zuerst und einfachere Empfängersuche beim Schreiben von Mitteilungen
 ```
 
 ## App Review information

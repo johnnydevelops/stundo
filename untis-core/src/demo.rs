@@ -1584,7 +1584,7 @@ impl Backend for Demo {
             "id": m.id, "subject": m.subject, "content": m.body,
             "sender": { "userId": m.sender.0, "displayName": m.sender.1, "imageUrl": "", "className": "" },
             "sentDateTime": self.sent_at(m),
-            "attachments": [], "storageAttachments": [],
+            "attachments": [], "storageAttachments": [], "isReplyAllowed": true,
             "blobAttachment": m.attachment.map(|name| json!({ "name": name })),
             "isReplyAllowed": true, "history": [],
         }))?;
@@ -1778,6 +1778,55 @@ impl Backend for Demo {
     }
     async fn update_exam(&mut self, exam_id: i64, name: &str, exam_type: Option<&crate::teacher_web::ExamTypeRef>, text: &str) -> Result<()> {
         self.exam_update(exam_id, name, exam_type.map(|t| t.name.as_str()), text)
+    }
+    async fn message_permissions(&mut self) -> Result<crate::compose::MessagePermissions> {
+        // Teachers write to students, parents and colleagues; students and parents to
+        // teachers.
+        let options: &[&str] = if self.teacher { &["STUDENTS", "PARENTS", "TEACHER"] } else { &["TEACHER"] };
+        Ok(crate::compose::MessagePermissions {
+            options: options.iter().map(|o| o.to_string()).collect(),
+            can_request_confirmation: self.teacher,
+            can_forbid_replies: self.teacher,
+        })
+    }
+    async fn message_recipients(&mut self, option: &str) -> Result<crate::compose::RecipientList> {
+        match option {
+            "STUDENTS" | "PARENTS" if self.teacher => Ok(teacher::class_recipients()),
+            "TEACHER" => {
+                let mut people: Vec<crate::compose::Recipient> = Vec::new();
+                for s in SUBJECTS {
+                    let id = teacher_id(s.teacher.0);
+                    if !people.iter().any(|p| p.person_id == id) {
+                        people.push(crate::compose::Recipient { person_id: id, user_id: id + 5_000, name: s.teacher.1.into(), detail: String::new() });
+                    }
+                }
+                people.sort_by(|a, b| a.name.cmp(&b.name));
+                Ok(crate::compose::RecipientList { groups: Vec::new(), people })
+            }
+            _ => Err(Error::Unsupported),
+        }
+    }
+    async fn search_recipients(&mut self, option: &str, text: &str) -> Result<Vec<crate::compose::Recipient>> {
+        let q = text.trim().to_lowercase();
+        Ok(self
+            .message_recipients(option)
+            .await?
+            .people
+            .into_iter()
+            .filter(|p| p.name.to_lowercase().contains(&q))
+            .collect())
+    }
+    async fn send_message(&mut self, message: &crate::compose::NewMessage) -> Result<()> {
+        if message.people.is_empty() || message.subject.trim().is_empty() {
+            return Err(Error::Unexpected("a message needs recipients and a subject".into()));
+        }
+        Ok(())
+    }
+    async fn reply_message(&mut self, _id: i64, _subject: &str, content: &str) -> Result<()> {
+        if content.trim().is_empty() {
+            return Err(Error::Unexpected("empty reply".into()));
+        }
+        Ok(())
     }
     async fn update_lesson(&mut self, entry_id: i64, update: &crate::teacher_web::LessonUpdate) -> Result<()> {
         self.lesson_update(entry_id, update)

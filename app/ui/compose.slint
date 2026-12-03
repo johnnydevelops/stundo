@@ -1,0 +1,115 @@
+// Writing a message or a reply: recipient kind, groups (e.g. classes), people found by
+// search, subject, text and options. Data: App.compose-* (app/src/compose.rs).
+import { ScrollView, TextEdit, CheckBox } from "std-widgets.slint";
+import { Theme, Tone } from "theme.slint";
+import { Screen } from "types.slint";
+import { App } from "state.slint";
+import { TopBar, Banner, PushedPage, TextField, PrimaryButton } from "widgets.slint";
+import { Chips, MultiChips } from "pages.slint";
+
+component Section inherits Text {
+    color: Theme.text-2;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+export component ComposePage inherits PushedPage {
+    page: Screen.compose;
+    VerticalLayout {
+        TopBar {
+            title: App.compose-title;
+            subtitle: App.compose-count;
+            show-back: true;
+            back => { App.close-to(App.compose-back); }
+        }
+        ScrollView {
+            vertical-stretch: 1;
+            VerticalLayout {
+                padding: Theme.pad;
+                padding-top: 4px;
+                padding-bottom: Theme.pad + App.inset-bottom;
+                spacing: 10px;
+                alignment: start;
+                if App.compose-error != "": Banner {
+                    text: App.compose-error;
+                    tone: Tone.bad;
+                }
+                if !App.compose-reply && App.compose-options.length > 1: Section {
+                    text: @tr("To");
+                }
+                if !App.compose-reply && App.compose-options.length > 1: Chips {
+                    inset: 0px;
+                    items: App.compose-options;
+                    selected: App.compose-option;
+                    chosen(i) => { App.compose-select-option(i); }
+                }
+                if !App.compose-reply && App.compose-groups.length > 0: MultiChips {
+                    inset: 0px;
+                    items: App.compose-groups;
+                    selected: App.compose-groups-on;
+                    toggled(i) => { App.compose-toggle-group(i); }
+                }
+                if !App.compose-reply: TextField {
+                    placeholder: @tr("Search for a name");
+                    text <=> App.compose-search;
+                    edited(t) => { App.compose-search-changed(t); }
+                }
+                if !App.compose-reply: VerticalLayout {
+                    spacing: 4px;
+                    for r[i] in App.compose-results: Rectangle {
+                        height: 40px;
+                        border-radius: Theme.radius;
+                        background: rta.pressed ? Theme.surface-2 : Theme.surface;
+                        Text {
+                            x: 12px;
+                            width: parent.width - 24px;
+                            text: "+ " + r;
+                            color: Theme.text;
+                            font-size: 15px;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                        rta := TouchArea {
+                            clicked => { App.compose-add(i); }
+                        }
+                    }
+                }
+                // Chosen people: tap one to take them off.
+                if !App.compose-reply && App.compose-people.length > 0: MultiChips {
+                    inset: 0px;
+                    items: App.compose-people;
+                    selected: App.compose-people-on;
+                    toggled(i) => { App.compose-remove(i); }
+                }
+                Section {
+                    text: @tr("Subject");
+                }
+                TextField {
+                    text <=> App.compose-subject;
+                }
+                Section {
+                    text: @tr("Message");
+                }
+                TextEdit {
+                    height: 180px;
+                    text <=> App.compose-body;
+                    wrap: word-wrap;
+                }
+                if !App.compose-reply && App.compose-can-confirm: CheckBox {
+                    text: @tr("Ask for a read confirmation");
+                    checked <=> App.compose-confirm;
+                }
+                if !App.compose-reply && App.compose-can-forbid: CheckBox {
+                    text: @tr("Don't allow replies");
+                    checked <=> App.compose-forbid;
+                }
+                PrimaryButton {
+                    text: @tr("Send");
+                    enabled: App.compose-body != "" && (App.compose-reply || (App.compose-subject != "" && App.compose-ready));
+                    busy: App.compose-busy;
+                    clicked => { App.compose-send(); }
+                }
+            }
+        }
+    }
+}

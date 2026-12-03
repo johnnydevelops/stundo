@@ -98,6 +98,9 @@ struct UiState {
     elements: Vec<untis_core::TimetableElement>,
     freeroom_slots: Vec<(chrono::NaiveDateTime, chrono::NaiveDateTime)>,
     doc_attachments: Vec<untis_core::Attachment>,
+    /// The open message (id, subject), for replying.
+    doc_message: Option<(i64, String)>,
+    compose: compose::ComposeState,
     inbox_ids: Vec<i64>,
     children: Vec<untis_core::StudentRef>,
     /// The lesson shown in the detail page, for its homework sub-page.
@@ -321,6 +324,7 @@ macro_rules! load {
     }};
 }
 
+mod compose;
 mod features;
 mod register;
 
@@ -1002,6 +1006,7 @@ fn load_messages() {
         set_messages_state,
         |c| c.inbox(),
         move |ui: &AppWindow, d: &Inbox| {
+            compose::load_permissions();
             st(|s| s.inbox_ids = d.incoming_messages.iter().map(|m| m.id).collect());
             let mut rows = views::messages_rows(d, t, &tr(ui));
             for (i, r) in rows.iter_mut().enumerate() {
@@ -1459,6 +1464,7 @@ pub fn run(data_dir: PathBuf, lang: &str) {
     features::wire(&ui);
     register::wire(&ui);
     register::wire_more(&ui);
+    compose::wire(&ui);
 
     // Keep the "now" line current.
     let now_timer = slint::Timer::default();

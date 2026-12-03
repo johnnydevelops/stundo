@@ -851,6 +851,7 @@ fn open_message(ui: &AppWindow, id: i64) {
     app.set_doc_body(ss(""));
     app.set_doc_rows(model(vec![]));
     app.set_doc_error(ss(""));
+    app.set_doc_can_reply(false);
     app.set_doc_loading(true);
     app.set_screen(Screen::Doc);
     runtime().spawn(async move {
@@ -868,6 +869,8 @@ fn open_message(ui: &AppWindow, id: i64) {
             match result {
                 Ok(m) => {
                     app.set_doc_title(ss(&m.subject));
+                    app.set_doc_can_reply(m.reply_allowed);
+                    st(|s| s.doc_message = Some((m.id, m.subject.clone())));
                     let meta = [
                         m.sender
                             .as_ref()

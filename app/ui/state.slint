@@ -318,6 +318,40 @@ export global App {
     in property <[Row]> doc-rows;
     in property <bool> doc-loading;
     in property <string> doc-error;
+    // The open message allows a reply.
+    in property <bool> doc-can-reply;
+    callback reply-message();
+
+    // Writing messages (app/src/compose.rs). `can-send-messages` once the server says so.
+    in property <bool> can-send-messages;
+    callback open-compose();
+    in-out property <Screen> compose-back: Screen.list;
+    in property <string> compose-title;
+    in property <string> compose-count;
+    in property <bool> compose-reply;
+    in property <[string]> compose-options;
+    in property <int> compose-option;
+    in property <[string]> compose-groups;
+    in property <[bool]> compose-groups-on;
+    in-out property <string> compose-search;
+    in property <[string]> compose-results;
+    in property <[string]> compose-people;
+    in property <[bool]> compose-people-on;
+    in property <bool> compose-ready;
+    in-out property <string> compose-subject;
+    in-out property <string> compose-body;
+    in property <bool> compose-can-confirm;
+    in property <bool> compose-can-forbid;
+    in-out property <bool> compose-confirm;
+    in-out property <bool> compose-forbid;
+    in property <bool> compose-busy;
+    in property <string> compose-error;
+    callback compose-select-option(int);
+    callback compose-toggle-group(int);
+    callback compose-search-changed(string);
+    callback compose-add(int);
+    callback compose-remove(int);
+    callback compose-send();
 
     // Grade calculator
     in property <[string]> calc-subjects;

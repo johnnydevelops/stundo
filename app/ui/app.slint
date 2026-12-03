@@ -10,6 +10,7 @@ import { SchoolSearchPage, LoginPage, QrLoginPage } from "login.slint";
 import { RegisterPage } from "register.slint";
 import { ExcusesPage } from "excuses.slint";
 import { AbsencePage } from "absence.slint";
+import { ComposePage } from "compose.slint";
 
 export { App, ChartBar, Strings, Theme, Tone, Screen, ListKind, School, Row, ListState, DayHeader, Period, Lesson, LessonState, HomeLesson, DetailKind, DetailItem, LessonDetail }
 
@@ -867,6 +868,16 @@ component ListBody inherits VerticalLayout {
             }
         }
     }
+    if root.kind == ListKind.messages && App.can-send-messages: HorizontalLayout {
+        padding-left: Theme.pad;
+        padding-right: Theme.pad;
+        padding-bottom: 6px;
+        PrimaryButton {
+            text: @tr("New message");
+            secondary: true;
+            clicked => { App.open-compose(); }
+        }
+    }
     if root.kind == ListKind.grades: HorizontalLayout {
         padding-left: Theme.pad;
         padding-right: Theme.pad;
@@ -1087,6 +1098,10 @@ export component AppWindow inherits Window {
             App.close-to(Screen.register);
             return true;
         }
+        if App.screen == Screen.compose {
+            App.close-to(App.compose-back);
+            return true;
+        }
         if App.screen == Screen.lessonhw || App.screen == Screen.register {
             App.close-to(Screen.detail);
             return true;
@@ -1234,7 +1249,7 @@ export component AppWindow inherits Window {
                     background: root.wide && App.screen != Screen.main ? Theme.bg : transparent;
                     drop-shadow-blur: root.wide && App.screen != Screen.main ? 24px : 0;
                     drop-shadow-color: #00000080;
-                    if App.screen == Screen.list || App.screen == Screen.doc || App.screen == Screen.calc: ListScreen {
+                    if App.screen == Screen.list || App.screen == Screen.doc || App.screen == Screen.calc || App.screen == Screen.compose: ListScreen {
                         docked: root.wide;
                         width: parent.width;
                         height: parent.height;
@@ -1264,7 +1279,11 @@ export component AppWindow inherits Window {
                         width: parent.width;
                         height: parent.height;
                     }
-                    if App.screen == Screen.doc: DocPage {
+                    if App.screen == Screen.doc || (App.screen == Screen.compose && App.compose-back == Screen.doc): DocPage {
+                        width: parent.width;
+                        height: parent.height;
+                    }
+                    if App.screen == Screen.compose: ComposePage {
                         width: parent.width;
                         height: parent.height;
                     }

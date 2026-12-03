@@ -148,6 +148,26 @@ const DUTIES: [(i64, &str, &str); 3] = [
     (3, "Ordner", "Ordnungsdienst"),
 ];
 
+/// Message recipients of the teacher's classes: one group per class, and the students.
+pub(super) fn class_recipients() -> crate::compose::RecipientList {
+    let mut out = crate::compose::RecipientList::default();
+    for kid in classes() {
+        let st = students(kid);
+        out.groups.push(crate::compose::RecipientGroup {
+            title: kid.class_name.into(),
+            subtitle: st.len().to_string(),
+            person_ids: st.iter().map(|s| s.id).collect(),
+        });
+        out.people.extend(st.into_iter().map(|s| crate::compose::Recipient {
+            person_id: s.id,
+            user_id: s.id + 100_000,
+            name: format!("{} {}", s.first_name, s.last_name),
+            detail: kid.class_name.into(),
+        }));
+    }
+    out
+}
+
 pub(super) fn teacher_data() -> TeacherData {
     TeacherData {
         teacher_id: TEACHER_ID,

@@ -742,6 +742,21 @@ impl Backend for Untis {
     async fn update_exam(&mut self, exam_id: i64, name: &str, exam_type: Option<&crate::teacher_web::ExamTypeRef>, text: &str) -> Result<()> {
         self.update_exam_live(exam_id, name, exam_type, text).await
     }
+    async fn message_permissions(&mut self) -> Result<crate::compose::MessagePermissions> {
+        forbidden_as_unsupported(self.message_permissions_live().await)
+    }
+    async fn message_recipients(&mut self, option: &str) -> Result<crate::compose::RecipientList> {
+        self.message_recipients_live(option).await
+    }
+    async fn search_recipients(&mut self, option: &str, text: &str) -> Result<Vec<crate::compose::Recipient>> {
+        self.search_recipients_live(option, text).await
+    }
+    async fn send_message(&mut self, message: &crate::compose::NewMessage) -> Result<()> {
+        self.send_message_live(message).await
+    }
+    async fn reply_message(&mut self, id: i64, subject: &str, content: &str) -> Result<()> {
+        self.reply_message_live(id, subject, content).await
+    }
     async fn update_lesson(&mut self, entry_id: i64, update: &crate::teacher_web::LessonUpdate) -> Result<()> {
         self.update_lesson_live(entry_id, update).await
     }

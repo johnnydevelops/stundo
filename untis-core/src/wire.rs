@@ -384,6 +384,8 @@ pub(crate) struct MessageWire {
     pub storage_attachments: Vec<StorageAttachment>,
     /// At most one inline file, fetched from `messages/{id}/attachment`.
     pub blob_attachment: Option<BlobAttachment>,
+    #[serde(deserialize_with = "de::null_default")]
+    pub is_reply_allowed: bool,
 }
 
 impl From<MessageWire> for MessageDetail {
@@ -417,6 +419,7 @@ impl From<MessageWire> for MessageDetail {
             sender: m.sender,
             sent: m.sent_date_time,
             attachments,
+            reply_allowed: m.is_reply_allowed,
         }
     }
 }

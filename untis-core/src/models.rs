@@ -993,6 +993,9 @@ pub struct MessageDetail {
     pub sent: Option<NaiveDateTime>,
     #[serde(default)]
     pub attachments: Vec<Attachment>,
+    /// The sender allows replies.
+    #[serde(default)]
+    pub reply_allowed: bool,
 }
 
 /// Lehrstoff of one lesson (for the per-subject history).

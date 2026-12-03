@@ -130,6 +130,11 @@ export component DocPage inherits PushedPage {
                     item: r;
                     clicked(a) => { App.row-clicked(ListKind.doc, a); }
                 }
+                if App.doc-can-reply && !App.doc-loading: PrimaryButton {
+                    text: @tr("Reply");
+                    secondary: true;
+                    clicked => { App.reply-message(); }
+                }
             }
         }
     }

@@ -8,6 +8,7 @@
 
 mod api;
 mod backend;
+pub mod compose;
 pub mod de;
 pub mod demo;
 mod intern;

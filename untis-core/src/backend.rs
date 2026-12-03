@@ -7,6 +7,7 @@ use crate::{
     AbsenceData, AppData, Attachment, CalendarDetail, ClassRegEvent, ClassRole, ElementType, Error,
     Exam, GradeEntry, HomeworkData, Inbox, LessonTopic, MessageDetail, NewsData, OfficeHour,
     Result, Session, StudentRef, TimegridDay, Timetable, TimetableElement, Untis,
+    compose::{MessagePermissions, NewMessage, Recipient, RecipientList},
     demo::Demo,
     teacher::{
         AbsenceEdit, ClassAbsences, EventDraft, LessonHomework, LessonRegister, RegisterEvent, StudentAbsence,
@@ -105,6 +106,27 @@ pub trait Backend {
     /// Klassenbuch, class services, grades, lesson topics). The first child is active
     /// initially; ids that are not children are ignored.
     fn set_active_student(&mut self, _id: i64) {}
+
+    // --- Writing messages (any role the school allows) ---
+
+    /// Whom the user may write to.
+    async fn message_permissions(&mut self) -> Result<MessagePermissions> {
+        Err(Error::Unsupported)
+    }
+    /// Groups (e.g. classes) and people of a recipient kind.
+    async fn message_recipients(&mut self, _option: &str) -> Result<RecipientList> {
+        Err(Error::Unsupported)
+    }
+    /// People of a recipient kind matching a search text.
+    async fn search_recipients(&mut self, _option: &str, _text: &str) -> Result<Vec<Recipient>> {
+        Err(Error::Unsupported)
+    }
+    async fn send_message(&mut self, _message: &NewMessage) -> Result<()> {
+        Err(Error::Unsupported)
+    }
+    async fn reply_message(&mut self, _id: i64, _subject: &str, _content: &str) -> Result<()> {
+        Err(Error::Unsupported)
+    }
 
     // --- Teachers (class register). Defaults: `Unsupported` (students, parents). ---
 
@@ -339,6 +361,21 @@ impl Backend for Client {
     }
     async fn teacher_data(&mut self) -> Result<TeacherData> {
         dispatch!(self, c => c.teacher_data().await)
+    }
+    async fn message_permissions(&mut self) -> Result<MessagePermissions> {
+        dispatch!(self, c => c.message_permissions().await)
+    }
+    async fn message_recipients(&mut self, option: &str) -> Result<RecipientList> {
+        dispatch!(self, c => c.message_recipients(option).await)
+    }
+    async fn search_recipients(&mut self, option: &str, text: &str) -> Result<Vec<Recipient>> {
+        dispatch!(self, c => c.search_recipients(option, text).await)
+    }
+    async fn send_message(&mut self, message: &NewMessage) -> Result<()> {
+        dispatch!(self, c => c.send_message(message).await)
+    }
+    async fn reply_message(&mut self, id: i64, subject: &str, content: &str) -> Result<()> {
+        dispatch!(self, c => c.reply_message(id, subject, content).await)
     }
     async fn lesson_register(&mut self, tt_ids: &[i64]) -> Result<LessonRegister> {
         dispatch!(self, c => c.lesson_register(tt_ids).await)

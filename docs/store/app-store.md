@@ -1,6 +1,14 @@
 # App Store listing
 
 Submit the latest build for review (1.0.0 builds 2 and 3 were for 1.0.0; 1.1.0 starts at build 4).
+1.0.0 was never released: its review was cancelled and the version became 1.1.0, so 1.1.0 is
+the first public version and "What's New" only applies from the next one.
+
+Signing without an Apple account in Xcode: create IOS_APP_STORE profiles (manual, with the
+Apple Distribution certificate) for the app, `.watchkitapp` and `.watchkitapp.widgets`
+through the App Store Connect API, install them, and export with `signingStyle` manual and
+those profiles. Upload with `xcrun altool --upload-app` and the API key. The App Store needs
+Apple Watch screenshots (416×496 from the watch Simulator) since the app has a watch app.
 
 Copy these into App Store Connect. Character limits are Apple's.
 

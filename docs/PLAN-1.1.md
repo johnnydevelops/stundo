@@ -70,10 +70,16 @@ API references: [TEACHER-API.md](TEACHER-API.md) (sections 15–17 are the build
 
 ## 4. Release
 
-- [ ] CI green on every platform (.github/workflows/ci.yml): Linux, Windows (cross + native),
+- [x] CI green on every platform (.github/workflows/ci.yml): Linux, Windows (cross + native),
       macOS, Android, iOS.
-- [ ] Confirm Windows and Linux desktop builds explicitly before tagging.
-- [ ] Version 1.1.0 in Cargo.toml and ios/project.yml; Android/iOS build numbers.
-- [ ] Tag `v1.1.0` → draft GitHub release with desktop packages.
-- [ ] App Store: pull 1.0.0 out of review (OK'd by the user), upload the 1.1.0 build and the
-      localized listings via the App Store Connect API, submit 1.1.0 for review.
+- [x] Confirm Windows and Linux desktop builds explicitly before tagging.
+- [x] Version 1.1.0 in Cargo.toml and ios/project.yml (iOS build 4; Android 10100, Wear OS
+      1010100).
+- [x] Teacher view and watch apps labelled beta (untested with a real teacher account and
+      on a real watch).
+- [x] Tag `v1.1.0` → GitHub release with desktop packages.
+- [x] App Store (2026-12-03): 1.0.0's review cancelled; that version became 1.1.0 with
+      build 4, listings in 23 more languages (no Slovenian on the App Store), Apple Watch
+      screenshots (en-US), review notes mention the Teacher demo; submitted for review.
+      1.1.0 is the app's first public version, so What's New starts with the next one.
+- [ ] Google Play: upload the phone and Wear OS bundles (the release key, android/keystore.properties, is not on the Mac).

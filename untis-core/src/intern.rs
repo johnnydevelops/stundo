@@ -62,7 +62,10 @@ impl Untis {
                         return Err(f.into_error());
                     };
                     self.clock_offset_ms = server - now_ms();
-                    log::info!("server clock differs by {} ms; retrying", self.clock_offset_ms);
+                    log::info!(
+                        "server clock differs by {} ms; retrying",
+                        self.clock_offset_ms
+                    );
                     retried = true;
                 }
                 Err(f) => return Err(f.into_error()),
@@ -105,7 +108,11 @@ impl Untis {
         let res: Value = self
             .http()
             .post(url)
-            .query(&[("m", method), ("school", self.school()), ("v", CLIENT_VERSION)])
+            .query(&[
+                ("m", method),
+                ("school", self.school()),
+                ("v", CLIENT_VERSION),
+            ])
             .json(&json!({
                 "id": "Stundo",
                 "jsonrpc": "2.0",

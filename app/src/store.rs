@@ -34,6 +34,8 @@ pub enum Account {
     Demo,
     /// Demo of a parent account with two children.
     DemoParent,
+    /// Demo of a teacher account (class register).
+    DemoTeacher,
 }
 
 impl Account {
@@ -42,7 +44,7 @@ impl Account {
             Account::Password { school_name, .. } | Account::Secret { school_name, .. } => {
                 school_name
             }
-            Account::Demo | Account::DemoParent => untis_core::demo::DEMO_SCHOOL,
+            Account::Demo | Account::DemoParent | Account::DemoTeacher => untis_core::demo::DEMO_SCHOOL,
         }
     }
 
@@ -52,18 +54,19 @@ impl Account {
             // Shown as the user name, like a real login name.
             Account::Demo => "Alex",
             Account::DemoParent => "Kim",
+            Account::DemoTeacher => "Schneider",
         }
     }
 
     pub fn server(&self) -> &str {
         match self {
             Account::Password { server, .. } | Account::Secret { server, .. } => server,
-            Account::Demo | Account::DemoParent => "",
+            Account::Demo | Account::DemoParent | Account::DemoTeacher => "",
         }
     }
 
     pub fn is_demo(&self) -> bool {
-        matches!(self, Account::Demo | Account::DemoParent)
+        matches!(self, Account::Demo | Account::DemoParent | Account::DemoTeacher)
     }
 
     /// Stable id for per-account cache directories (no credentials involved).

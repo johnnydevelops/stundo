@@ -12,6 +12,7 @@ export component SchoolSearchPage inherits VerticalLayout {
     callback qr-login();
     callback demo();
     callback demo-parent();
+    callback demo-teacher();
     // Demo accounts exist only in developer builds.
     in property <bool> show-demo;
 
@@ -101,13 +102,24 @@ export component SchoolSearchPage inherits VerticalLayout {
             clicked => { root.demo(); }
         }
     }
-    if root.show-demo: Text {
-        text: @tr("Parent demo");
-        color: Theme.text-3;
-        font-size: 13px;
-        horizontal-alignment: center;
-        TouchArea {
-            clicked => { root.demo-parent(); }
+    if root.show-demo: HorizontalLayout {
+        alignment: center;
+        spacing: 24px;
+        Text {
+            text: @tr("Parent demo");
+            color: Theme.text-3;
+            font-size: 13px;
+            TouchArea {
+                clicked => { root.demo-parent(); }
+            }
+        }
+        Text {
+            text: @tr("Teacher demo");
+            color: Theme.text-3;
+            font-size: 13px;
+            TouchArea {
+                clicked => { root.demo-teacher(); }
+            }
         }
     }
 }

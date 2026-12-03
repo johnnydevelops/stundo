@@ -102,6 +102,9 @@ struct UiState {
     children: Vec<untis_core::StudentRef>,
     /// The lesson shown in the detail page, for its homework sub-page.
     lesson: Option<(TimetableEntry, Option<CalendarDetail>)>,
+    /// Teachers: master data (reasons) and the open lesson's class register.
+    teacher_data: Option<untis_core::teacher::TeacherData>,
+    register: Option<untis_core::teacher::LessonRegister>,
 }
 
 /// Element whose timetable the week view shows; `None` = own timetable. Read from
@@ -226,6 +229,7 @@ async fn connect(account: &Account) -> Result<Client, Error> {
         }
         Account::Demo => Client::Demo(Demo::default()),
         Account::DemoParent => Client::Demo(features::demo_parent()),
+        Account::DemoTeacher => Client::Demo(features::demo_teacher()),
     })
 }
 
@@ -299,6 +303,7 @@ macro_rules! load {
 }
 
 mod features;
+mod register;
 
 /// Runs `f` synchronously when called on the UI thread.
 fn with_ui_now<R>(f: impl FnOnce(&AppWindow) -> R) -> Option<R> {
@@ -415,7 +420,7 @@ fn refresh_account_rows(ui: &AppWindow) {
             Some(Account::Password { server, .. } | Account::Secret { server, .. }) => {
                 server.clone()
             }
-            Some(Account::Demo | Account::DemoParent) => tr.demo_mode.clone(),
+            Some(Account::Demo | Account::DemoParent | Account::DemoTeacher) => tr.demo_mode.clone(),
             None => String::new(),
         };
         let roles = s
@@ -432,6 +437,9 @@ fn refresh_account_rows(ui: &AppWindow) {
             roles,
         )
     });
+    let teacher = person_type.contains("TEACHER")
+        || st(|s| matches!(s.account, Some(Account::DemoTeacher)));
+    app.set_teacher(teacher);
     let role = if person_type.contains("TEACHER") {
         tr.teacher_role.clone()
     } else if person_type.contains("PARENT") || person_type.contains("LEGAL") {
@@ -1409,6 +1417,7 @@ pub fn run(data_dir: PathBuf, lang: &str) {
     });
 
     features::wire(&ui);
+    register::wire(&ui);
 
     // Keep the "now" line current.
     let now_timer = slint::Timer::default();

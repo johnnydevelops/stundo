@@ -103,6 +103,11 @@ tr_strings!(
     role,
     student,
     teacher_role,
+    reg_absent,
+    reg_late,
+    reg_present_count,
+    reg_absent_count,
+    reg_late_count,
     parent,
     demo_mode,
     app_version,
@@ -356,7 +361,7 @@ pub fn lesson_state(e: &TimetableEntry) -> LessonState {
     }
 }
 
-fn names(e: &TimetableEntry, kind: &str) -> String {
+pub(crate) fn names(e: &TimetableEntry, kind: &str) -> String {
     e.elements(kind)
         .iter()
         .map(|x| x.short_name.as_str())

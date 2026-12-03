@@ -1,0 +1,511 @@
+//! The demo teacher: "Schneider" (Mathematik), class teacher of 10b, who teaches maths
+//! in 10a, 10b, 10c and 9a. Class registers are generated deterministically per lesson;
+//! what the user changes (attendance, Lehrstoff, homework, entries) is kept in memory
+//! for the session.
+
+use chrono::{Local, NaiveDate, NaiveDateTime, Timelike};
+use serde_json::{Value, json};
+
+use super::{
+    KIDS, Kid, Lesson, OTHER_CLASSES, actual_teacher, days, dt, holiday_on, lessons_on,
+    pick, roll,
+};
+use crate::teacher::{
+    EventDraft, EventReason, ExcuseStatus, LessonHomework, LessonRegister, Reason,
+    RegisterEvent, RegisterStudent, StudentAbsence, TeacherData, right, ymd,
+};
+use crate::{Error, Result};
+
+/// `yyyymmdd` → date.
+fn from_untis_date(n: i64) -> Option<NaiveDate> {
+    NaiveDate::from_ymd_opt((n / 10000) as i32, (n / 100 % 100) as u32, (n % 100) as u32)
+}
+
+pub const TEACHER_ID: i64 = 101;
+pub const TEACHER_SHORT: &str = "Sch";
+pub const TEACHER_NAME: &str = "Schneider";
+
+/// Classes the demo teacher teaches; 10b (`KIDS[0]`) is the own class.
+fn classes() -> impl Iterator<Item = &'static Kid> {
+    std::iter::once(&KIDS[0]).chain(OTHER_CLASSES.iter())
+}
+
+/// The teacher's lessons on a day, across classes. Where two classes' plans would put
+/// the teacher in two rooms at once, the first class wins.
+pub(super) fn lessons_of_teacher(date: NaiveDate) -> Vec<Lesson> {
+    let mut out: Vec<Lesson> = Vec::new();
+    for kid in classes() {
+        for l in lessons_on(date, kid) {
+            if actual_teacher(&l) != TEACHER_SHORT {
+                continue;
+            }
+            let clash = out
+                .iter()
+                .any(|o| l.first_period <= o.last_period && o.first_period <= l.last_period);
+            if !clash {
+                out.push(l);
+            }
+        }
+    }
+    out.sort_by_key(|l| l.first_period);
+    out
+}
+
+/// The lesson a period id belongs to (ids encode date, class slot and period).
+pub(super) fn lesson_by_period(id: i64) -> Option<Lesson> {
+    let date = from_untis_date(id / 1000)?;
+    let slot = (id % 1000) / 100;
+    let period = (id % 100) as usize;
+    let kid = KIDS.iter().chain(OTHER_CLASSES.iter()).find(|k| k.slot == slot)?;
+    lessons_on(date, kid)
+        .into_iter()
+        .find(|l| l.first_period <= period && period <= l.last_period)
+}
+
+/// `timetable/entries` of the teacher.
+pub(super) fn timetable_json(start: NaiveDate, end: NaiveDate) -> Value {
+    let days: Vec<Value> = days(start, end)
+        .map(|d| {
+            let back = match holiday_on(d) {
+                Some((name, ..)) => json!([{
+                    "ids": [], "type": "HOLIDAY", "status": "REGULAR", "statusDetail": "NOT_BOOKABLE",
+                    "color": "bfc8cf", "name": name,
+                    "duration": { "start": dt(d, 0), "end": dt(d, 2359) },
+                }]),
+                None => json!([]),
+            };
+            let lessons = lessons_of_teacher(d);
+            json!({
+                "date": d.format("%Y-%m-%d").to_string(),
+                "status": if lessons.is_empty() && holiday_on(d).is_none() { "NO_DATA" } else { "REGULAR" },
+                "gridEntries": lessons.iter().map(super::grid_entry).collect::<Vec<_>>(),
+                "dayEntries": [],
+                "backEntries": back,
+            })
+        })
+        .collect();
+    json!({ "format": 1, "days": days, "errors": [] })
+}
+
+const FIRST: [&str; 26] = [
+    "Ben", "Clara", "David", "Elif", "Finn", "Greta", "Hannah", "Ilias", "Jana", "Karim",
+    "Lea", "Max", "Nina", "Oskar", "Paula", "Quentin", "Romy", "Samuel", "Tara", "Umut",
+    "Vera", "Wim", "Yara", "Zoe", "Luis", "Mira",
+];
+const LAST: [&str; 26] = [
+    "Albrecht", "Bauer", "Celik", "Dietrich", "Engel", "Fischer", "Graf", "Hoffmann", "Imhof",
+    "Jansen", "Keller", "Lang", "Meyer", "Neumann", "Ott", "Peters", "Quast", "Richter",
+    "Schulz", "Thiel", "Ulrich", "Vogel", "Winter", "Yilmaz", "Zander", "Krause",
+];
+
+/// The invented students of a class: 22–26, stable ids `20000 + slot·100 + n`.
+fn students(kid: &Kid) -> Vec<RegisterStudent> {
+    let n = 22 + (kid.slot as usize * 3) % 5;
+    let mut v: Vec<RegisterStudent> = (0..n)
+        .map(|i| {
+            let f = (i * 7 + kid.slot as usize * 3) % FIRST.len();
+            let l = (i * 11 + kid.slot as usize * 5) % LAST.len();
+            RegisterStudent {
+                id: 20000 + kid.slot * 100 + i as i64,
+                first_name: FIRST[f].into(),
+                last_name: LAST[l].into(),
+                klasse_id: kid.class_id,
+            }
+        })
+        .collect();
+    v.sort_by(|a, b| (&a.last_name, &a.first_name).cmp(&(&b.last_name, &b.first_name)));
+    v
+}
+
+const ABSENCE_REASONS: [(i64, &str, &str); 5] = [
+    (1, "krank", "Krankheit"),
+    (2, "Arzt", "Arzttermin"),
+    (3, "unent.", "Unentschuldigt"),
+    (4, "verspätet", "Verspätung"),
+    (5, "Schulv.", "Schulveranstaltung"),
+];
+const EVENT_GROUPS: [(i64, &str); 3] = [(1, "Verhalten"), (2, "Arbeitsverhalten"), (3, "Lob")];
+const EVENT_REASONS: [(i64, &str, i64); 7] = [
+    (11, "Störung des Unterrichts", 1),
+    (12, "Handy im Unterricht", 1),
+    (21, "Hausaufgaben vergessen", 2),
+    (22, "Material vergessen", 2),
+    (23, "Arbeitsauftrag nicht erledigt", 2),
+    (31, "Positive Mitarbeit", 3),
+    (32, "Hilfsbereitschaft", 3),
+];
+
+pub(super) fn teacher_data() -> TeacherData {
+    TeacherData {
+        teacher_id: TEACHER_ID,
+        display_name: TEACHER_NAME.into(),
+        class_ids: vec![KIDS[0].class_id],
+        rights: ["CLASSREGISTER", "R_OFFICEHOURS", "R_EXCUSE", "W_EXCUSE"]
+            .map(String::from)
+            .to_vec(),
+        absence_reasons: ABSENCE_REASONS
+            .iter()
+            .map(|(id, n, l)| Reason { id: *id, name: (*n).into(), long_name: (*l).into(), active: true })
+            .collect(),
+        excuse_statuses: vec![
+            ExcuseStatus { id: 1, name: "entsch.".into(), long_name: "Entschuldigt".into(), excused: true, active: true },
+            ExcuseStatus { id: 2, name: "n. entsch.".into(), long_name: "Nicht entschuldigt".into(), excused: false, active: true },
+            ExcuseStatus { id: 3, name: "offen".into(), long_name: "Offen".into(), excused: false, active: true },
+        ],
+        event_reasons: EVENT_REASONS
+            .iter()
+            .map(|(id, n, g)| EventReason {
+                id: *id,
+                name: (*n).into(),
+                long_name: (*n).into(),
+                element_type: "STUDENT".into(),
+                group_id: *g,
+                active: true,
+            })
+            .collect(),
+        event_reason_groups: EVENT_GROUPS
+            .iter()
+            .map(|(id, n)| Reason { id: *id, name: (*n).into(), long_name: (*n).into(), active: true })
+            .collect(),
+        absence_check_required: true,
+        default_absence_reason_id: 1,
+        default_lateness_reason_id: 4,
+    }
+}
+
+fn now() -> NaiveDateTime {
+    Local::now().naive_local().with_second(0).unwrap_or_default()
+}
+
+fn at(date: NaiveDate, hhmm: u32) -> NaiveDateTime {
+    date.and_time(super::t(hhmm))
+}
+
+fn dt_minutes(d: NaiveDateTime) -> String {
+    d.format("%Y-%m-%dT%H:%M").to_string()
+}
+
+/// The register as the server would have it before the user changed anything.
+pub(super) fn base_register(l: &Lesson) -> LessonRegister {
+    let start = at(l.date, l.start());
+    let end = at(l.date, l.end());
+    let now = now();
+    let started = now >= start;
+    let over = now >= end;
+    let cancelled = matches!(l.change(), super::Change::Cancelled);
+    let students = students(l.kid);
+    let tt_ids: Vec<i64> = (l.first_period..=l.last_period).map(|p| l.id(p)).collect();
+    let mut absences = Vec::new();
+    let mut events = Vec::new();
+    if started && !cancelled {
+        // 0–2 students absent, sometimes one late (deterministic per lesson).
+        let n_absent = (roll(l.date, l.salt() + 11) * 3.0) as usize;
+        for i in 0..n_absent {
+            let s = pick(&students, l.date, l.salt() + 20 + i as u64);
+            if absences.iter().any(|a: &StudentAbsence| a.student_id == s.id) {
+                continue;
+            }
+            absences.push(StudentAbsence {
+                id: 500_000 + tt_ids[0] % 100_000 * 10 + i as i64,
+                student_id: s.id,
+                start_date_time: dt_minutes(start),
+                end_date_time: dt_minutes(end),
+                absence_reason_id: 1,
+                absence_reason: "krank".into(),
+                excused: over && roll(l.date, l.salt() + 30) < 0.6,
+                text: String::new(),
+            });
+        }
+        if roll(l.date, l.salt() + 12) < 0.3 {
+            let s = pick(&students, l.date, l.salt() + 40);
+            if !absences.iter().any(|a| a.student_id == s.id) {
+                absences.push(StudentAbsence {
+                    id: 600_000 + tt_ids[0] % 100_000,
+                    student_id: s.id,
+                    start_date_time: dt_minutes(start),
+                    end_date_time: dt_minutes(start + chrono::Duration::minutes(10)),
+                    absence_reason_id: 4,
+                    absence_reason: "verspätet".into(),
+                    excused: false,
+                    text: String::new(),
+                });
+            }
+        }
+        if over && roll(l.date, l.salt() + 13) < 0.35 {
+            let s = pick(&students, l.date, l.salt() + 50);
+            let (rid, reason, _) = *pick(&EVENT_REASONS, l.date, l.salt() + 51);
+            events.push(RegisterEvent {
+                id: 700_000 + tt_ids[0] % 100_000,
+                event_reason_id: rid,
+                element_id: s.id,
+                element_type: "STUDENT".into(),
+                text: reason.into(),
+                date_time: dt_minutes(start + chrono::Duration::minutes(20)),
+                write: true,
+                delete: true,
+            });
+        }
+    }
+    let homework = l
+        .homework()
+        .map(|(id, text, due)| LessonHomework {
+            id,
+            lesson_id: l.lesson_id(),
+            start_date: ymd(l.date),
+            end_date: ymd(due),
+            text,
+            remark: String::new(),
+            completed: false,
+        })
+        .into_iter()
+        .collect();
+    let mut can = vec![
+        right::READ_ABSENCES,
+        right::READ_TOPIC,
+        right::READ_HOMEWORK,
+        right::READ_EVENTS,
+    ];
+    if !cancelled {
+        can.extend([right::WRITE_TOPIC, right::WRITE_HOMEWORK, right::WRITE_EVENTS, right::DELETE_EVENTS]);
+        // Like WebUntis: attendance only once the lesson has begun.
+        if started {
+            can.push(right::WRITE_ABSENCES);
+        }
+    }
+    LessonRegister {
+        tt_ids,
+        students,
+        absences,
+        // Earlier lessons were checked; today's open ones wait for the teacher.
+        absence_checked: over && l.date < now.date(),
+        topic: if started && !cancelled { l.topic().into() } else { String::new() },
+        homework,
+        events,
+        can: can.into_iter().map(String::from).collect(),
+    }
+}
+
+impl super::Demo {
+    /// The register of the lesson `tt_id` belongs to, generated on first use and then
+    /// kept (with the user's changes) for the session.
+    fn register_mut(&mut self, tt_id: i64) -> Result<&mut LessonRegister> {
+        if !self.teacher {
+            return Err(Error::Unsupported);
+        }
+        let l = lesson_by_period(tt_id).ok_or_else(|| Error::Unexpected(format!("no lesson {tt_id}")))?;
+        let key = l.id(l.first_period);
+        Ok(self.registers.entry(key).or_insert_with(|| base_register(&l)))
+    }
+
+    fn next_id(&mut self) -> i64 {
+        self.next_id += 1;
+        self.next_id
+    }
+
+    pub(super) fn register(&mut self, tt_ids: &[i64]) -> Result<LessonRegister> {
+        let first = *tt_ids.first().ok_or(Error::Unsupported)?;
+        Ok(self.register_mut(first)?.clone())
+    }
+
+    pub(super) fn absent(&mut self, period_id: i64, student_id: i64, start: chrono::NaiveTime, end: chrono::NaiveTime) -> Result<Vec<StudentAbsence>> {
+        let id = self.next_id();
+        let l = lesson_by_period(period_id).ok_or(Error::Unsupported)?;
+        let reg = self.register_mut(period_id)?;
+        if !reg.can(right::WRITE_ABSENCES) {
+            return Err(Error::Rpc { code: -8509, message: "no right".into() });
+        }
+        let a = StudentAbsence {
+            id,
+            student_id,
+            start_date_time: dt_minutes(l.date.and_time(start)),
+            end_date_time: dt_minutes(l.date.and_time(end)),
+            absence_reason_id: 1,
+            absence_reason: "krank".into(),
+            excused: false,
+            text: String::new(),
+        };
+        reg.absences.retain(|x| x.student_id != student_id);
+        reg.absences.push(a.clone());
+        Ok(vec![a])
+    }
+
+    pub(super) fn late(&mut self, period_id: i64, student_id: i64) -> Result<Vec<StudentAbsence>> {
+        let id = self.next_id();
+        let l = lesson_by_period(period_id).ok_or(Error::Unsupported)?;
+        let start = at(l.date, l.start());
+        let end = now().clamp(start + chrono::Duration::minutes(1), at(l.date, l.end()));
+        let reg = self.register_mut(period_id)?;
+        if !reg.can(right::WRITE_ABSENCES) {
+            return Err(Error::Rpc { code: -8509, message: "no right".into() });
+        }
+        let a = StudentAbsence {
+            id,
+            student_id,
+            start_date_time: dt_minutes(start),
+            end_date_time: dt_minutes(end),
+            absence_reason_id: 4,
+            absence_reason: "verspätet".into(),
+            excused: false,
+            text: String::new(),
+        };
+        reg.absences.retain(|x| x.student_id != student_id);
+        reg.absences.push(a.clone());
+        Ok(vec![a])
+    }
+
+    pub(super) fn remove_absence(&mut self, absence_id: i64) -> Result<()> {
+        for reg in self.registers.values_mut() {
+            reg.absences.retain(|a| a.id != absence_id);
+        }
+        Ok(())
+    }
+
+    pub(super) fn check(&mut self, tt_ids: &[i64]) -> Result<()> {
+        let first = *tt_ids.first().ok_or(Error::Unsupported)?;
+        self.register_mut(first)?.absence_checked = true;
+        Ok(())
+    }
+
+    pub(super) fn topic(&mut self, tt_id: i64, text: &str) -> Result<()> {
+        // The server cuts the Lehrstoff at 250 characters.
+        self.register_mut(tt_id)?.topic = text.trim().chars().take(250).collect();
+        Ok(())
+    }
+
+    pub(super) fn homework_save(&mut self, tt_id: i64, hw: &LessonHomework) -> Result<i64> {
+        let id = if hw.id == 0 { 90_000 + self.next_id() } else { hw.id };
+        let reg = self.register_mut(tt_id)?;
+        let mut hw = hw.clone();
+        hw.id = id;
+        match reg.homework.iter_mut().find(|h| h.id == id) {
+            Some(h) => *h = hw,
+            None => reg.homework.push(hw),
+        }
+        Ok(id)
+    }
+
+    pub(super) fn homework_delete(&mut self, hw: &LessonHomework) -> Result<()> {
+        for reg in self.registers.values_mut() {
+            reg.homework.retain(|h| h.id != hw.id);
+        }
+        Ok(())
+    }
+
+    pub(super) fn event_save(&mut self, tt_id: i64, e: &EventDraft) -> Result<Option<RegisterEvent>> {
+        let id = if e.id == 0 { 800_000 + self.next_id() } else { e.id };
+        let reg = self.register_mut(tt_id)?;
+        let ev = RegisterEvent {
+            id,
+            event_reason_id: e.reason_id,
+            element_id: e.student_id,
+            element_type: "STUDENT".into(),
+            text: e.text.trim().into(),
+            date_time: dt_minutes(e.at),
+            write: true,
+            delete: true,
+        };
+        match reg.events.iter_mut().find(|x| x.id == id) {
+            Some(x) => *x = ev.clone(),
+            None => reg.events.push(ev.clone()),
+        }
+        Ok(Some(ev))
+    }
+
+    pub(super) fn event_delete(&mut self, e: &EventDraft) -> Result<()> {
+        for reg in self.registers.values_mut() {
+            reg.events.retain(|x| x.id != e.id);
+        }
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{Backend, Demo, ElementType};
+    use chrono::NaiveTime;
+
+    fn rt() -> tokio::runtime::Runtime {
+        tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap()
+    }
+
+    #[test]
+    fn teacher_week_has_no_double_bookings() {
+        // A school week in term time.
+        let monday = NaiveDate::from_ymd_opt(2026, 11, 30).unwrap();
+        let mut total = 0;
+        for d in days(monday, monday + chrono::Days::new(4)) {
+            let ls = lessons_of_teacher(d);
+            total += ls.len();
+            for (i, a) in ls.iter().enumerate() {
+                for b in &ls[i + 1..] {
+                    assert!(a.last_period < b.first_period || b.last_period < a.first_period);
+                }
+                assert_eq!(actual_teacher(a), TEACHER_SHORT);
+            }
+        }
+        assert!(total >= 4, "the teacher teaches several lessons a week ({total})");
+        let mut demo = Demo::teacher(monday);
+        let tt = rt().block_on(demo.timetable(ElementType::Teacher, TEACHER_ID, monday, monday + chrono::Days::new(4))).unwrap();
+        let classes: std::collections::HashSet<String> = tt
+            .days
+            .iter()
+            .flat_map(|d| d.grid_entries.iter())
+            .filter_map(|e| e.position4.as_ref()?.first()?.current.as_ref().map(|c| c.short_name.clone()))
+            .collect();
+        assert!(classes.len() >= 2, "lessons in several classes: {classes:?}");
+    }
+
+    #[test]
+    fn register_round_trip() {
+        // A past lesson: attendance can be written, writes stick for the session.
+        let past = NaiveDate::from_ymd_opt(2026, 11, 30).unwrap();
+        let l = (0..10)
+            .map(|i| past + chrono::Days::new(i))
+            .flat_map(lessons_of_teacher)
+            .find(|l| !matches!(l.change(), super::super::Change::Cancelled))
+            .expect("a lesson");
+        let ids: Vec<i64> = (l.first_period..=l.last_period).map(|p| l.id(p)).collect();
+        let mut demo = Demo::teacher(past);
+        let rt = rt();
+        let reg = rt.block_on(demo.lesson_register(&ids)).unwrap();
+        assert!((22..=26).contains(&reg.students.len()));
+        assert!(reg.can(right::WRITE_ABSENCES), "past lessons have begun");
+        let s = reg.students.iter().find(|s| reg.absences_of(s.id).next().is_none()).unwrap().id;
+        let a = rt
+            .block_on(demo.mark_absent(ids[0], s, NaiveTime::from_hms_opt(8, 0, 0).unwrap(), NaiveTime::from_hms_opt(8, 45, 0).unwrap()))
+            .unwrap();
+        rt.block_on(demo.save_topic(ids[0], "Satz des Pythagoras")).unwrap();
+        let hw = LessonHomework { text: "S. 12 Nr. 4".into(), start_date: ymd(l.date), end_date: ymd(l.date + chrono::Days::new(7)), ..Default::default() };
+        let hw_id = rt.block_on(demo.save_homework(ids[0], &hw)).unwrap();
+        let ev = EventDraft { reason_id: 31, student_id: s, at: l.date.and_hms_opt(9, 0, 0).unwrap(), text: "Toll".into(), ..Default::default() };
+        let ev = rt.block_on(demo.save_event(ids[0], &ev)).unwrap().unwrap();
+        rt.block_on(demo.set_absences_checked(&ids)).unwrap();
+        let reg = rt.block_on(demo.lesson_register(&ids)).unwrap();
+        assert!(reg.absences_of(s).any(|x| x.id == a[0].id));
+        assert_eq!(reg.topic, "Satz des Pythagoras");
+        assert!(reg.homework.iter().any(|h| h.id == hw_id && h.text == "S. 12 Nr. 4"));
+        assert!(reg.events.iter().any(|e| e.id == ev.id));
+        assert!(reg.absence_checked);
+        // Undo everything.
+        rt.block_on(demo.delete_absence(a[0].id)).unwrap();
+        rt.block_on(demo.delete_homework(&LessonHomework { id: hw_id, ..Default::default() })).unwrap();
+        rt.block_on(demo.delete_event(&EventDraft { id: ev.id, ..Default::default() })).unwrap();
+        let reg = rt.block_on(demo.lesson_register(&ids)).unwrap();
+        assert!(reg.absences_of(s).next().is_none());
+        assert!(!reg.homework.iter().any(|h| h.id == hw_id));
+        assert!(!reg.events.iter().any(|e| e.id == ev.id));
+    }
+
+    #[test]
+    fn future_lessons_take_no_attendance_and_students_get_nothing() {
+        let future = Local::now().date_naive() + chrono::Days::new(30);
+        if let Some(l) = (0..14).map(|i| future + chrono::Days::new(i)).flat_map(lessons_of_teacher).next() {
+            let reg = base_register(&l);
+            assert!(!reg.can(right::WRITE_ABSENCES));
+            assert!(reg.absences.is_empty() && reg.topic.is_empty());
+        }
+        let mut student = Demo::new(future);
+        assert!(rt().block_on(student.lesson_register(&[1])).is_err());
+    }
+}

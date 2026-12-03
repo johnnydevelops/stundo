@@ -1,160 +1,164 @@
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: uk\nPlural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: app/ui/app.slint:171
+#: app/ui/app.slint:172
 msgid "Today | My timetable"
 msgstr "Сьогодні | Мій розклад"
 
-#: app/ui/app.slint:340 app/ui/app.slint:743 app/ui/app.slint:875
-#: app/ui/app.slint:340 app/ui/app.slint:743 app/ui/app.slint:875
+#: app/ui/app.slint:342 app/ui/app.slint:757 app/ui/app.slint:889
+#: app/ui/app.slint:342 app/ui/app.slint:757 app/ui/app.slint:889 app/ui/strings.slint:165
 msgid "Homework"
 msgstr "Домашні завдання"
 
-#: app/ui/app.slint:346 app/ui/app.slint:745
+#: app/ui/app.slint:348 app/ui/app.slint:759
 msgid "Exams"
 msgstr "Контрольні"
 
-#: app/ui/app.slint:352 app/ui/app.slint:744
+#: app/ui/app.slint:355 app/ui/app.slint:618 app/ui/app.slint:758
 msgid "Class register"
 msgstr "Класний журнал"
 
-#: app/ui/app.slint:358 app/ui/app.slint:746
+#: app/ui/app.slint:362 app/ui/app.slint:760
 msgid "Grades"
 msgstr "Оцінки"
 
-#: app/ui/app.slint:363 app/ui/app.slint:739
+#: app/ui/app.slint:367 app/ui/app.slint:753
 msgid "Lesson topics"
 msgstr "Теми уроків"
 
-#: app/ui/app.slint:371 app/ui/app.slint:747
+#: app/ui/app.slint:376 app/ui/app.slint:761
 msgid "My absences"
 msgstr "Мої пропуски"
 
-#: app/ui/app.slint:376 app/ui/app.slint:740
+#: app/ui/app.slint:381 app/ui/app.slint:754
 msgid "Office hours"
 msgstr "Консультації"
 
-#: app/ui/app.slint:381 app/ui/app.slint:748
+#: app/ui/app.slint:387 app/ui/app.slint:762
 msgid "Class services"
 msgstr "Чергування"
 
-#: app/ui/app.slint:386 app/ui/app.slint:749
+#: app/ui/app.slint:392 app/ui/app.slint:763
 msgid "Messages"
 msgstr "Повідомлення"
 
-#: app/ui/app.slint:391 app/ui/app.slint:750 app/ui/strings.slint:61
+#: app/ui/app.slint:397 app/ui/app.slint:764 app/ui/strings.slint:61
 msgid "Messages of the day"
 msgstr "Повідомлення дня"
 
-#: app/ui/app.slint:399 app/ui/app.slint:741
+#: app/ui/app.slint:405 app/ui/app.slint:755
 msgid "School calendar"
 msgstr "Шкільний календар"
 
-#: app/ui/app.slint:404 app/ui/app.slint:742
+#: app/ui/app.slint:410 app/ui/app.slint:756
 msgid "Free rooms"
 msgstr "Вільні кабінети"
 
-#: app/ui/app.slint:498 app/ui/pages.slint:346
+#: app/ui/app.slint:504 app/ui/pages.slint:346
 msgid "Settings"
 msgstr "Налаштування"
 
-#: app/ui/app.slint:503
+#: app/ui/app.slint:509
 msgid "Add account"
 msgstr "Додати акаунт"
 
-#: app/ui/app.slint:526 app/ui/strings.slint:111
+#: app/ui/app.slint:532 app/ui/strings.slint:111
 msgid "Version"
 msgstr "Версія"
 
-#: app/ui/app.slint:533 app/ui/strings.slint:112
+#: app/ui/app.slint:539 app/ui/strings.slint:112
 msgid "License"
 msgstr "Ліцензія"
 
-#: app/ui/app.slint:541 app/ui/strings.slint:114
+#: app/ui/app.slint:547 app/ui/strings.slint:114
 msgid "Stundo is not affiliated with Untis GmbH."
 msgstr "Stundo не пов’язаний з Untis GmbH."
 
-#: app/ui/app.slint:550
+#: app/ui/app.slint:556
 msgid "Sign out"
 msgstr "Вийти"
 
-#: app/ui/app.slint:838 app/ui/pages.slint:123
+#: app/ui/app.slint:852 app/ui/pages.slint:123
 msgid "Grade calculator"
 msgstr "Калькулятор оцінок"
 
-#: app/ui/app.slint:880
+#: app/ui/app.slint:894
 msgid "This lesson"
 msgstr "Цей урок"
 
-#: app/ui/app.slint:880
+#: app/ui/app.slint:894
 msgid "Pending"
 msgstr "Невиконані"
 
-#: app/ui/app.slint:907 app/ui/strings.slint:58
+#: app/ui/app.slint:921 app/ui/strings.slint:58
 msgid "No homework"
 msgstr "Домашніх завдань немає"
 
-#: app/ui/app.slint:913
+#: app/ui/app.slint:927
 msgid "There is no homework for this lesson"
 msgstr "До цього уроку нічого не задано"
 
-#: app/ui/app.slint:913
+#: app/ui/app.slint:927
 msgid "There is no open homework for this subject"
 msgstr "З цього предмета немає невиконаних завдань"
 
-#: app/ui/login.slint:31
+#: app/ui/login.slint:32
 msgid "Find your school to sign in."
 msgstr "Знайди свою школу, щоб увійти."
 
-#: app/ui/login.slint:38
+#: app/ui/login.slint:39
 msgid "School name or city"
 msgstr "Назва школи або місто"
 
-#: app/ui/login.slint:92 app/ui/login.slint:243
+#: app/ui/login.slint:93 app/ui/login.slint:255
 msgid "QR code link"
 msgstr "Посилання з QR-коду"
 
-#: app/ui/login.slint:99
+#: app/ui/login.slint:100
 msgid "Try demo"
 msgstr "Спробувати демо"
 
-#: app/ui/login.slint:105
+#: app/ui/login.slint:109
 msgid "Parent demo"
 msgstr "Демо для батьків"
 
-#: app/ui/login.slint:150
+#: app/ui/login.slint:117
+msgid "Teacher demo"
+msgstr "Демо для вчителів"
+
+#: app/ui/login.slint:162
 msgid "Sign in with Microsoft 365"
 msgstr "Увійти через Microsoft 365"
 
-#: app/ui/login.slint:213
+#: app/ui/login.slint:225
 msgid "or with your WebUntis login"
 msgstr "або з логіном WebUntis"
 
-#: app/ui/login.slint:221
+#: app/ui/login.slint:233
 msgid "Username"
 msgstr "Ім’я користувача"
 
-#: app/ui/login.slint:226
+#: app/ui/login.slint:238
 msgid "Password"
 msgstr "Пароль"
 
-#: app/ui/login.slint:237 app/ui/login.slint:312
+#: app/ui/login.slint:249 app/ui/login.slint:324
 msgid "Sign in"
 msgstr "Увійти"
 
-#: app/ui/login.slint:248
+#: app/ui/login.slint:260
 msgid "Your login is stored only on this device and sent only to your school's WebUntis server."
 msgstr "Твої дані для входу зберігаються лише на цьому пристрої й надсилаються лише на сервер WebUntis твоєї школи."
 
-#: app/ui/login.slint:284
+#: app/ui/login.slint:296
 msgid "Sign in with a QR code link"
 msgstr "Вхід за посиланням з QR-коду"
 
-#: app/ui/login.slint:293
+#: app/ui/login.slint:305
 msgid "In WebUntis, open your profile, go to the sharing tab and display the QR code for Untis Mobile. Scan it with any QR scanner app and paste the untis:// link here."
 msgstr "Відкрий у WebUntis свій профіль, перейди на вкладку «Спільний доступ» і покажи QR-код для Untis Mobile. Відскануй його будь-яким QR-сканером і встав сюди посилання untis://."
 
-#: app/ui/login.slint:299
+#: app/ui/login.slint:311
 msgid "Scan QR code"
 msgstr "Сканувати QR-код"
 
@@ -225,6 +229,82 @@ msgstr "Розклад для"
 #: app/ui/pages.slint:491
 msgid "Search class, teacher or room"
 msgstr "Шукати клас, учителя або кабінет"
+
+#: app/ui/register.slint:48
+msgid "Delete"
+msgstr "Видалити"
+
+#: app/ui/register.slint:73
+msgid "Attendance"
+msgstr "Відвідуваність"
+
+#: app/ui/register.slint:73
+msgid "Lesson"
+msgstr "Урок"
+
+#: app/ui/register.slint:73
+msgid "Entries"
+msgstr "Записи"
+
+#: app/ui/register.slint:107
+msgid "Confirm attendance"
+msgstr "Підтвердити відвідуваність"
+
+#: app/ui/register.slint:117
+msgid "Attendance confirmed"
+msgstr "Відвідуваність підтверджено"
+
+#: app/ui/register.slint:126
+msgid "Attendance can be taken once the lesson has begun."
+msgstr "Відвідуваність можна відмітити, коли урок почнеться."
+
+#: app/ui/register.slint:148 app/ui/strings.slint:46
+msgid "Lesson topic"
+msgstr "Тема уроку"
+
+#: app/ui/register.slint:157
+msgid "Save lesson topic"
+msgstr "Зберегти тему уроку"
+
+#: app/ui/register.slint:166
+msgid "No homework given in this lesson"
+msgstr "На цьому уроці нічого не задано додому"
+
+#: app/ui/register.slint:178
+msgid "New homework"
+msgstr "Нове домашнє завдання"
+
+#: app/ui/register.slint:181 app/ui/strings.slint:29
+msgid "Tomorrow"
+msgstr "Завтра"
+
+#: app/ui/register.slint:181
+msgid "In 1 week"
+msgstr "Через 1 тиждень"
+
+#: app/ui/register.slint:181
+msgid "In 2 weeks"
+msgstr "Через 2 тижні"
+
+#: app/ui/register.slint:186
+msgid "Give homework"
+msgstr "Задати додому"
+
+#: app/ui/register.slint:208
+msgid "No entries for this lesson"
+msgstr "Немає записів для цього уроку"
+
+#: app/ui/register.slint:220
+msgid "New entry"
+msgstr "Новий запис"
+
+#: app/ui/register.slint:233
+msgid "Note (optional)"
+msgstr "Примітка (необов'язково)"
+
+#: app/ui/register.slint:236
+msgid "Add entry"
+msgstr "Додати запис"
 
 #: app/ui/strings.slint:7 app/ui/strings.slint:10
 msgid "%wd, %mon %d"
@@ -400,10 +480,6 @@ msgstr "Тиж. %n"
 msgid "Today"
 msgstr "Сьогодні"
 
-#: app/ui/strings.slint:29
-msgid "Tomorrow"
-msgstr "Завтра"
-
 #: app/ui/strings.slint:30
 msgid "Yesterday"
 msgstr "Учора"
@@ -451,10 +527,6 @@ msgstr "Кабінет"
 #: app/ui/strings.slint:45
 msgid "Class"
 msgstr "Клас"
-
-#: app/ui/strings.slint:46
-msgid "Lesson topic"
-msgstr "Тема уроку"
 
 #: app/ui/strings.slint:47
 msgid "Homework due"
@@ -819,6 +891,26 @@ msgstr "Здати на цьому уроці"
 #: app/ui/strings.slint:167
 msgid "Given this lesson"
 msgstr "Задано на цьому уроці"
+
+#: app/ui/strings.slint:170
+msgid "Absent"
+msgstr "Пропуск"
+
+#: app/ui/strings.slint:171
+msgid "Late"
+msgstr "Запізнення"
+
+#: app/ui/strings.slint:172
+msgid "%x present"
+msgstr "Присутні: %x"
+
+#: app/ui/strings.slint:173
+msgid "%x absent"
+msgstr "Відсутні: %x"
+
+#: app/ui/strings.slint:174
+msgid "%x late"
+msgstr "Запізнення: %x"
 
 #: app/ui/timetable.slint:478
 msgid "Week view"

@@ -13,6 +13,9 @@
 
 use std::collections::HashMap;
 
+mod teacher;
+pub use teacher::{TEACHER_ID, TEACHER_NAME};
+
 use chrono::{Datelike, Days, NaiveDate, NaiveDateTime, NaiveTime, Weekday};
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
@@ -868,14 +871,19 @@ fn demo_pdf(title: &str, lines: &[&str]) -> Vec<u8> {
 // Backend
 // ---------------------------------------------------------------------------
 
-/// The demo account: a student ([`Demo::new`]) or a parent with two children
-/// ([`Demo::parent`]).
+/// The demo account: a student ([`Demo::new`]), a parent with two children
+/// ([`Demo::parent`]) or a teacher ([`Demo::teacher`]).
 pub struct Demo {
     session: Session,
     today: NaiveDate,
     parent: bool,
+    teacher: bool,
     /// Index into `KIDS` of the student whose data is shown.
     kid: usize,
+    /// Teacher: class registers the session has opened, with the user's changes, keyed
+    /// by the lesson's first period id.
+    registers: HashMap<i64, crate::teacher::LessonRegister>,
+    next_id: i64,
 }
 
 impl Default for Demo {
@@ -896,7 +904,30 @@ impl Demo {
             },
             today,
             parent: false,
+            teacher: false,
             kid: 0,
+            registers: HashMap::new(),
+            next_id: 0,
+        }
+    }
+
+    /// A teacher account (person type 2): Schneider, who teaches maths in 10a, 10b,
+    /// 10c and 9a and is the class teacher of 10b. Class registers can be edited; the
+    /// changes last for the session.
+    pub fn teacher(today: NaiveDate) -> Self {
+        Self {
+            session: Session {
+                session_id: "demo".into(),
+                person_type: ElementType::Teacher as i64,
+                person_id: TEACHER_ID,
+                klasse_id: CLASS_ID,
+            },
+            today,
+            parent: false,
+            teacher: true,
+            kid: 0,
+            registers: HashMap::new(),
+            next_id: 0,
         }
     }
 
@@ -913,7 +944,10 @@ impl Demo {
             },
             today,
             parent: true,
+            teacher: false,
             kid: 0,
+            registers: HashMap::new(),
+            next_id: 0,
         }
     }
 
@@ -957,6 +991,12 @@ impl Backend for Demo {
                 "LEGAL_GUARDIAN",
                 json!({ "id": PARENT_ID, "displayName": PARENT_NAME, "imageUrl": null }),
                 kids,
+            )
+        } else if self.teacher {
+            (
+                "TEACHER",
+                json!({ "id": TEACHER_ID, "displayName": TEACHER_NAME, "imageUrl": null }),
+                vec![],
             )
         } else {
             (
@@ -1020,6 +1060,9 @@ impl Backend for Demo {
     ) -> Result<Timetable> {
         let kid = self.kid();
         let json = match kind {
+            ElementType::Teacher if self.teacher && id == TEACHER_ID => {
+                teacher::timetable_json(start, end)
+            }
             _ if id == self.session.person_id => timetable_json(start, end, kid, None),
             ElementType::Student => {
                 let k = KIDS.iter().find(|k| k.id == id).unwrap_or(kid);
@@ -1054,15 +1097,21 @@ impl Backend for Demo {
         start: NaiveDateTime,
         _end: NaiveDateTime,
     ) -> Result<CalendarDetail> {
-        let kid = self.kid();
         let date = start.date();
         let hhmm = to_untis_time(start.time()) as u32;
-        let Some(l) = lessons_on(date, kid)
+        // The teacher's lessons are in several classes.
+        let candidates = if self.teacher {
+            teacher::lessons_of_teacher(date)
+        } else {
+            lessons_on(date, self.kid())
+        };
+        let Some(l) = candidates
             .into_iter()
             .find(|l| l.start() == hhmm)
         else {
             return decode(json!({ "calendarEntries": [] }));
         };
+        let kid = l.kid;
         let s = l.subj();
         let change = l.change();
         let homework = |subject: usize, (id, text, due): (i64, String, NaiveDate)| {
@@ -1629,6 +1678,45 @@ impl Backend for Demo {
         if let (true, Some(i)) = (self.parent, KIDS.iter().position(|k| k.id == id)) {
             self.kid = i;
         }
+    }
+
+    // --- Teacher (demo/teacher.rs) ---
+
+    async fn teacher_data(&mut self) -> Result<crate::teacher::TeacherData> {
+        if !self.teacher {
+            return Err(Error::Unsupported);
+        }
+        Ok(teacher::teacher_data())
+    }
+    async fn lesson_register(&mut self, tt_ids: &[i64]) -> Result<crate::teacher::LessonRegister> {
+        self.register(tt_ids)
+    }
+    async fn mark_absent(&mut self, period_id: i64, student_id: i64, start: NaiveTime, end: NaiveTime) -> Result<Vec<crate::teacher::StudentAbsence>> {
+        self.absent(period_id, student_id, start, end)
+    }
+    async fn mark_late(&mut self, period_id: i64, student_id: i64) -> Result<Vec<crate::teacher::StudentAbsence>> {
+        self.late(period_id, student_id)
+    }
+    async fn delete_absence(&mut self, absence_id: i64) -> Result<()> {
+        self.remove_absence(absence_id)
+    }
+    async fn set_absences_checked(&mut self, tt_ids: &[i64]) -> Result<()> {
+        self.check(tt_ids)
+    }
+    async fn save_topic(&mut self, tt_id: i64, text: &str) -> Result<()> {
+        self.topic(tt_id, text)
+    }
+    async fn save_homework(&mut self, tt_id: i64, homework: &crate::teacher::LessonHomework) -> Result<i64> {
+        self.homework_save(tt_id, homework)
+    }
+    async fn delete_homework(&mut self, homework: &crate::teacher::LessonHomework) -> Result<()> {
+        self.homework_delete(homework)
+    }
+    async fn save_event(&mut self, tt_id: i64, event: &crate::teacher::EventDraft) -> Result<Option<crate::teacher::RegisterEvent>> {
+        self.event_save(tt_id, event)
+    }
+    async fn delete_event(&mut self, event: &crate::teacher::EventDraft) -> Result<()> {
+        self.event_delete(event)
     }
 }
 

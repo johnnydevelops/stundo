@@ -1,160 +1,164 @@
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: sk\nPlural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
 
-#: app/ui/app.slint:171
+#: app/ui/app.slint:172
 msgid "Today | My timetable"
 msgstr "Dnes | Môj rozvrh"
 
-#: app/ui/app.slint:340 app/ui/app.slint:743 app/ui/app.slint:875
-#: app/ui/app.slint:340 app/ui/app.slint:743 app/ui/app.slint:875
+#: app/ui/app.slint:342 app/ui/app.slint:757 app/ui/app.slint:889
+#: app/ui/app.slint:342 app/ui/app.slint:757 app/ui/app.slint:889 app/ui/strings.slint:165
 msgid "Homework"
 msgstr "Domáce úlohy"
 
-#: app/ui/app.slint:346 app/ui/app.slint:745
+#: app/ui/app.slint:348 app/ui/app.slint:759
 msgid "Exams"
 msgstr "Písomky"
 
-#: app/ui/app.slint:352 app/ui/app.slint:744
+#: app/ui/app.slint:355 app/ui/app.slint:618 app/ui/app.slint:758
 msgid "Class register"
 msgstr "Triedna kniha"
 
-#: app/ui/app.slint:358 app/ui/app.slint:746
+#: app/ui/app.slint:362 app/ui/app.slint:760
 msgid "Grades"
 msgstr "Známky"
 
-#: app/ui/app.slint:363 app/ui/app.slint:739
+#: app/ui/app.slint:367 app/ui/app.slint:753
 msgid "Lesson topics"
 msgstr "Prebraté učivo"
 
-#: app/ui/app.slint:371 app/ui/app.slint:747
+#: app/ui/app.slint:376 app/ui/app.slint:761
 msgid "My absences"
 msgstr "Moje absencie"
 
-#: app/ui/app.slint:376 app/ui/app.slint:740
+#: app/ui/app.slint:381 app/ui/app.slint:754
 msgid "Office hours"
 msgstr "Konzultácie"
 
-#: app/ui/app.slint:381 app/ui/app.slint:748
+#: app/ui/app.slint:387 app/ui/app.slint:762
 msgid "Class services"
 msgstr "Služby"
 
-#: app/ui/app.slint:386 app/ui/app.slint:749
+#: app/ui/app.slint:392 app/ui/app.slint:763
 msgid "Messages"
 msgstr "Správy"
 
-#: app/ui/app.slint:391 app/ui/app.slint:750 app/ui/strings.slint:61
+#: app/ui/app.slint:397 app/ui/app.slint:764 app/ui/strings.slint:61
 msgid "Messages of the day"
 msgstr "Oznamy"
 
-#: app/ui/app.slint:399 app/ui/app.slint:741
+#: app/ui/app.slint:405 app/ui/app.slint:755
 msgid "School calendar"
 msgstr "Školský kalendár"
 
-#: app/ui/app.slint:404 app/ui/app.slint:742
+#: app/ui/app.slint:410 app/ui/app.slint:756
 msgid "Free rooms"
 msgstr "Voľné učebne"
 
-#: app/ui/app.slint:498 app/ui/pages.slint:346
+#: app/ui/app.slint:504 app/ui/pages.slint:346
 msgid "Settings"
 msgstr "Nastavenia"
 
-#: app/ui/app.slint:503
+#: app/ui/app.slint:509
 msgid "Add account"
 msgstr "Pridať účet"
 
-#: app/ui/app.slint:526 app/ui/strings.slint:111
+#: app/ui/app.slint:532 app/ui/strings.slint:111
 msgid "Version"
 msgstr "Verzia"
 
-#: app/ui/app.slint:533 app/ui/strings.slint:112
+#: app/ui/app.slint:539 app/ui/strings.slint:112
 msgid "License"
 msgstr "Licencia"
 
-#: app/ui/app.slint:541 app/ui/strings.slint:114
+#: app/ui/app.slint:547 app/ui/strings.slint:114
 msgid "Stundo is not affiliated with Untis GmbH."
 msgstr "Stundo nie je nijako prepojené so spoločnosťou Untis GmbH."
 
-#: app/ui/app.slint:550
+#: app/ui/app.slint:556
 msgid "Sign out"
 msgstr "Odhlásiť sa"
 
-#: app/ui/app.slint:838 app/ui/pages.slint:123
+#: app/ui/app.slint:852 app/ui/pages.slint:123
 msgid "Grade calculator"
 msgstr "Kalkulačka známok"
 
-#: app/ui/app.slint:880
+#: app/ui/app.slint:894
 msgid "This lesson"
 msgstr "Táto hodina"
 
-#: app/ui/app.slint:880
+#: app/ui/app.slint:894
 msgid "Pending"
 msgstr "Nesplnené"
 
-#: app/ui/app.slint:907 app/ui/strings.slint:58
+#: app/ui/app.slint:921 app/ui/strings.slint:58
 msgid "No homework"
 msgstr "Žiadne úlohy"
 
-#: app/ui/app.slint:913
+#: app/ui/app.slint:927
 msgid "There is no homework for this lesson"
 msgstr "K tejto hodine nie sú žiadne úlohy"
 
-#: app/ui/app.slint:913
+#: app/ui/app.slint:927
 msgid "There is no open homework for this subject"
 msgstr "Z tohto predmetu nemáš žiadne nesplnené úlohy"
 
-#: app/ui/login.slint:31
+#: app/ui/login.slint:32
 msgid "Find your school to sign in."
 msgstr "Nájdi svoju školu a prihlás sa."
 
-#: app/ui/login.slint:38
+#: app/ui/login.slint:39
 msgid "School name or city"
 msgstr "Názov školy alebo mesto"
 
-#: app/ui/login.slint:92 app/ui/login.slint:243
+#: app/ui/login.slint:93 app/ui/login.slint:255
 msgid "QR code link"
 msgstr "Odkaz z QR kódu"
 
-#: app/ui/login.slint:99
+#: app/ui/login.slint:100
 msgid "Try demo"
 msgstr "Vyskúšať demo"
 
-#: app/ui/login.slint:105
+#: app/ui/login.slint:109
 msgid "Parent demo"
 msgstr "Demo pre rodičov"
 
-#: app/ui/login.slint:150
+#: app/ui/login.slint:117
+msgid "Teacher demo"
+msgstr "Demo pre vyučujúcich"
+
+#: app/ui/login.slint:162
 msgid "Sign in with Microsoft 365"
 msgstr "Prihlásiť cez Microsoft 365"
 
-#: app/ui/login.slint:213
+#: app/ui/login.slint:225
 msgid "or with your WebUntis login"
 msgstr "alebo prihlasovacími údajmi WebUntis"
 
-#: app/ui/login.slint:221
+#: app/ui/login.slint:233
 msgid "Username"
 msgstr "Používateľské meno"
 
-#: app/ui/login.slint:226
+#: app/ui/login.slint:238
 msgid "Password"
 msgstr "Heslo"
 
-#: app/ui/login.slint:237 app/ui/login.slint:312
+#: app/ui/login.slint:249 app/ui/login.slint:324
 msgid "Sign in"
 msgstr "Prihlásiť sa"
 
-#: app/ui/login.slint:248
+#: app/ui/login.slint:260
 msgid "Your login is stored only on this device and sent only to your school's WebUntis server."
 msgstr "Tvoje prihlasovacie údaje sa ukladajú len v tomto zariadení a posielajú sa len na server WebUntis tvojej školy."
 
-#: app/ui/login.slint:284
+#: app/ui/login.slint:296
 msgid "Sign in with a QR code link"
 msgstr "Prihlásiť odkazom z QR kódu"
 
-#: app/ui/login.slint:293
+#: app/ui/login.slint:305
 msgid "In WebUntis, open your profile, go to the sharing tab and display the QR code for Untis Mobile. Scan it with any QR scanner app and paste the untis:// link here."
 msgstr "Vo WebUntis otvor svoj profil, prejdi na kartu zdieľania a zobraz QR kód pre Untis Mobile. Naskenuj ho ľubovoľnou čítačkou QR kódov a vlož sem odkaz untis://."
 
-#: app/ui/login.slint:299
+#: app/ui/login.slint:311
 msgid "Scan QR code"
 msgstr "Naskenovať QR kód"
 
@@ -225,6 +229,82 @@ msgstr "Zobraziť rozvrh pre"
 #: app/ui/pages.slint:491
 msgid "Search class, teacher or room"
 msgstr "Hľadať triedu, vyučujúceho alebo učebňu"
+
+#: app/ui/register.slint:48
+msgid "Delete"
+msgstr "Vymazať"
+
+#: app/ui/register.slint:73
+msgid "Attendance"
+msgstr "Dochádzka"
+
+#: app/ui/register.slint:73
+msgid "Lesson"
+msgstr "Hodina"
+
+#: app/ui/register.slint:73
+msgid "Entries"
+msgstr "Záznamy"
+
+#: app/ui/register.slint:107
+msgid "Confirm attendance"
+msgstr "Potvrdiť dochádzku"
+
+#: app/ui/register.slint:117
+msgid "Attendance confirmed"
+msgstr "Dochádzka potvrdená"
+
+#: app/ui/register.slint:126
+msgid "Attendance can be taken once the lesson has begun."
+msgstr "Dochádzku môžeš zapísať, keď sa hodina začne."
+
+#: app/ui/register.slint:148 app/ui/strings.slint:46
+msgid "Lesson topic"
+msgstr "Učivo"
+
+#: app/ui/register.slint:157
+msgid "Save lesson topic"
+msgstr "Uložiť učivo"
+
+#: app/ui/register.slint:166
+msgid "No homework given in this lesson"
+msgstr "Na tejto hodine neboli zadané žiadne úlohy"
+
+#: app/ui/register.slint:178
+msgid "New homework"
+msgstr "Nová úloha"
+
+#: app/ui/register.slint:181 app/ui/strings.slint:29
+msgid "Tomorrow"
+msgstr "Zajtra"
+
+#: app/ui/register.slint:181
+msgid "In 1 week"
+msgstr "O týždeň"
+
+#: app/ui/register.slint:181
+msgid "In 2 weeks"
+msgstr "O 2 týždne"
+
+#: app/ui/register.slint:186
+msgid "Give homework"
+msgstr "Zadať úlohu"
+
+#: app/ui/register.slint:208
+msgid "No entries for this lesson"
+msgstr "Žiadne záznamy k tejto hodine"
+
+#: app/ui/register.slint:220
+msgid "New entry"
+msgstr "Nový záznam"
+
+#: app/ui/register.slint:233
+msgid "Note (optional)"
+msgstr "Poznámka (nepovinné)"
+
+#: app/ui/register.slint:236
+msgid "Add entry"
+msgstr "Pridať záznam"
 
 #: app/ui/strings.slint:7 app/ui/strings.slint:10
 msgid "%wd, %mon %d"
@@ -400,10 +480,6 @@ msgstr "%n. týž."
 msgid "Today"
 msgstr "Dnes"
 
-#: app/ui/strings.slint:29
-msgid "Tomorrow"
-msgstr "Zajtra"
-
 #: app/ui/strings.slint:30
 msgid "Yesterday"
 msgstr "Včera"
@@ -451,10 +527,6 @@ msgstr "Učebňa"
 #: app/ui/strings.slint:45
 msgid "Class"
 msgstr "Trieda"
-
-#: app/ui/strings.slint:46
-msgid "Lesson topic"
-msgstr "Učivo"
 
 #: app/ui/strings.slint:47
 msgid "Homework due"
@@ -819,6 +891,26 @@ msgstr "Na odovzdanie v tejto hodine"
 #: app/ui/strings.slint:167
 msgid "Given this lesson"
 msgstr "Zadané na tejto hodine"
+
+#: app/ui/strings.slint:170
+msgid "Absent"
+msgstr "Chýba"
+
+#: app/ui/strings.slint:171
+msgid "Late"
+msgstr "Neskoro"
+
+#: app/ui/strings.slint:172
+msgid "%x present"
+msgstr "Prítomní: %x"
+
+#: app/ui/strings.slint:173
+msgid "%x absent"
+msgstr "Chýbajú: %x"
+
+#: app/ui/strings.slint:174
+msgid "%x late"
+msgstr "Neskoro: %x"
 
 #: app/ui/timetable.slint:478
 msgid "Week view"

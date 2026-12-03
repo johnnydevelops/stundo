@@ -1,0 +1,248 @@
+// Class register of one lesson (teachers): attendance, Lehrstoff, homework, Klassenbuch
+// entries. Data and actions: App.reg-* (app/src/register.rs).
+import { ScrollView, TextEdit } from "std-widgets.slint";
+import { Theme, Tone } from "theme.slint";
+import { Screen, Row } from "types.slint";
+import { App } from "state.slint";
+import { TopBar, Banner, RowItem, PushedPage, TextField, PrimaryButton, ListPage } from "widgets.slint";
+import { Chips } from "pages.slint";
+
+component SectionTitle inherits Text {
+    color: Theme.text-2;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+// A removable item (homework, entry): text with a small delete action.
+component RemovableRow inherits Rectangle {
+    in property <Row> item;
+    in property <bool> removable: true;
+    callback remove();
+    border-radius: Theme.radius;
+    background: Theme.surface;
+    height: col.preferred-height;
+    col := HorizontalLayout {
+        padding: 12px;
+        spacing: 8px;
+        VerticalLayout {
+            spacing: 2px;
+            if root.item.meta != "": Text {
+                text: root.item.meta;
+                color: Theme.text-3;
+                font-size: 13px;
+            }
+            Text {
+                text: root.item.title;
+                color: Theme.text;
+                font-size: 15px;
+                wrap: word-wrap;
+            }
+            if root.item.subtitle != "": Text {
+                text: root.item.subtitle;
+                color: Theme.text-2;
+                font-size: 14px;
+                wrap: word-wrap;
+            }
+        }
+        if root.removable: Text {
+            text: @tr("Delete");
+            color: Theme.bad;
+            font-size: 14px;
+            font-weight: 700;
+            vertical-alignment: center;
+            TouchArea {
+                clicked => { root.remove(); }
+            }
+        }
+    }
+}
+
+export component RegisterPage inherits PushedPage {
+    page: Screen.register;
+    VerticalLayout {
+        TopBar {
+            title: App.reg-title;
+            subtitle: App.reg-subtitle;
+            show-back: true;
+            show-refresh: true;
+            refreshing: App.reg-state.loading;
+            back => { App.close-to(Screen.detail); }
+            refresh => { App.reg-reload(); }
+        }
+        Chips {
+            items: [@tr("Attendance"), @tr("Lesson"), @tr("Entries")];
+            selected: App.reg-tab;
+            chosen(i) => { App.reg-tab = i; }
+        }
+        if App.reg-state.error != "": HorizontalLayout {
+            padding-left: Theme.pad;
+            padding-right: Theme.pad;
+            Banner {
+                text: App.reg-state.error;
+                tone: Tone.bad;
+            }
+        }
+
+        // --- Attendance ---
+        if App.reg-tab == 0: VerticalLayout {
+            vertical-stretch: 1;
+            HorizontalLayout {
+                padding-left: Theme.pad;
+                padding-right: Theme.pad;
+                padding-bottom: 8px;
+                spacing: 8px;
+                Text {
+                    text: App.reg-summary;
+                    color: Theme.text-2;
+                    font-size: 14px;
+                    vertical-alignment: center;
+                    wrap: word-wrap;
+                }
+            }
+            if App.reg-can-absences && !App.reg-checked: HorizontalLayout {
+                padding-left: Theme.pad;
+                padding-right: Theme.pad;
+                padding-bottom: 8px;
+                PrimaryButton {
+                    text: @tr("Confirm attendance");
+                    busy: App.reg-busy;
+                    clicked => { App.reg-confirm-checked(); }
+                }
+            }
+            if App.reg-checked: HorizontalLayout {
+                padding-left: Theme.pad;
+                padding-right: Theme.pad;
+                padding-bottom: 8px;
+                Banner {
+                    text: @tr("Attendance confirmed");
+                    tone: Tone.good;
+                }
+            }
+            if !App.reg-can-absences && !App.reg-state.loading: HorizontalLayout {
+                padding-left: Theme.pad;
+                padding-right: Theme.pad;
+                padding-bottom: 8px;
+                Banner {
+                    text: @tr("Attendance can be taken once the lesson has begun.");
+                    tone: Tone.info;
+                }
+            }
+            ListPage {
+                vertical-stretch: 1;
+                rows: App.reg-students;
+                state: App.reg-state;
+                row-clicked(a) => { App.reg-student-clicked(a); }
+            }
+        }
+
+        // --- Lesson: Lehrstoff and homework ---
+        if App.reg-tab == 1: ScrollView {
+            vertical-stretch: 1;
+            VerticalLayout {
+                padding: Theme.pad;
+                padding-top: 4px;
+                padding-bottom: Theme.pad + App.inset-bottom;
+                spacing: 10px;
+                alignment: start;
+                SectionTitle {
+                    text: @tr("Lesson topic");
+                }
+                topic := TextEdit {
+                    height: 110px;
+                    enabled: App.reg-can-topic;
+                    text <=> App.reg-topic;
+                    wrap: word-wrap;
+                }
+                if App.reg-can-topic: PrimaryButton {
+                    text: @tr("Save lesson topic");
+                    secondary: true;
+                    busy: App.reg-busy;
+                    clicked => { App.reg-save-topic(topic.text); }
+                }
+                SectionTitle {
+                    text: @tr("Homework");
+                }
+                if App.reg-homework.length == 0: Text {
+                    text: @tr("No homework given in this lesson");
+                    color: Theme.text-3;
+                    font-size: 14px;
+                }
+                for h[i] in App.reg-homework: RemovableRow {
+                    item: h;
+                    removable: App.reg-can-homework;
+                    remove => { App.reg-delete-homework(i); }
+                }
+                if App.reg-can-homework: VerticalLayout {
+                    spacing: 8px;
+                    hw := TextField {
+                        placeholder: @tr("New homework");
+                    }
+                    Chips {
+                        items: [@tr("Tomorrow"), @tr("In 1 week"), @tr("In 2 weeks")];
+                        selected: App.reg-hw-due;
+                        chosen(i) => { App.reg-hw-due = i; }
+                    }
+                    PrimaryButton {
+                        text: @tr("Give homework");
+                        enabled: hw.text != "";
+                        busy: App.reg-busy;
+                        clicked => {
+                            App.reg-add-homework(hw.text, App.reg-hw-due);
+                            hw.text = "";
+                        }
+                    }
+                }
+            }
+        }
+
+        // --- Klassenbuch entries ---
+        if App.reg-tab == 2: ScrollView {
+            vertical-stretch: 1;
+            VerticalLayout {
+                padding: Theme.pad;
+                padding-top: 4px;
+                padding-bottom: Theme.pad + App.inset-bottom;
+                spacing: 10px;
+                alignment: start;
+                if App.reg-events.length == 0: Text {
+                    text: @tr("No entries for this lesson");
+                    color: Theme.text-3;
+                    font-size: 14px;
+                }
+                for e[i] in App.reg-events: RemovableRow {
+                    item: e;
+                    removable: e.checkable;
+                    remove => { App.reg-delete-event(i); }
+                }
+                if App.reg-can-events: VerticalLayout {
+                    spacing: 8px;
+                    SectionTitle {
+                        text: @tr("New entry");
+                    }
+                    Chips {
+                        items: App.reg-student-names;
+                        selected: App.reg-ev-student;
+                        chosen(i) => { App.reg-ev-student = i; }
+                    }
+                    Chips {
+                        items: App.reg-reasons;
+                        selected: App.reg-ev-reason;
+                        chosen(i) => { App.reg-ev-reason = i; }
+                    }
+                    ev := TextField {
+                        placeholder: @tr("Note (optional)");
+                    }
+                    PrimaryButton {
+                        text: @tr("Add entry");
+                        enabled: App.reg-ev-student >= 0;
+                        busy: App.reg-busy;
+                        clicked => {
+                            App.reg-add-event(App.reg-ev-student, App.reg-ev-reason, ev.text);
+                            ev.text = "";
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,12 +1,16 @@
 //! The data operations the app needs, implemented by the live client ([`Untis`]) and by
 //! the offline [`Demo`] backend. [`Client`] wraps either one so the UI holds one type.
 
-use chrono::{NaiveDate, NaiveDateTime};
+use chrono::{NaiveDate, NaiveDateTime, NaiveTime};
 
 use crate::{
     AbsenceData, AppData, Attachment, CalendarDetail, ClassRegEvent, ClassRole, ElementType, Error,
     Exam, GradeEntry, HomeworkData, Inbox, LessonTopic, MessageDetail, NewsData, OfficeHour,
-    Result, Session, StudentRef, TimegridDay, Timetable, TimetableElement, Untis, demo::Demo,
+    Result, Session, StudentRef, TimegridDay, Timetable, TimetableElement, Untis,
+    demo::Demo,
+    teacher::{
+        EventDraft, LessonHomework, LessonRegister, RegisterEvent, StudentAbsence, TeacherData,
+    },
 };
 
 /// Every view's data source. Date ranges are inclusive.
@@ -99,6 +103,68 @@ pub trait Backend {
     /// Klassenbuch, class services, grades, lesson topics). The first child is active
     /// initially; ids that are not children are ignored.
     fn set_active_student(&mut self, _id: i64) {}
+
+    // --- Teachers (class register). Defaults: `Unsupported` (students, parents). ---
+
+    /// Teacher master data: absence and Klassenbuch-entry reasons, own classes, settings.
+    async fn teacher_data(&mut self) -> Result<TeacherData> {
+        Err(Error::Unsupported)
+    }
+    /// The class register of a lesson: students, absences, Lehrstoff, homework, entries,
+    /// rights. `tt_ids` are all period ids of the lesson (`TimetableEntry::ids`).
+    async fn lesson_register(&mut self, _tt_ids: &[i64]) -> Result<LessonRegister> {
+        Err(Error::Unsupported)
+    }
+    /// Marks a student absent for (part of) a lesson; returns the absences created.
+    async fn mark_absent(
+        &mut self,
+        _period_id: i64,
+        _student_id: i64,
+        _start: NaiveTime,
+        _end: NaiveTime,
+    ) -> Result<Vec<StudentAbsence>> {
+        Err(Error::Unsupported)
+    }
+    /// Marks a student late (the server picks the interval and reason).
+    async fn mark_late(
+        &mut self,
+        _period_id: i64,
+        _student_id: i64,
+    ) -> Result<Vec<StudentAbsence>> {
+        Err(Error::Unsupported)
+    }
+    /// Removes an absence (e.g. one marked by mistake).
+    async fn delete_absence(&mut self, _absence_id: i64) -> Result<()> {
+        Err(Error::Unsupported)
+    }
+    /// Confirms that attendance was taken for the lesson (all its period ids).
+    async fn set_absences_checked(&mut self, _tt_ids: &[i64]) -> Result<()> {
+        Err(Error::Unsupported)
+    }
+    /// Sets the lesson's Lehrstoff (teaching content).
+    async fn save_topic(&mut self, _tt_id: i64, _text: &str) -> Result<()> {
+        Err(Error::Unsupported)
+    }
+    /// Creates (`id` 0) or updates homework given in a lesson; returns its id.
+    async fn save_homework(&mut self, _tt_id: i64, _homework: &LessonHomework) -> Result<i64> {
+        Err(Error::Unsupported)
+    }
+    /// Deletes homework given in a lesson.
+    async fn delete_homework(&mut self, _homework: &LessonHomework) -> Result<()> {
+        Err(Error::Unsupported)
+    }
+    /// Creates (`id` 0) or updates a Klassenbuch entry about a student.
+    async fn save_event(
+        &mut self,
+        _tt_id: i64,
+        _event: &EventDraft,
+    ) -> Result<Option<RegisterEvent>> {
+        Err(Error::Unsupported)
+    }
+    /// Deletes a Klassenbuch entry.
+    async fn delete_event(&mut self, _event: &EventDraft) -> Result<()> {
+        Err(Error::Unsupported)
+    }
 }
 
 /// Live or demo, chosen at login.
@@ -209,5 +275,48 @@ impl Backend for Client {
     }
     fn set_active_student(&mut self, id: i64) {
         dispatch!(self, c => c.set_active_student(id))
+    }
+    async fn teacher_data(&mut self) -> Result<TeacherData> {
+        dispatch!(self, c => c.teacher_data().await)
+    }
+    async fn lesson_register(&mut self, tt_ids: &[i64]) -> Result<LessonRegister> {
+        dispatch!(self, c => c.lesson_register(tt_ids).await)
+    }
+    async fn mark_absent(
+        &mut self,
+        period_id: i64,
+        student_id: i64,
+        start: NaiveTime,
+        end: NaiveTime,
+    ) -> Result<Vec<StudentAbsence>> {
+        dispatch!(self, c => c.mark_absent(period_id, student_id, start, end).await)
+    }
+    async fn mark_late(&mut self, period_id: i64, student_id: i64) -> Result<Vec<StudentAbsence>> {
+        dispatch!(self, c => c.mark_late(period_id, student_id).await)
+    }
+    async fn delete_absence(&mut self, absence_id: i64) -> Result<()> {
+        dispatch!(self, c => c.delete_absence(absence_id).await)
+    }
+    async fn set_absences_checked(&mut self, tt_ids: &[i64]) -> Result<()> {
+        dispatch!(self, c => c.set_absences_checked(tt_ids).await)
+    }
+    async fn save_topic(&mut self, tt_id: i64, text: &str) -> Result<()> {
+        dispatch!(self, c => c.save_topic(tt_id, text).await)
+    }
+    async fn save_homework(&mut self, tt_id: i64, homework: &LessonHomework) -> Result<i64> {
+        dispatch!(self, c => c.save_homework(tt_id, homework).await)
+    }
+    async fn delete_homework(&mut self, homework: &LessonHomework) -> Result<()> {
+        dispatch!(self, c => c.delete_homework(homework).await)
+    }
+    async fn save_event(
+        &mut self,
+        tt_id: i64,
+        event: &EventDraft,
+    ) -> Result<Option<RegisterEvent>> {
+        dispatch!(self, c => c.save_event(tt_id, event).await)
+    }
+    async fn delete_event(&mut self, event: &EventDraft) -> Result<()> {
+        dispatch!(self, c => c.delete_event(event).await)
     }
 }

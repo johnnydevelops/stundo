@@ -7,6 +7,7 @@ import { DocPage, CalcPage, SettingsPage, PickerPage, Chips } from "pages.slint"
 import { Icon, IconButton, Badge, TopBar, BottomNav, NavRail, ListPage, Banner, PushedPage, TextField, PrimaryButton } from "widgets.slint";
 import { WeekView } from "timetable.slint";
 import { SchoolSearchPage, LoginPage, QrLoginPage } from "login.slint";
+import { RegisterPage } from "register.slint";
 
 export { App, ChartBar, Strings, Theme, Tone, Screen, ListKind, School, Row, ListState, DayHeader, Period, Lesson, LessonState, HomeLesson, DetailKind, DetailItem, LessonDetail }
 
@@ -335,7 +336,8 @@ component HomePage inherits ScrollView {
         }
         TodayCard { }
         Group {
-            GroupItem {
+            // Students and parents only.
+            if !App.teacher: GroupItem {
                 icon: @image-url("icons/homework.svg");
                 label: @tr("Homework");
                 value: App.homework-hint;
@@ -347,13 +349,15 @@ component HomePage inherits ScrollView {
                 value: App.exams-hint;
                 clicked => { App.open-list(ListKind.exams); }
             }
-            GroupItem {
+            // Students and parents only.
+            if !App.teacher: GroupItem {
                 icon: @image-url("icons/classreg.svg");
                 label: @tr("Class register");
                 value: App.classreg-hint;
                 clicked => { App.open-list(ListKind.classreg); }
             }
-            GroupItem {
+            // Students and parents only.
+            if !App.teacher: GroupItem {
                 icon: @image-url("icons/grades.svg");
                 label: @tr("Grades");
                 clicked => { App.open-list(ListKind.grades); }
@@ -366,7 +370,8 @@ component HomePage inherits ScrollView {
             }
         }
         Group {
-            GroupItem {
+            // Students and parents only.
+            if !App.teacher: GroupItem {
                 icon: @image-url("icons/absence.svg");
                 label: @tr("My absences");
                 clicked => { App.open-list(ListKind.absences); }
@@ -376,7 +381,8 @@ component HomePage inherits ScrollView {
                 label: @tr("Office hours");
                 clicked => { App.open-list(ListKind.officehours); }
             }
-            GroupItem {
+            // Students and parents only.
+            if !App.teacher: GroupItem {
                 icon: @image-url("icons/services.svg");
                 label: @tr("Class services");
                 clicked => { App.open-list(ListKind.services); }
@@ -605,6 +611,14 @@ component DetailBody inherits VerticalLayout {
             padding-bottom: Theme.pad + App.inset-bottom;
             spacing: 2px;
             alignment: start;
+            // Teachers: attendance, Lehrstoff, homework and entries of this lesson.
+            if App.teacher: VerticalLayout {
+                padding-bottom: 12px;
+                PrimaryButton {
+                    text: @tr("Class register");
+                    clicked => { App.open-register(); }
+                }
+            }
             if App.detail.heading != "": Text {
                 text: App.detail.heading;
                 color: Theme.text;
@@ -1046,7 +1060,7 @@ export component AppWindow inherits Window {
             App.close-to(Screen.list);
             return true;
         }
-        if App.screen == Screen.lessonhw {
+        if App.screen == Screen.lessonhw || App.screen == Screen.register {
             App.close-to(Screen.detail);
             return true;
         }
@@ -1131,6 +1145,7 @@ export component AppWindow inherits Window {
                 show-demo: App.show-demo;
                 demo => { App.start-demo(); }
                 demo-parent => { App.start-demo-parent(); }
+                demo-teacher => { App.start-demo-teacher(); }
             }
             if App.screen == Screen.login: LoginPage {
                 school-name: App.chosen-school;
@@ -1198,11 +1213,12 @@ export component AppWindow inherits Window {
                         height: parent.height;
                         kind: App.list;
                     }
-                    if App.screen == Screen.detail || App.screen == Screen.lessonhw: DetailPage {
+                    if App.screen == Screen.detail || App.screen == Screen.lessonhw || App.screen == Screen.register: DetailPage {
                         docked: root.wide;
                         width: parent.width;
                         height: parent.height;
                     }
+                    if App.screen == Screen.register: RegisterPage { }
                     if App.screen == Screen.lessonhw: LessonHomeworkPage {
                         width: parent.width;
                         height: parent.height;

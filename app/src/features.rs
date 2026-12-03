@@ -17,6 +17,11 @@ pub fn demo_parent() -> Demo {
     Demo::parent(today())
 }
 
+/// Demo teacher account (class register).
+pub fn demo_teacher() -> Demo {
+    Demo::teacher(today())
+}
+
 // ---------------------------------------------------------------------------
 // Wiring
 // ---------------------------------------------------------------------------
@@ -64,6 +69,7 @@ pub fn wire(ui: &AppWindow) {
         });
     });
     app.on_start_demo_parent(|| sign_in(Account::DemoParent));
+    app.on_start_demo_teacher(|| sign_in(Account::DemoTeacher));
     app.on_select_child(|i| {
         with_ui_now(|ui| {
             let Some(child) = st(|s| s.children.get(i as usize).cloned()) else {
@@ -362,7 +368,7 @@ pub fn refresh_profile(ui: &AppWindow) {
     app.set_child_rows(model(child_rows));
 }
 
-fn blank_row() -> Row {
+pub(crate) fn blank_row() -> Row {
     Row {
         section: Default::default(),
         meta: Default::default(),
@@ -1296,8 +1302,14 @@ pub fn screenshot_mode(ui: &AppWindow) -> bool {
     {
         ui.window().set_size(slint::LogicalSize::new(w, h));
     }
-    store().save_account(&Account::Demo);
-    enter_main(ui, Account::Demo);
+    // `STUNDO_DEMO=teacher|parent` picks the demo account (default: student).
+    let account = match dev_setting("STUNDO_DEMO", "debug.stundo.demo").as_deref() {
+        Some("teacher") => Account::DemoTeacher,
+        Some("parent") => Account::DemoParent,
+        _ => Account::Demo,
+    };
+    store().save_account(&account);
+    enter_main(ui, account);
     let weak = ui.as_weak();
     // Give the demo data a moment to load, then navigate.
     slint::Timer::single_shot(std::time::Duration::from_millis(1200), move || {
@@ -1305,7 +1317,7 @@ pub fn screenshot_mode(ui: &AppWindow) -> bool {
         let app = ui.global::<App>();
         match screen.as_str() {
             "week" => app.invoke_select_tab(1),
-            "day" | "lesson" => {
+            "day" | "lesson" | "register" | "register-lesson" | "register-entries" => {
                 app.invoke_select_tab(1);
                 let t = app.get_today_index().max(0);
                 app.set_sel_day(t);
@@ -1333,6 +1345,33 @@ pub fn screenshot_mode(ui: &AppWindow) -> bool {
             let Some(ui) = weak.upgrade() else { return };
             let app = ui.global::<App>();
             match screen.as_str() {
+                "register" | "register-lesson" | "register-entries" => {
+                    // A lesson of this week that has begun (attendance can be taken).
+                    let now = app_now().naive_local();
+                    let key = st(|s| {
+                        s.week_entries
+                            .iter()
+                            .enumerate()
+                            .filter(|(_, e)| e.duration.as_ref().is_some_and(|d| d.start <= now))
+                            .map(|(i, _)| i as i32)
+                            .last()
+                    });
+                    if let Some(k) = key {
+                        app.invoke_open_lesson(k);
+                        let weak = ui.as_weak();
+                        slint::Timer::single_shot(std::time::Duration::from_millis(800), move || {
+                            if let Some(ui) = weak.upgrade() {
+                                let app = ui.global::<App>();
+                                app.invoke_open_register();
+                                app.set_reg_tab(match screen.as_str() {
+                                    "register-lesson" => 1,
+                                    "register-entries" => 2,
+                                    _ => 0,
+                                });
+                            }
+                        });
+                    }
+                }
                 "lesson" => {
                     // A lesson today with a topic, preferably one that already started.
                     let t = app.get_today_index();

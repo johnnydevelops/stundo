@@ -1,160 +1,164 @@
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: zh_Hant\n"
 
-#: app/ui/app.slint:171
+#: app/ui/app.slint:172
 msgid "Today | My timetable"
 msgstr "今天 | 我的課表"
 
-#: app/ui/app.slint:340 app/ui/app.slint:743 app/ui/app.slint:875
-#: app/ui/app.slint:340 app/ui/app.slint:743 app/ui/app.slint:875
+#: app/ui/app.slint:342 app/ui/app.slint:757 app/ui/app.slint:889
+#: app/ui/app.slint:342 app/ui/app.slint:757 app/ui/app.slint:889 app/ui/strings.slint:165
 msgid "Homework"
 msgstr "作業"
 
-#: app/ui/app.slint:346 app/ui/app.slint:745
+#: app/ui/app.slint:348 app/ui/app.slint:759
 msgid "Exams"
 msgstr "考試"
 
-#: app/ui/app.slint:352 app/ui/app.slint:744
+#: app/ui/app.slint:355 app/ui/app.slint:618 app/ui/app.slint:758
 msgid "Class register"
 msgstr "班級日誌"
 
-#: app/ui/app.slint:358 app/ui/app.slint:746
+#: app/ui/app.slint:362 app/ui/app.slint:760
 msgid "Grades"
 msgstr "成績"
 
-#: app/ui/app.slint:363 app/ui/app.slint:739
+#: app/ui/app.slint:367 app/ui/app.slint:753
 msgid "Lesson topics"
 msgstr "授課內容"
 
-#: app/ui/app.slint:371 app/ui/app.slint:747
+#: app/ui/app.slint:376 app/ui/app.slint:761
 msgid "My absences"
 msgstr "我的缺課"
 
-#: app/ui/app.slint:376 app/ui/app.slint:740
+#: app/ui/app.slint:381 app/ui/app.slint:754
 msgid "Office hours"
 msgstr "晤談時間"
 
-#: app/ui/app.slint:381 app/ui/app.slint:748
+#: app/ui/app.slint:387 app/ui/app.slint:762
 msgid "Class services"
 msgstr "值日生"
 
-#: app/ui/app.slint:386 app/ui/app.slint:749
+#: app/ui/app.slint:392 app/ui/app.slint:763
 msgid "Messages"
 msgstr "訊息"
 
-#: app/ui/app.slint:391 app/ui/app.slint:750 app/ui/strings.slint:61
+#: app/ui/app.slint:397 app/ui/app.slint:764 app/ui/strings.slint:61
 msgid "Messages of the day"
 msgstr "今日公告"
 
-#: app/ui/app.slint:399 app/ui/app.slint:741
+#: app/ui/app.slint:405 app/ui/app.slint:755
 msgid "School calendar"
 msgstr "行事曆"
 
-#: app/ui/app.slint:404 app/ui/app.slint:742
+#: app/ui/app.slint:410 app/ui/app.slint:756
 msgid "Free rooms"
 msgstr "空教室"
 
-#: app/ui/app.slint:498 app/ui/pages.slint:346
+#: app/ui/app.slint:504 app/ui/pages.slint:346
 msgid "Settings"
 msgstr "設定"
 
-#: app/ui/app.slint:503
+#: app/ui/app.slint:509
 msgid "Add account"
 msgstr "新增帳號"
 
-#: app/ui/app.slint:526 app/ui/strings.slint:111
+#: app/ui/app.slint:532 app/ui/strings.slint:111
 msgid "Version"
 msgstr "版本"
 
-#: app/ui/app.slint:533 app/ui/strings.slint:112
+#: app/ui/app.slint:539 app/ui/strings.slint:112
 msgid "License"
 msgstr "授權條款"
 
-#: app/ui/app.slint:541 app/ui/strings.slint:114
+#: app/ui/app.slint:547 app/ui/strings.slint:114
 msgid "Stundo is not affiliated with Untis GmbH."
 msgstr "Stundo 與 Untis GmbH 無任何關聯。"
 
-#: app/ui/app.slint:550
+#: app/ui/app.slint:556
 msgid "Sign out"
 msgstr "登出"
 
-#: app/ui/app.slint:838 app/ui/pages.slint:123
+#: app/ui/app.slint:852 app/ui/pages.slint:123
 msgid "Grade calculator"
 msgstr "成績計算機"
 
-#: app/ui/app.slint:880
+#: app/ui/app.slint:894
 msgid "This lesson"
 msgstr "本節課"
 
-#: app/ui/app.slint:880
+#: app/ui/app.slint:894
 msgid "Pending"
 msgstr "未完成"
 
-#: app/ui/app.slint:907 app/ui/strings.slint:58
+#: app/ui/app.slint:921 app/ui/strings.slint:58
 msgid "No homework"
 msgstr "沒有作業"
 
-#: app/ui/app.slint:913
+#: app/ui/app.slint:927
 msgid "There is no homework for this lesson"
 msgstr "這節課沒有作業"
 
-#: app/ui/app.slint:913
+#: app/ui/app.slint:927
 msgid "There is no open homework for this subject"
 msgstr "這個科目沒有未完成的作業"
 
-#: app/ui/login.slint:31
+#: app/ui/login.slint:32
 msgid "Find your school to sign in."
 msgstr "找到你的學校即可登入。"
 
-#: app/ui/login.slint:38
+#: app/ui/login.slint:39
 msgid "School name or city"
 msgstr "學校名稱或城市"
 
-#: app/ui/login.slint:92 app/ui/login.slint:243
+#: app/ui/login.slint:93 app/ui/login.slint:255
 msgid "QR code link"
 msgstr "QR 碼連結"
 
-#: app/ui/login.slint:99
+#: app/ui/login.slint:100
 msgid "Try demo"
 msgstr "試用示範"
 
-#: app/ui/login.slint:105
+#: app/ui/login.slint:109
 msgid "Parent demo"
 msgstr "家長示範"
 
-#: app/ui/login.slint:150
+#: app/ui/login.slint:117
+msgid "Teacher demo"
+msgstr "老師示範"
+
+#: app/ui/login.slint:162
 msgid "Sign in with Microsoft 365"
 msgstr "使用 Microsoft 365 登入"
 
-#: app/ui/login.slint:213
+#: app/ui/login.slint:225
 msgid "or with your WebUntis login"
 msgstr "或使用你的 WebUntis 帳號"
 
-#: app/ui/login.slint:221
+#: app/ui/login.slint:233
 msgid "Username"
 msgstr "使用者名稱"
 
-#: app/ui/login.slint:226
+#: app/ui/login.slint:238
 msgid "Password"
 msgstr "密碼"
 
-#: app/ui/login.slint:237 app/ui/login.slint:312
+#: app/ui/login.slint:249 app/ui/login.slint:324
 msgid "Sign in"
 msgstr "登入"
 
-#: app/ui/login.slint:248
+#: app/ui/login.slint:260
 msgid "Your login is stored only on this device and sent only to your school's WebUntis server."
 msgstr "你的登入資訊只會儲存在這部裝置上，也只會傳送到你學校的 WebUntis 伺服器。"
 
-#: app/ui/login.slint:284
+#: app/ui/login.slint:296
 msgid "Sign in with a QR code link"
 msgstr "使用 QR 碼連結登入"
 
-#: app/ui/login.slint:293
+#: app/ui/login.slint:305
 msgid "In WebUntis, open your profile, go to the sharing tab and display the QR code for Untis Mobile. Scan it with any QR scanner app and paste the untis:// link here."
 msgstr "在 WebUntis 中開啟你的個人檔案，前往「分享」分頁並顯示 Untis Mobile 的 QR 碼。用任何 QR 碼掃描 App 掃描後，把 untis:// 連結貼到這裡。"
 
-#: app/ui/login.slint:299
+#: app/ui/login.slint:311
 msgid "Scan QR code"
 msgstr "掃描 QR 碼"
 
@@ -225,6 +229,82 @@ msgstr "查看課表"
 #: app/ui/pages.slint:491
 msgid "Search class, teacher or room"
 msgstr "搜尋班級、老師或教室"
+
+#: app/ui/register.slint:48
+msgid "Delete"
+msgstr "刪除"
+
+#: app/ui/register.slint:73
+msgid "Attendance"
+msgstr "點名"
+
+#: app/ui/register.slint:73
+msgid "Lesson"
+msgstr "課堂"
+
+#: app/ui/register.slint:73
+msgid "Entries"
+msgstr "紀錄"
+
+#: app/ui/register.slint:107
+msgid "Confirm attendance"
+msgstr "確認點名"
+
+#: app/ui/register.slint:117
+msgid "Attendance confirmed"
+msgstr "點名已確認"
+
+#: app/ui/register.slint:126
+msgid "Attendance can be taken once the lesson has begun."
+msgstr "課程開始後即可點名。"
+
+#: app/ui/register.slint:148 app/ui/strings.slint:46
+msgid "Lesson topic"
+msgstr "授課內容"
+
+#: app/ui/register.slint:157
+msgid "Save lesson topic"
+msgstr "儲存授課內容"
+
+#: app/ui/register.slint:166
+msgid "No homework given in this lesson"
+msgstr "本節課沒有指派作業"
+
+#: app/ui/register.slint:178
+msgid "New homework"
+msgstr "新作業"
+
+#: app/ui/register.slint:181 app/ui/strings.slint:29
+msgid "Tomorrow"
+msgstr "明天"
+
+#: app/ui/register.slint:181
+msgid "In 1 week"
+msgstr "1 週後"
+
+#: app/ui/register.slint:181
+msgid "In 2 weeks"
+msgstr "2 週後"
+
+#: app/ui/register.slint:186
+msgid "Give homework"
+msgstr "指派作業"
+
+#: app/ui/register.slint:208
+msgid "No entries for this lesson"
+msgstr "本節課沒有紀錄"
+
+#: app/ui/register.slint:220
+msgid "New entry"
+msgstr "新紀錄"
+
+#: app/ui/register.slint:233
+msgid "Note (optional)"
+msgstr "備註（選填）"
+
+#: app/ui/register.slint:236
+msgid "Add entry"
+msgstr "新增紀錄"
 
 #: app/ui/strings.slint:7 app/ui/strings.slint:10
 msgid "%wd, %mon %d"
@@ -400,10 +480,6 @@ msgstr "第%n週"
 msgid "Today"
 msgstr "今天"
 
-#: app/ui/strings.slint:29
-msgid "Tomorrow"
-msgstr "明天"
-
 #: app/ui/strings.slint:30
 msgid "Yesterday"
 msgstr "昨天"
@@ -451,10 +527,6 @@ msgstr "教室"
 #: app/ui/strings.slint:45
 msgid "Class"
 msgstr "班級"
-
-#: app/ui/strings.slint:46
-msgid "Lesson topic"
-msgstr "授課內容"
 
 #: app/ui/strings.slint:47
 msgid "Homework due"
@@ -819,6 +891,26 @@ msgstr "本節課要交"
 #: app/ui/strings.slint:167
 msgid "Given this lesson"
 msgstr "本節課指派"
+
+#: app/ui/strings.slint:170
+msgid "Absent"
+msgstr "缺課"
+
+#: app/ui/strings.slint:171
+msgid "Late"
+msgstr "遲到"
+
+#: app/ui/strings.slint:172
+msgid "%x present"
+msgstr "%x 人出席"
+
+#: app/ui/strings.slint:173
+msgid "%x absent"
+msgstr "%x 人缺課"
+
+#: app/ui/strings.slint:174
+msgid "%x late"
+msgstr "%x 人遲到"
 
 #: app/ui/timetable.slint:478
 msgid "Week view"

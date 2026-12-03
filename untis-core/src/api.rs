@@ -29,6 +29,12 @@
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
+use chrono::NaiveTime;
+
+use crate::teacher::{
+    EventDraft, LessonHomework, LessonRegister, RegisterEvent, StudentAbsence, TeacherData,
+};
+
 use chrono::{Datelike, Days, Local, NaiveDate, NaiveDateTime};
 use reqwest::StatusCode;
 use serde::Deserialize;
@@ -708,5 +714,53 @@ impl Backend for Untis {
         } else {
             log::warn!("set_active_student: {id} is not a child of this account");
         }
+    }
+
+    // --- Teachers: see teacher.rs ---
+    async fn teacher_data(&mut self) -> Result<TeacherData> {
+        self.teacher_data_live().await
+    }
+    async fn lesson_register(&mut self, tt_ids: &[i64]) -> Result<LessonRegister> {
+        self.lesson_register_live(tt_ids).await
+    }
+    async fn mark_absent(
+        &mut self,
+        period_id: i64,
+        student_id: i64,
+        start: NaiveTime,
+        end: NaiveTime,
+    ) -> Result<Vec<StudentAbsence>> {
+        self.mark_absent_live(period_id, student_id, start, end)
+            .await
+    }
+    async fn mark_late(&mut self, period_id: i64, student_id: i64) -> Result<Vec<StudentAbsence>> {
+        self.mark_late_live(period_id, student_id).await
+    }
+    async fn delete_absence(&mut self, absence_id: i64) -> Result<()> {
+        self.delete_absence_live(absence_id).await
+    }
+    async fn set_absences_checked(&mut self, tt_ids: &[i64]) -> Result<()> {
+        self.absences_checked_live(tt_ids).await
+    }
+    async fn save_topic(&mut self, tt_id: i64, text: &str) -> Result<()> {
+        self.save_topic_live(tt_id, text).await
+    }
+    async fn save_homework(&mut self, tt_id: i64, homework: &LessonHomework) -> Result<i64> {
+        self.save_homework_live(tt_id, homework).await
+    }
+    async fn delete_homework(&mut self, homework: &LessonHomework) -> Result<()> {
+        // No delete method: resending with period 0 deletes it.
+        self.save_homework_live(0, homework).await.map(|_| ())
+    }
+    async fn save_event(
+        &mut self,
+        tt_id: i64,
+        event: &EventDraft,
+    ) -> Result<Option<RegisterEvent>> {
+        self.save_event_live(tt_id, event).await
+    }
+    async fn delete_event(&mut self, event: &EventDraft) -> Result<()> {
+        // No delete method: resending with period 0 deletes it.
+        self.save_event_live(0, event).await.map(|_| ())
     }
 }

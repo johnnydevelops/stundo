@@ -7,13 +7,14 @@
 //!   JWT obtained from `/WebUntis/api/token/new`.
 
 mod api;
-mod intern;
 mod backend;
 pub mod de;
 pub mod demo;
+mod intern;
 pub mod models;
 pub mod qr;
 pub mod sso;
+pub mod teacher;
 mod wire;
 
 use std::sync::Arc;
@@ -27,8 +28,8 @@ use serde::{Serialize, de::DeserializeOwned};
 use serde_json::{Value, json};
 
 pub use backend::{Backend, Client};
-pub use intern::RPC_TWO_FACTOR_REQUIRED;
 pub use demo::Demo;
+pub use intern::RPC_TWO_FACTOR_REQUIRED;
 pub use models::*;
 pub use qr::QrLogin;
 pub use sso::{SsoInfo, sso_info};

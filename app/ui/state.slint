@@ -154,6 +154,42 @@ export global App {
     callback add-account();
     callback select-child(int);
     callback start-demo-parent();
+    callback start-demo-teacher();
+
+    // Teacher accounts: the class register instead of the student-only lists.
+    in property <bool> teacher;
+    // Class register of the lesson open in the detail page (app/src/register.rs).
+    in property <string> reg-title;
+    in property <string> reg-subtitle;
+    in property <ListState> reg-state;
+    in property <bool> reg-busy;
+    in property <string> reg-summary;
+    // Students: `action` = index, `badge` = absent/late, `tone` colours it.
+    in property <[Row]> reg-students;
+    in property <bool> reg-can-absences;
+    in property <bool> reg-checked;
+    in property <bool> reg-can-topic;
+    in property <bool> reg-can-homework;
+    in property <bool> reg-can-events;
+    in-out property <string> reg-topic;
+    in property <[Row]> reg-homework;
+    // Entries: `checkable` = may be deleted.
+    in property <[Row]> reg-events;
+    in property <[string]> reg-student-names;
+    in property <[string]> reg-reasons;
+    in-out property <int> reg-tab;
+    in-out property <int> reg-hw-due: 1;
+    in-out property <int> reg-ev-student: -1;
+    in-out property <int> reg-ev-reason: 0;
+    callback open-register();
+    callback reg-reload();
+    callback reg-student-clicked(int);
+    callback reg-confirm-checked();
+    callback reg-save-topic(string);
+    callback reg-add-homework(string, int);
+    callback reg-delete-homework(int);
+    callback reg-add-event(int, int, string);
+    callback reg-delete-event(int);
 
     // Home extras
     in property <string> exam-countdown;

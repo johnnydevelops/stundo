@@ -386,7 +386,12 @@ fn load_app_data() {
                     store().save_account(s.account.as_ref().unwrap());
                 }
             });
+            let was_teacher = ui.global::<App>().get_teacher();
             refresh_account_rows(ui);
+            // First login of a teacher: the home view loaded before the role was known.
+            if !was_teacher && ui.global::<App>().get_teacher() {
+                load_today();
+            }
             // Parent accounts know their children only after app data loaded.
             features::refresh_profile(ui);
             // The time grid changes the week layout.
@@ -469,6 +474,8 @@ fn refresh_account_rows(ui: &AppWindow) {
 
 fn load_today() {
     let date = today();
+    // Teachers: the home "next exam" line shows exams they set, not a student's.
+    let teacher = with_ui_now(|ui| ui.global::<App>().get_teacher()).unwrap_or(false);
     load!(
         TodayData,
         "today".into(),
@@ -490,7 +497,9 @@ fn load_today() {
                 .map(|d| (d.date, d.grid_entries));
             // Secondary sources are optional: show what we can get.
             let homework = c.homework(date, date + Days::new(14)).await.ok();
-            let exams = c.exams(date, date + Days::new(60)).await.ok();
+            let exams = register::exams_for(c, teacher, date, date + Days::new(60))
+                .await
+                .ok();
             let news = c.news(date).await.ok();
             Ok(TodayData {
                 date,
@@ -563,7 +572,14 @@ fn apply_today(ui: &AppWindow, d: &TodayData) {
             .min_by_key(|e| (e.exam_date, e.start_time))
     });
     app.set_exams_hint(ss(next_exam
-        .map(|e| format!("{} · {}", e.subject, tr.countdown(e.exam_date, t)))
+        .map(|e| {
+            // Teachers set exams in several classes: name the class too.
+            let what = match e.student_class.join(", ") {
+                c if app.get_teacher() && !c.is_empty() => format!("{} {c}", e.subject),
+                _ => e.subject.clone(),
+            };
+            format!("{what} · {}", tr.countdown(e.exam_date, t))
+        })
         .unwrap_or_default()));
     app.set_exam_countdown(ss(next_exam
         .filter(|e| (e.exam_date - t).num_days() <= 14)

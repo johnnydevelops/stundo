@@ -101,6 +101,8 @@ struct UiState {
     /// The open message (id, subject), for replying.
     doc_message: Option<(i64, String)>,
     compose: compose::ComposeState,
+    /// The day whose registers were fetched ahead (offline mode).
+    prefetched: Option<NaiveDate>,
     inbox_ids: Vec<i64>,
     children: Vec<untis_core::StudentRef>,
     /// The lesson shown in the detail page, for its homework sub-page.
@@ -191,7 +193,7 @@ fn list_state(loading: bool, error: &str, note: &str) -> ListState {
 /// User-facing text for an error.
 fn error_text(e: &Error, tr: &Tr) -> String {
     match e {
-        Error::Http(_) => tr.network_error.clone(),
+        Error::Http(_) | Error::Offline => tr.network_error.clone(),
         Error::Status { status, .. } if status.as_u16() == 403 => tr.not_available.clone(),
         Error::Rpc { code: -8504, .. } => tr.login_failed.clone(),
         Error::Unsupported => tr.not_available.clone(),
@@ -326,6 +328,7 @@ macro_rules! load {
 
 mod compose;
 mod features;
+mod offline;
 mod register;
 
 /// Runs `f` synchronously when called on the UI thread.
@@ -548,6 +551,17 @@ fn apply_today(ui: &AppWindow, d: &TodayData) {
                 .map(|(n, e)| (*n, e.as_slice())),
         )
     };
+    // Teachers: fetch today's registers ahead (once a day), so they open offline.
+    if app.get_teacher() && st(|s| s.prefetched != Some(t)) {
+        st(|s| s.prefetched = Some(t));
+        offline::prefetch(
+            entries
+                .iter()
+                .filter(|e| !e.ids.is_empty() && !e.is_cancelled())
+                .map(|e| e.ids.clone())
+                .collect(),
+        );
+    }
     let vm = views::home_vm(entries, next, now, &tr);
     st(|s| s.today_entries = vm.entries);
     app.set_home_lessons(model(vm.lessons));

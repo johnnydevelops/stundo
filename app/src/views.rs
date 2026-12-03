@@ -121,6 +121,8 @@ tr_strings!(
     reg_away_activity,
     reg_away_exam,
     reg_whole_class,
+    reg_pending,
+    reg_offline,
     compose_new,
     compose_reply,
     compose_count,

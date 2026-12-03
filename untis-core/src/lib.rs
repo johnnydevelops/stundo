@@ -64,6 +64,16 @@ pub enum Error {
     Unsupported,
     #[error("unexpected response: {0}")]
     Unexpected(String),
+    /// No connection (the demo's simulated offline mode).
+    #[error("no connection")]
+    Offline,
+}
+
+impl Error {
+    /// The server could not be reached (as opposed to refusing the request).
+    pub fn is_network(&self) -> bool {
+        matches!(self, Error::Http(_) | Error::Offline)
+    }
 }
 
 pub type Result<T> = std::result::Result<T, Error>;

@@ -5,6 +5,7 @@
 //! reloaded afterwards, so the page always shows what the server stored.
 
 use super::*;
+use crate::offline::{self, Op};
 use untis_core::teacher::{AbsenceEdit, EventDraft, LessonHomework, LessonRegister, TeacherData, ymd};
 use untis_core::teacher_web::{ExamWizard, GradeDraft, TeacherExam};
 
@@ -326,6 +327,7 @@ fn event_reasons(td: Option<&TeacherData>, class: bool) -> Vec<(i64, String)> {
 
 /// Loads master data (once) and the register of the open lesson.
 fn load() {
+    offline::simulate_from_settings();
     let Some((ids, ..)) = lesson() else { return };
     with_ui_now(|ui| {
         let app = ui.global::<App>();
@@ -334,6 +336,14 @@ fn load() {
         s.error = ss("");
         app.set_reg_state(s);
     });
+    // Show the saved register (with queued changes) right away, e.g. without a connection.
+    if st(|s| s.register.is_none()) {
+        let td = st(|s| s.teacher_data.clone());
+        if let Some(reg) = offline::cached_register(&ids, td.as_ref()) {
+            st(|s| s.register = Some(reg));
+            with_ui_now(refresh);
+        }
+    }
     let need_td = st(|s| s.teacher_data.is_none());
     // UI state is per thread (the UI thread): read it before going to the runtime.
     let lesson_id = lesson_id();
@@ -344,6 +354,8 @@ fn load() {
         let mut guard = handle.lock().await;
         let result = match ensure(&mut guard).await {
             Ok(c) => {
+                // Send what was queued while offline first.
+                let _ = offline::flush(c).await;
                 let td = if need_td { c.teacher_data().await.ok() } else { None };
                 match c.lesson_register(&ids).await {
                     Ok(r) => {
@@ -395,7 +407,17 @@ fn load() {
             let mut s = app.get_reg_state();
             s.loading = false;
             match result {
-                Ok((td, reg, book, exams, wizard, prev, rooms)) => {
+                Ok((td, mut reg, book, exams, wizard, prev, rooms)) => {
+                    offline::cache_register(&reg);
+                    // Changes still queued (the connection dropped again) stay visible.
+                    let tdr = td.clone().or_else(|| st(|s| s.teacher_data.clone()));
+                    for (i, op) in offline::queue().iter().enumerate() {
+                        if op.applies_to(&reg.tt_ids) {
+                            op.apply(&mut reg, tdr.as_ref(), i as i64 + 1);
+                        }
+                    }
+                    show_offline(ui, false);
+                    s.note = ss("");
                     st(|s| s.lesson_rooms = rooms);
                     refresh_lesson_fields(ui);
                     app.set_reg_prev_topics(model(prev.iter().filter(|t| **t != reg.topic).map(ss).collect()));
@@ -414,6 +436,12 @@ fn load() {
                     refresh(ui);
                     refresh_grades(ui);
                     refresh_exams(ui);
+                }
+                // Offline with a saved register: say so instead of an error.
+                Err(e) if e.is_network() && st(|s| s.register.is_some()) => {
+                    app.set_reg_state(s);
+                    show_offline(ui, true);
+                    return;
                 }
                 Err(e) => s.error = ss(error_text(&e, &tr(ui))),
             }
@@ -523,6 +551,75 @@ fn clear_exam_form(ui: &AppWindow) {
     app.set_reg_exam_editing(false);
 }
 
+/// Sends register changes. Without a connection they are queued (shown at once, sent
+/// later); see [`offline`].
+fn submit(ops: Vec<Op>) {
+    offline::simulate_from_settings();
+    with_ui_now(|ui| ui.global::<App>().set_reg_busy(true));
+    runtime().spawn(async move {
+        let handle = client();
+        let mut guard = handle.lock().await;
+        let mut failed: Vec<Op> = Vec::new();
+        let mut error = None;
+        match ensure(&mut guard).await {
+            Ok(c) => {
+                for (i, op) in ops.iter().enumerate() {
+                    match op.run(c).await {
+                        Ok(()) => {}
+                        Err(e) if e.is_network() => {
+                            failed.extend(ops[i..].iter().cloned());
+                            break;
+                        }
+                        Err(e) => {
+                            error = Some(e);
+                            break;
+                        }
+                    }
+                }
+            }
+            Err(e) if e.is_network() => failed = ops.clone(),
+            Err(e) => error = Some(e),
+        }
+        drop(guard);
+        on_ui(move |ui| {
+            let app = ui.global::<App>();
+            app.set_reg_busy(false);
+            if let Some(e) = error {
+                let mut s = app.get_reg_state();
+                s.error = ss(error_text(&e, &tr(ui)));
+                app.set_reg_state(s);
+            }
+            if failed.is_empty() {
+                load();
+                return;
+            }
+            // Offline: keep the changes and show them in the register now.
+            let td = st(|s| s.teacher_data.clone());
+            for op in failed {
+                offline::enqueue(op.clone());
+                let n = offline::queue().len() as i64;
+                st(|s| {
+                    if let Some(reg) = s.register.as_mut() {
+                        op.apply(reg, td.as_ref(), n);
+                    }
+                });
+            }
+            refresh(ui);
+            show_offline(ui, true);
+        });
+    });
+}
+
+/// The "waiting to be sent" banner and, when offline, a note on the page.
+fn show_offline(ui: &AppWindow, offline_now: bool) {
+    let app = ui.global::<App>();
+    let n = offline::queue().len();
+    app.set_reg_pending(ss(if n == 0 { String::new() } else { Tr::x(&tr(ui).reg_pending, &n.to_string()) }));
+    let mut s = app.get_reg_state();
+    s.note = ss(if offline_now { tr(ui).reg_offline.to_string() } else { String::new() });
+    app.set_reg_state(s);
+}
+
 /// Runs a change against the server, then reloads the register.
 fn change<F>(f: F)
 where
@@ -599,25 +696,9 @@ pub fn wire(ui: &AppWindow) {
         if status as i32 == choice {
             return;
         }
+        let _ = existing;
         with_ui_now(|ui| show_picked(ui.global::<App>().get_reg_students(), i, choice));
-        let period = ids[0];
-        change(move |c| {
-            Box::pin(async move {
-                for id in &existing {
-                    c.delete_absence(*id).await?;
-                }
-                match choice {
-                    1 => {
-                        c.mark_absent(period, student, start.time(), end.time()).await?;
-                    }
-                    2 => {
-                        c.mark_late(period, student).await?;
-                    }
-                    _ => {}
-                }
-                Ok(())
-            })
-        });
+        submit(vec![Op::Attendance { tt_ids: ids, student, choice, start, end }]);
     });
     app.on_reg_student_clicked(|i| {
         let Some((_, start, end)) = lesson() else { return };
@@ -771,12 +852,12 @@ pub fn wire(ui: &AppWindow) {
     });
     app.on_reg_confirm_checked(|| {
         let Some((ids, ..)) = lesson() else { return };
-        change(move |c| Box::pin(async move { c.set_absences_checked(&ids).await }));
+        submit(vec![Op::Checked { tt_ids: ids }]);
     });
     app.on_reg_save_topic(|text| {
         let Some((ids, ..)) = lesson() else { return };
         let text = text.to_string();
-        change(move |c| Box::pin(async move { c.save_topic(ids[0], &text).await }));
+        submit(vec![Op::Topic { tt_ids: ids, text }]);
     });
     app.on_reg_add_homework(|text, due| {
         let Some((ids, start, _)) = lesson() else { return };
@@ -797,7 +878,7 @@ pub fn wire(ui: &AppWindow) {
             text: text.trim().to_string(),
             ..Default::default()
         };
-        change(move |c| Box::pin(async move { c.save_homework(ids[0], &hw).await.map(|_| ()) }));
+        submit(vec![Op::Homework { tt_ids: ids, homework: hw }]);
     });
     app.on_reg_delete_homework(|i| {
         let Some(hw) = st(|s| s.register.as_ref().and_then(|r| r.homework.get(i as usize).cloned())) else { return };
@@ -881,14 +962,19 @@ pub fn wire(ui: &AppWindow) {
             return;
         }
         with_ui_now(clear_entry_form);
-        change(move |c| {
-            Box::pin(async move {
-                for d in &drafts {
-                    c.save_event(ids[0], d).await?;
-                }
-                Ok(())
-            })
-        });
+        if drafts.iter().all(|d| d.id == 0) {
+            // New entries can wait for a connection; changes to existing ones cannot.
+            submit(drafts.into_iter().map(|draft| Op::Entry { tt_ids: ids.clone(), draft }).collect());
+        } else {
+            change(move |c| {
+                Box::pin(async move {
+                    for d in &drafts {
+                        c.save_event(ids[0], d).await?;
+                    }
+                    Ok(())
+                })
+            });
+        }
     });
     app.on_reg_delete_event(|i| {
         let Some((reg, ..)) = lesson().and(st(|s| s.register.clone())).map(|r| (r,)) else { return };

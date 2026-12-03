@@ -81,6 +81,16 @@ export component RegisterPage inherits PushedPage {
             selected: App.reg-tab;
             chosen(i) => { App.reg-tab = i; }
         }
+        if App.reg-state.note != "" || App.reg-pending != "": HorizontalLayout {
+            padding-left: Theme.pad;
+            padding-right: Theme.pad;
+            padding-bottom: 6px;
+            Banner {
+                text: App.reg-state.note != "" && App.reg-pending != "" ? App.reg-state.note + " " + App.reg-pending
+                    : App.reg-state.note != "" ? App.reg-state.note : App.reg-pending;
+                tone: Tone.warn;
+            }
+        }
         if App.reg-state.error != "": HorizontalLayout {
             padding-left: Theme.pad;
             padding-right: Theme.pad;

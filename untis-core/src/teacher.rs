@@ -397,7 +397,7 @@ pub struct RegisterEvent {
 }
 
 /// A new or edited Klassenbuch entry about one student or the whole class.
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct EventDraft {
     /// 0 for a new entry.
     pub id: i64,

@@ -163,6 +163,8 @@ export global App {
     in property <string> reg-subtitle;
     in property <ListState> reg-state;
     in property <bool> reg-busy;
+    // "3 changes are waiting to be sent" (offline queue); empty when none.
+    in property <string> reg-pending;
     // Students (filtered by `reg-filter`): choices present/absent/late, `extra` = entry.
     in property <[PickRow]> reg-students;
     // Attendance filter: 0 all, 1 missing (absent or late), 2 present; labels with counts.

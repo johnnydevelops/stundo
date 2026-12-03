@@ -22,6 +22,10 @@ fn from_untis_date(n: i64) -> Option<NaiveDate> {
     NaiveDate::from_ymd_opt((n / 10000) as i32, (n / 100 % 100) as u32, (n % 100) as u32)
 }
 
+/// Developer builds: the class register behaves as if there were no connection, to try
+/// the offline queue in the Teacher demo.
+pub static SIMULATE_OFFLINE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 pub const TEACHER_ID: i64 = 101;
 pub const TEACHER_SHORT: &str = "Sch";
 pub const TEACHER_NAME: &str = "Schneider";
@@ -409,6 +413,9 @@ impl super::Demo {
     fn register_mut(&mut self, tt_id: i64) -> Result<&mut LessonRegister> {
         if !self.teacher {
             return Err(Error::Unsupported);
+        }
+        if SIMULATE_OFFLINE.load(std::sync::atomic::Ordering::Relaxed) {
+            return Err(Error::Offline);
         }
         let l = lesson_by_period(tt_id).ok_or_else(|| Error::Unexpected(format!("no lesson {tt_id}")))?;
         let key = l.id(l.first_period);

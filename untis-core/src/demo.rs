@@ -14,6 +14,7 @@
 use std::collections::HashMap;
 
 mod teacher;
+pub use teacher::SIMULATE_OFFLINE;
 pub use teacher::{TEACHER_ID, TEACHER_NAME};
 
 use chrono::{Datelike, Days, NaiveDate, NaiveDateTime, NaiveTime, Weekday};

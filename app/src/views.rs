@@ -422,10 +422,22 @@ fn is_own_lesson(e: &TimetableEntry) -> bool {
 }
 
 /// Cell lines like the official app: teacher / subject / room. Returns whether the
-/// first line is the teacher. In the signed-in teacher's own lessons: class / subject
-/// / room.
-fn cell_lines(e: &TimetableEntry) -> (String, String, String, bool) {
-    let teacher = if is_own_lesson(e) { names(e, "CLASS") } else { names(e, "TEACHER") };
+/// first line is the teacher, and whether it is a removed teacher (a substitution
+/// without a replacement: shown crossed out). In the signed-in teacher's own lessons:
+/// class / subject / room.
+fn cell_lines(e: &TimetableEntry) -> (String, String, String, bool, bool) {
+    let own = is_own_lesson(e);
+    let teacher = if own { names(e, "CLASS") } else { names(e, "TEACHER") };
+    if teacher.is_empty() && !own {
+        let removed: Vec<&str> = e.removed_elements("TEACHER").iter().map(|x| x.short_name.as_str()).collect();
+        if !removed.is_empty() {
+            let mut room = names(e, "ROOM");
+            if room.is_empty() {
+                room = names(e, "CLASS");
+            }
+            return (removed.join(", "), subject_short(e), room, true, true);
+        }
+    }
     let subject = subject_short(e);
     let mut room = names(e, "ROOM");
     if room.is_empty() {
@@ -437,9 +449,9 @@ fn cell_lines(e: &TimetableEntry) -> (String, String, String, bool) {
         } else {
             e.lesson_text.clone()
         };
-        (subject, extra, room, false)
+        (subject, extra, room, false, false)
     } else {
-        (teacher, subject, room, true)
+        (teacher, subject, room, true, false)
     }
 }
 
@@ -654,7 +666,7 @@ pub fn week_vm(
         for ((e, (start, end)), (x, w)) in grid_entries.into_iter().zip(times).zip(layout) {
             gmin = gmin.min(start);
             gmax = gmax.max(end);
-            let (l1, l2, l3, teacher_first) = cell_lines(e);
+            let (l1, l2, l3, teacher_first, l1_removed) = cell_lines(e);
             lessons.push(Lesson {
                 key: entries.len() as i32,
                 day: i as i32,
@@ -665,7 +677,8 @@ pub fn week_vm(
                 line1: ss(&l1),
                 line2: ss(&l2),
                 line3: ss(&l3),
-                line1_added: if teacher_first {
+                line1_removed: l1_removed,
+                line1_added: !l1_removed && if teacher_first {
                     added(e, "TEACHER")
                 } else {
                     added(e, "SUBJECT")
@@ -923,10 +936,11 @@ fn home_lesson(
     action: usize,
 ) -> HomeLesson {
     let d = e.duration.as_ref().unwrap();
-    let (l1, l2, l3, _) = cell_lines(e);
+    let (l1, l2, l3, _, l1_removed) = cell_lines(e);
     HomeLesson {
         section: ss(section),
         line1: ss(l1),
+        line1_removed: l1_removed,
         line2: ss(l2),
         line3: ss(l3),
         start: ss(hm(d.start.time())),
@@ -2020,6 +2034,27 @@ pub fn widget_data(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A substitution without a replacement teacher: the cell shows the original one
+    /// crossed out instead of falling back to subject-first lines.
+    #[test]
+    fn removed_teacher_without_replacement() {
+        let el = |kind: &str, short: &str, status: &str| {
+            serde_json::json!({ "shortName": short, "longName": short, "displayName": short, "status": status, "type": kind })
+        };
+        let e: TimetableEntry = serde_json::from_value(serde_json::json!({
+            "id": 1,
+            "status": "CHANGED",
+            "type": "NORMAL_TEACHING_PERIOD",
+            "position1": [{ "current": null, "removed": el("TEACHER", "Sch", "REMOVED") }],
+            "position2": [{ "current": el("SUBJECT", "M", "REGULAR"), "removed": null }],
+            "position3": [{ "current": el("ROOM", "R12", "REGULAR"), "removed": null }],
+        }))
+        .unwrap();
+        let (l1, l2, l3, teacher_first, removed) = cell_lines(&e);
+        assert_eq!((l1.as_str(), l2.as_str(), l3.as_str()), ("Sch", "M", "R12"));
+        assert!(teacher_first && removed);
+    }
 
     #[test]
     fn lanes_split_overlaps() {

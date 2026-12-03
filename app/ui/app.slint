@@ -226,12 +226,20 @@ component TodayCard inherits Rectangle {
                         alignment: center;
                         HorizontalLayout {
                             spacing: 6px;
-                            Text {
+                            l1 := Text {
                                 text: l.line1;
                                 color: l.state == LessonState.cancelled ? Theme.text-3 : Theme.text;
                                 font-size: 14px;
                                 font-weight: 700;
                                 overflow: elide;
+                                // A removed teacher without replacement: crossed out.
+                                if l.line1-removed: Rectangle {
+                                    x: 0;
+                                    y: parent.height / 2;
+                                    width: min(parent.width, l1.preferred-width);
+                                    height: 1.5px;
+                                    background: l1.color;
+                                }
                             }
                             if l.badge != "": Badge {
                                 text: l.badge;
@@ -653,7 +661,10 @@ component DetailBody inherits VerticalLayout {
             }
             // Replaced elements are crossed out, like the official app: "~~Don~~ | Tx"
             if App.detail.room-old != "": StyledText {
-                text: @markdown("~~\{App.detail.room-old}~~ | \{App.detail.room}");
+                // No replacement (e.g. a substitution without a teacher): only the crossed-out one.
+                text: App.detail.room == ""
+                    ? @markdown("~~\{App.detail.room-old}~~")
+                    : @markdown("~~\{App.detail.room-old}~~ | \{App.detail.room}");
                 default-color: Theme.text;
                 default-font-size: 17px;
             }
@@ -664,7 +675,10 @@ component DetailBody inherits VerticalLayout {
                 wrap: word-wrap;
             }
             if App.detail.teacher-old != "": StyledText {
-                text: @markdown("~~\{App.detail.teacher-old}~~ | \{App.detail.teacher}");
+                // No replacement (e.g. a substitution without a teacher): only the crossed-out one.
+                text: App.detail.teacher == ""
+                    ? @markdown("~~\{App.detail.teacher-old}~~")
+                    : @markdown("~~\{App.detail.teacher-old}~~ | \{App.detail.teacher}");
                 default-color: Theme.text;
                 default-font-size: 17px;
             }

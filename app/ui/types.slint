@@ -72,6 +72,8 @@ export struct Lesson {
     line2: string,
     line3: string,
     line1-added: bool,
+    // A removed teacher without replacement: crossed out.
+    line1-removed: bool,
     line2-added: bool,
     line3-added: bool,
     // Day view: long names, replaced elements (crossed out) and notes.
@@ -92,6 +94,7 @@ export struct Lesson {
 export struct HomeLesson {
     section: string,
     line1: string,
+    line1-removed: bool,
     line2: string,
     line3: string,
     start: string,

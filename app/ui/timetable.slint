@@ -8,6 +8,8 @@ import { Icon, IconButton, Banner } from "widgets.slint";
 component CellLine inherits Rectangle {
     in property <string> text;
     in property <bool> added;
+    // Crossed out (a removed teacher).
+    in property <bool> removed;
     in property <bool> bold;
     in property <color> fg;
     in property <length> size: 12px;
@@ -29,6 +31,13 @@ component CellLine inherits Rectangle {
         font-size: root.size;
         font-weight: root.bold ? 700 : 400;
         overflow: elide;
+    }
+    if root.removed: Rectangle {
+        x: t.x;
+        y: parent.height / 2;
+        width: min(t.width, t.preferred-width);
+        height: 1.5px;
+        background: root.fg;
     }
 }
 
@@ -114,6 +123,7 @@ component LessonCell inherits Rectangle {
         CellLine {
             text: root.lesson.line1;
             added: root.lesson.line1-added;
+            removed: root.lesson.line1-removed;
             bold: true;
             size: 12.5px;
             fg: root.fg;
@@ -153,7 +163,9 @@ component LessonCell inherits Rectangle {
             }
         }
         if root.height > 34px && root.lesson.teacher-old != "": StyledText {
-            text: @markdown("~~\{root.lesson.teacher-old}~~ | \{root.lesson.teacher}");
+            text: root.lesson.teacher == ""
+                ? @markdown("~~\{root.lesson.teacher-old}~~")
+                : @markdown("~~\{root.lesson.teacher-old}~~ | \{root.lesson.teacher}");
             default-color: root.fg;
             default-font-size: 13px;
             max-lines: 1;
@@ -165,7 +177,9 @@ component LessonCell inherits Rectangle {
             overflow: elide;
         }
         if root.height > 50px && root.lesson.room-old != "": StyledText {
-            text: @markdown("~~\{root.lesson.room-old}~~ | \{root.lesson.room}");
+            text: root.lesson.room == ""
+                ? @markdown("~~\{root.lesson.room-old}~~")
+                : @markdown("~~\{root.lesson.room-old}~~ | \{root.lesson.room}");
             default-color: root.fg;
             default-font-size: 13px;
             max-lines: 1;

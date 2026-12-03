@@ -1,0 +1,87 @@
+// One student's absence in a lesson: how late, until when, reason and note.
+// Opened from the class register's attendance list. Data: App.abs-* (app/src/register.rs).
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+import { Screen } from "types.slint";
+import { App } from "state.slint";
+import { TopBar, PushedPage, TextField, PrimaryButton } from "widgets.slint";
+import { Chips } from "pages.slint";
+
+component Section inherits Text {
+    color: Theme.text-2;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+export component AbsencePage inherits PushedPage {
+    page: Screen.absence;
+    VerticalLayout {
+        TopBar {
+            title: App.abs-title;
+            subtitle: App.abs-subtitle;
+            show-back: true;
+            back => { App.close-to(Screen.register); }
+        }
+        ScrollView {
+            vertical-stretch: 1;
+            VerticalLayout {
+                padding: Theme.pad;
+                padding-top: 4px;
+                padding-bottom: Theme.pad + App.inset-bottom;
+                spacing: 10px;
+                alignment: start;
+                if App.abs-late: Section {
+                    text: @tr("Late by");
+                }
+                if App.abs-late: Chips {
+                    inset: 0px;
+                    items: App.abs-minutes-labels;
+                    selected: App.abs-minutes;
+                    chosen(i) => { App.abs-minutes = i; }
+                }
+                if !App.abs-late: Section {
+                    text: @tr("Absent until");
+                }
+                if !App.abs-late: Chips {
+                    inset: 0px;
+                    items: [@tr("End of lesson"), @tr("End of day")];
+                    selected: App.abs-until;
+                    chosen(i) => { App.abs-until = i; }
+                }
+                if App.abs-show-reason: Section {
+                    text: @tr("Reason");
+                }
+                if App.abs-show-reason: Chips {
+                    inset: 0px;
+                    items: App.abs-reasons;
+                    selected: App.abs-reason;
+                    chosen(i) => { App.abs-reason = i; }
+                }
+                if App.abs-show-text: Section {
+                    text: @tr("Note");
+                }
+                if App.abs-show-text: TextField {
+                    text <=> App.abs-text;
+                    placeholder: @tr("Note (optional)");
+                }
+                PrimaryButton {
+                    text: @tr("Save");
+                    busy: App.reg-busy;
+                    clicked => {
+                        App.abs-save();
+                        App.close-to(Screen.register);
+                    }
+                }
+                PrimaryButton {
+                    text: @tr("Mark present");
+                    secondary: true;
+                    busy: App.reg-busy;
+                    clicked => {
+                        App.abs-remove();
+                        App.close-to(Screen.register);
+                    }
+                }
+            }
+        }
+    }
+}

@@ -5,7 +5,7 @@ import { Theme, Tone } from "theme.slint";
 import { Screen, Row } from "types.slint";
 import { App } from "state.slint";
 import { TopBar, Banner, RowItem, PushedPage, TextField, PrimaryButton, ListPage } from "widgets.slint";
-import { Chips } from "pages.slint";
+import { Chips, MultiChips } from "pages.slint";
 import { PickList } from "picklist.slint";
 
 component SectionTitle inherits Text {
@@ -19,8 +19,12 @@ component RemovableRow inherits Rectangle {
     in property <Row> item;
     in property <bool> removable: true;
     callback remove();
+    callback edit();
     border-radius: Theme.radius;
-    background: Theme.surface;
+    background: eta.pressed ? Theme.surface-2 : Theme.surface;
+    eta := TouchArea {
+        clicked => { root.edit(); }
+    }
     height: col.preferred-height;
     col := HorizontalLayout {
         padding: 12px;
@@ -120,6 +124,7 @@ export component RegisterPage inherits PushedPage {
                 extra-icon: @image-url("icons/note-add.svg");
                 // The confirm button below takes the bottom inset.
                 pad-bottom: App.reg-can-absences && !App.reg-checked ? 0px : App.inset-bottom;
+                clicked(i) => { App.reg-student-clicked(i); }
                 picked(i, c) => { App.reg-set-attendance(i, c); }
                 extra(i) => { App.reg-student-entry(i); }
             }
@@ -163,6 +168,31 @@ export component RegisterPage inherits PushedPage {
                     busy: App.reg-busy;
                     clicked => { App.reg-save-topic(topic.text); }
                 }
+                // Earlier topics of this lesson: tap one to start from it.
+                if App.reg-can-topic && App.reg-prev-topics.length > 0: Text {
+                    text: @tr("Earlier topics");
+                    color: Theme.text-3;
+                    font-size: 13px;
+                }
+                if App.reg-can-topic: VerticalLayout {
+                    spacing: 6px;
+                    for t in App.reg-prev-topics: Rectangle {
+                        border-radius: Theme.radius;
+                        background: pta.pressed ? Theme.surface-2 : Theme.surface;
+                        height: pt.preferred-height + 16px;
+                        pt := Text {
+                            x: 12px;
+                            width: parent.width - 24px;
+                            text: t;
+                            color: Theme.text-2;
+                            font-size: 14px;
+                            wrap: word-wrap;
+                        }
+                        pta := TouchArea {
+                            clicked => { App.reg-topic = t; }
+                        }
+                    }
+                }
                 SectionTitle {
                     text: @tr("Homework");
                 }
@@ -196,6 +226,15 @@ export component RegisterPage inherits PushedPage {
                             hw.text = "";
                         }
                     }
+                }
+                if App.reg-services.length > 0: SectionTitle {
+                    text: @tr("Class services");
+                }
+                for c in App.reg-services: Text {
+                    text: c;
+                    color: Theme.text;
+                    font-size: 14px;
+                    wrap: word-wrap;
                 }
                 SectionTitle {
                     text: @tr("Exams");
@@ -252,17 +291,23 @@ export component RegisterPage inherits PushedPage {
                     item: e;
                     removable: e.checkable;
                     remove => { App.reg-delete-event(i); }
+                    // Tap an entry to change it (when it may be changed).
+                    edit => { App.reg-edit-event(i); }
                 }
                 if App.reg-can-events: VerticalLayout {
                     spacing: 8px;
                     SectionTitle {
-                        text: @tr("New entry");
+                        text: App.reg-ev-editing ? @tr("Edit entry") : @tr("New entry");
                     }
-                    Chips {
-                        items: App.reg-student-names;
-                        selected: App.reg-ev-student;
+                    MultiChips {
+                        items: App.reg-ev-targets;
+                        selected: App.reg-ev-selected;
                         inset: 0px;
-                        chosen(i) => { App.reg-ev-student = i; }
+                        toggled(i) => { App.reg-ev-toggle(i); }
+                    }
+                    if App.reg-ev-whole-class: Banner {
+                        text: @tr("Entries for the whole class are visible to the class and their parents.");
+                        tone: Tone.info;
                     }
                     Chips {
                         items: App.reg-reasons;
@@ -270,17 +315,20 @@ export component RegisterPage inherits PushedPage {
                         inset: 0px;
                         chosen(i) => { App.reg-ev-reason = i; }
                     }
-                    ev := TextField {
+                    TextField {
+                        text <=> App.reg-ev-text;
                         placeholder: @tr("Note (optional)");
                     }
                     PrimaryButton {
-                        text: @tr("Add entry");
-                        enabled: App.reg-ev-student >= 0;
+                        text: App.reg-ev-editing ? @tr("Save changes") : @tr("Add entry");
+                        enabled: App.reg-ev-editing || App.reg-ev-any;
                         busy: App.reg-busy;
-                        clicked => {
-                            App.reg-add-event(App.reg-ev-student, App.reg-ev-reason, ev.text);
-                            ev.text = "";
-                        }
+                        clicked => { App.reg-ev-submit(); }
+                    }
+                    if App.reg-ev-editing: PrimaryButton {
+                        text: @tr("Cancel");
+                        secondary: true;
+                        clicked => { App.reg-ev-cancel(); }
                     }
                 }
             }

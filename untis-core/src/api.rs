@@ -32,7 +32,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use chrono::NaiveTime;
 
 use crate::teacher_web::{ExamWizard, GradeBook, GradeDraft, TeacherExam};
-use crate::teacher::{ClassAbsences, 
+use crate::teacher::{AbsenceEdit, ClassAbsences, 
     EventDraft, LessonHomework, LessonRegister, RegisterEvent, StudentAbsence, TeacherData,
 };
 
@@ -766,6 +766,12 @@ impl Backend for Untis {
     }
     async fn delete_absence(&mut self, absence_id: i64) -> Result<()> {
         self.delete_absence_live(absence_id).await
+    }
+    async fn edit_absence(&mut self, absence: &AbsenceEdit) -> Result<()> {
+        self.edit_absence_live(absence).await
+    }
+    async fn previous_topics(&mut self, period_id: i64) -> Result<Vec<String>> {
+        self.previous_topics_live(period_id).await
     }
     async fn set_absences_checked(&mut self, tt_ids: &[i64]) -> Result<()> {
         self.absences_checked_live(tt_ids).await

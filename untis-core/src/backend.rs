@@ -9,7 +9,7 @@ use crate::{
     Result, Session, StudentRef, TimegridDay, Timetable, TimetableElement, Untis,
     demo::Demo,
     teacher::{
-        ClassAbsences, EventDraft, LessonHomework, LessonRegister, RegisterEvent, StudentAbsence,
+        AbsenceEdit, ClassAbsences, EventDraft, LessonHomework, LessonRegister, RegisterEvent, StudentAbsence,
         TeacherData,
     },
     teacher_web::{ExamWizard, GradeBook, GradeDraft, TeacherExam},
@@ -137,6 +137,14 @@ pub trait Backend {
     }
     /// Removes an absence (e.g. one marked by mistake).
     async fn delete_absence(&mut self, _absence_id: i64) -> Result<()> {
+        Err(Error::Unsupported)
+    }
+    /// Changes an absence's reason, text and times (minutes late, until end of day).
+    async fn edit_absence(&mut self, _absence: &AbsenceEdit) -> Result<()> {
+        Err(Error::Unsupported)
+    }
+    /// Earlier Lehrstoff of the lesson, as suggestions.
+    async fn previous_topics(&mut self, _period_id: i64) -> Result<Vec<String>> {
         Err(Error::Unsupported)
     }
     /// Confirms that attendance was taken for the lesson (all its period ids).
@@ -337,6 +345,12 @@ impl Backend for Client {
     }
     async fn delete_absence(&mut self, absence_id: i64) -> Result<()> {
         dispatch!(self, c => c.delete_absence(absence_id).await)
+    }
+    async fn edit_absence(&mut self, absence: &AbsenceEdit) -> Result<()> {
+        dispatch!(self, c => c.edit_absence(absence).await)
+    }
+    async fn previous_topics(&mut self, period_id: i64) -> Result<Vec<String>> {
+        dispatch!(self, c => c.previous_topics(period_id).await)
     }
     async fn set_absences_checked(&mut self, tt_ids: &[i64]) -> Result<()> {
         dispatch!(self, c => c.set_absences_checked(tt_ids).await)

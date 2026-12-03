@@ -1317,7 +1317,7 @@ pub fn screenshot_mode(ui: &AppWindow) -> bool {
         let app = ui.global::<App>();
         match screen.as_str() {
             "week" => app.invoke_select_tab(1),
-            "day" | "lesson" | "register" | "register-lesson" | "register-entries" | "register-grades" => {
+            "day" | "lesson" | "register" | "register-lesson" | "register-entries" | "register-grades" | "register-absence" => {
                 app.invoke_select_tab(1);
                 let t = app.get_today_index().max(0);
                 app.set_sel_day(t);
@@ -1332,6 +1332,10 @@ pub fn screenshot_mode(ui: &AppWindow) -> bool {
                 app.invoke_open_list(ListKind::Grades);
             }
             "excuses" => app.invoke_open_excuses(),
+            "class-entries" => {
+                app.invoke_open_excuses();
+                app.set_excuses_tab(1);
+            }
             "settings" => {
                 app.set_set_notifications(true);
                 app.set_set_reminders(true);
@@ -1346,7 +1350,7 @@ pub fn screenshot_mode(ui: &AppWindow) -> bool {
             let Some(ui) = weak.upgrade() else { return };
             let app = ui.global::<App>();
             match screen.as_str() {
-                "register" | "register-lesson" | "register-entries" | "register-grades" => {
+                "register" | "register-lesson" | "register-entries" | "register-grades" | "register-absence" => {
                     // A lesson of this week that has begun (attendance can be taken).
                     let now = app_now().naive_local();
                     let key = st(|s| {
@@ -1370,6 +1374,20 @@ pub fn screenshot_mode(ui: &AppWindow) -> bool {
                                     "register-grades" => 3,
                                     _ => 0,
                                 });
+                                // The absence editor of the first absent or late student.
+                                if screen == "register-absence" {
+                                    let weak = ui.as_weak();
+                                    slint::Timer::single_shot(std::time::Duration::from_millis(1500), move || {
+                                        let Some(ui) = weak.upgrade() else { return };
+                                        let i = st(|s| {
+                                            let r = s.register.as_ref()?;
+                                            r.students.iter().position(|x| r.absences_of(x.id).next().is_some())
+                                        });
+                                        if let Some(i) = i {
+                                            ui.global::<App>().invoke_reg_student_clicked(i as i32);
+                                        }
+                                    });
+                                }
                                 // Grades: show the mark picker of one student.
                                 if screen == "register-grades" {
                                     let weak = ui.as_weak();

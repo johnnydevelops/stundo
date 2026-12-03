@@ -43,6 +43,46 @@ export component Chips inherits Flickable {
     }
 }
 
+// Chips where several can be on at once (e.g. the students an entry is about).
+export component MultiChips inherits Flickable {
+    in property <[string]> items;
+    in property <[bool]> selected;
+    in property <length> inset: Theme.pad;
+    callback toggled(int);
+    height: 44px;
+    content-width: max(self.width, row.preferred-width);
+    row := HorizontalLayout {
+        padding-left: root.inset;
+        padding-right: root.inset;
+        spacing: 8px;
+        alignment: start;
+        for it[i] in root.items: Rectangle {
+            y: 4px;
+            height: 34px;
+            width: max(56px, t.preferred-width + 28px);
+            border-radius: 17px;
+            background: root.selected[i] ? Theme.accent : (ta.pressed ? Theme.surface-2 : Theme.surface);
+            animate background { duration: 150ms; }
+            accessible-role: checkbox;
+            accessible-label: it;
+            accessible-checked: root.selected[i];
+            t := Text {
+                x: 0;
+                width: parent.width;
+                text: it;
+                color: root.selected[i] ? Theme.on-accent : Theme.text;
+                font-size: 14px;
+                font-weight: 600;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            ta := TouchArea {
+                clicked => { root.toggled(i); }
+            }
+        }
+    }
+}
+
 // --- Message reader / document ----------------------------------------------
 
 export component DocPage inherits PushedPage {

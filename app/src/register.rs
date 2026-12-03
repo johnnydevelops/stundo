@@ -5,7 +5,7 @@
 //! reloaded afterwards, so the page always shows what the server stored.
 
 use super::*;
-use untis_core::teacher::{EventDraft, LessonHomework, LessonRegister, TeacherData, ymd};
+use untis_core::teacher::{AbsenceEdit, EventDraft, LessonHomework, LessonRegister, TeacherData, ymd};
 use untis_core::teacher_web::{ExamWizard, GradeDraft, TeacherExam};
 
 /// The lesson (Unterricht) id of the open lesson, from its detail.
@@ -24,6 +24,53 @@ enum Attendance {
     Absent = 1,
     Late = 2,
 }
+
+/// The line under a student's name: how late / why absent, exemptions, activities.
+fn student_note(reg: &LessonRegister, student: i64, a: Attendance, lesson_end: chrono::NaiveDateTime, tr: &Tr) -> String {
+    let mut parts: Vec<String> = Vec::new();
+    if let Some(x) = reg.absences_of(student).last() {
+        match (a, x.start(), x.end()) {
+            (Attendance::Late, Some(s), Some(e)) => parts.push(Tr::x(&tr.reg_late_by, &(e - s).num_minutes().to_string())),
+            (Attendance::Absent, _, Some(e)) if e > lesson_end => parts.push(Tr::x(&tr.reg_until, &views::hm(e.time()))),
+            _ => {}
+        }
+        if a == Attendance::Absent && !x.absence_reason.is_empty() {
+            parts.push(x.absence_reason.clone());
+        }
+        if !x.text.is_empty() {
+            parts.push(x.text.clone());
+        }
+    }
+    for x in reg.exemptions.iter().filter(|x| x.student_id == student) {
+        let why = [x.exemption_reason.as_str(), x.text.as_str()].iter().filter(|t| !t.is_empty()).copied().collect::<Vec<_>>().join(": ");
+        parts.push(if why.is_empty() { tr.reg_exempt.to_string() } else { format!("{} ({why})", tr.reg_exempt) });
+    }
+    for x in reg.away.iter().filter(|x| x.student_id == student) {
+        parts.push(if x.activity_type == "EXAM" { tr.reg_away_exam.to_string() } else { tr.reg_away_activity.to_string() });
+    }
+    parts.join(" · ")
+}
+
+/// Where an absence marked "until end of day" ends: the school's custom end time, else
+/// the last lesson of that weekday in the time grid, else the lesson's end.
+fn day_end(date: chrono::NaiveDate, lesson_end: chrono::NaiveDateTime) -> chrono::NaiveDateTime {
+    let custom = st(|s| s.teacher_data.as_ref().map(|t| t.custom_absence_end.clone())).unwrap_or_default();
+    if let Ok(t) = chrono::NaiveTime::parse_from_str(&custom, "%H:%M") {
+        return date.and_time(t).max(lesson_end);
+    }
+    let weekday = date.weekday().number_from_sunday() as i64;
+    st(|s| {
+        s.timegrid
+            .iter()
+            .find(|d| d.day == weekday)
+            .and_then(|d| d.time_units.iter().map(|u| u.end_time).max())
+    })
+    .map(|t| date.and_time(t).max(lesson_end))
+    .unwrap_or(lesson_end)
+}
+
+/// Minutes a late student can be marked with, within the lesson.
+const LATE_MINUTES: [i64; 6] = [5, 10, 15, 20, 30, 45];
 
 /// A row with its choices (see `PickRow` in types.slint).
 fn pick_row(title: String, choices: &[String], tones: &[Tone], selected: i32, index: usize) -> PickRow {
@@ -100,6 +147,7 @@ fn refresh(ui: &AppWindow) {
         })
         .map(|(i, (s, a))| {
             let mut r = pick_row(format!("{}, {}", s.last_name, s.first_name), &choices, &tones, *a as i32, i);
+            r.subtitle = ss(student_note(&reg, s.id, *a, end, &tr));
             r.enabled = can;
             if can_events {
                 r.extra = ss(&tr.reg_add_entry);
@@ -120,6 +168,24 @@ fn refresh(ui: &AppWindow) {
     app.set_reg_can_homework(reg.can(right::WRITE_HOMEWORK));
     app.set_reg_can_events(reg.can(right::WRITE_EVENTS));
     app.set_reg_topic(ss(&reg.topic));
+    // Class services: "Tafeldienst: Anna Berg".
+    let duty = |id: i64| {
+        td.as_ref()
+            .and_then(|t| t.duties.iter().find(|d| d.id == id))
+            .map(|d| if d.long_name.is_empty() { d.name.clone() } else { d.long_name.clone() })
+            .unwrap_or_default()
+    };
+    app.set_reg_services(model(
+        reg.class_roles
+            .iter()
+            .filter_map(|r| {
+                let s = reg.students.iter().find(|s| s.id == r.student_id)?;
+                let what = duty(r.duty_id);
+                let what = if what.is_empty() { r.text.clone() } else { what };
+                Some(ss(format!("{what}: {} {}", s.first_name, s.last_name)))
+            })
+            .collect(),
+    ));
     app.set_reg_homework(model(
         reg.homework
             .iter()
@@ -154,7 +220,8 @@ fn refresh(ui: &AppWindow) {
             .map(|e| {
                 let mut r = features::blank_row();
                 let time = untis_core::teacher::parse_dt(&e.date_time).map(|t| views::hm(t.time())).unwrap_or_default();
-                r.meta = ss(format!("{} · {}", name(e.element_id), time));
+                let who = if e.element_type == "CLASS" { tr.reg_whole_class.to_string() } else { name(e.element_id) };
+                r.meta = ss(format!("{who} · {time}"));
                 let reason = reason(e.event_reason_id);
                 r.title = ss(if reason.is_empty() { e.text.clone() } else { reason.clone() });
                 r.subtitle = ss(if reason.is_empty() || e.text == reason { String::new() } else { e.text.clone() });
@@ -163,22 +230,90 @@ fn refresh(ui: &AppWindow) {
             })
             .collect(),
     ));
-    app.set_reg_student_names(model(
-        reg.students
-            .iter()
-            .map(|s| ss(format!("{} {}.", s.first_name, s.last_name.chars().next().unwrap_or(' '))))
-            .collect(),
-    ));
-    app.set_reg_reasons(model(event_reasons(td.as_ref()).iter().map(|r| ss(&r.1)).collect()));
+    refresh_entry_form(ui, &reg, td.as_ref());
 }
 
-/// Entry categories offered for students: (id, name). Id 0 = no category.
-fn event_reasons(td: Option<&TeacherData>) -> Vec<(i64, String)> {
+/// The entry form's targets: one "whole class" chip per class of the lesson, then the
+/// students. Keeps the selection while the targets stay the same.
+fn refresh_entry_form(ui: &AppWindow, reg: &LessonRegister, td: Option<&TeacherData>) {
+    let tr = tr(ui);
+    let app = ui.global::<App>();
+    let mut classes: Vec<i64> = Vec::new();
+    for s in &reg.students {
+        if s.klasse_id > 0 && !classes.contains(&s.klasse_id) {
+            classes.push(s.klasse_id);
+        }
+    }
+    let class_name = |id: i64| {
+        td.and_then(|t| t.classes.iter().find(|c| c.id == id))
+            .map(|c| c.name.clone())
+            .unwrap_or_default()
+    };
+    let mut labels: Vec<slint::SharedString> = classes
+        .iter()
+        .map(|c| {
+            ss(if classes.len() == 1 || class_name(*c).is_empty() {
+                tr.reg_whole_class.to_string()
+            } else {
+                format!("{} {}", tr.reg_whole_class, class_name(*c))
+            })
+        })
+        .collect();
+    labels.extend(
+        reg.students
+            .iter()
+            .map(|s| ss(format!("{} {}.", s.first_name, s.last_name.chars().next().unwrap_or(' ')))),
+    );
+    let targets: Vec<(bool, i64)> = classes
+        .iter()
+        .map(|c| (true, *c))
+        .chain(reg.students.iter().map(|s| (false, s.id)))
+        .collect();
+    let selected = st(|s| {
+        if s.ev_targets != targets {
+            s.ev_targets = targets.clone();
+            s.ev_selected = vec![false; targets.len()];
+        }
+        s.ev_selected.clone()
+    });
+    app.set_reg_ev_targets(model(labels));
+    show_entry_selection(ui, &targets, &selected, td);
+}
+
+/// Shows which targets are on, and the categories that fit them.
+fn show_entry_selection(ui: &AppWindow, targets: &[(bool, i64)], selected: &[bool], td: Option<&TeacherData>) {
+    let app = ui.global::<App>();
+    let whole_class = targets.iter().zip(selected).any(|(t, on)| *on && t.0);
+    app.set_reg_ev_selected(model(selected.to_vec()));
+    app.set_reg_ev_whole_class(whole_class);
+    app.set_reg_ev_any(selected.iter().any(|x| *x));
+    let reasons = event_reasons(td, whole_class);
+    app.set_reg_reasons(model(reasons.iter().map(|r| ss(&r.1)).collect()));
+    if app.get_reg_ev_reason() as usize >= reasons.len() {
+        app.set_reg_ev_reason(0);
+    }
+}
+
+fn clear_entry_form(ui: &AppWindow) {
+    let app = ui.global::<App>();
+    let (targets, td) = st(|s| {
+        s.ev_selected = vec![false; s.ev_targets.len()];
+        s.ev_edit = None;
+        (s.ev_targets.clone(), s.teacher_data.clone())
+    });
+    app.set_reg_ev_editing(false);
+    app.set_reg_ev_text(ss(""));
+    app.set_reg_ev_reason(0);
+    show_entry_selection(ui, &targets, &vec![false; targets.len()], td.as_ref());
+}
+
+/// Entry categories for students, or for the whole class: (id, name). Id 0 = none.
+fn event_reasons(td: Option<&TeacherData>, class: bool) -> Vec<(i64, String)> {
     let mut v: Vec<(i64, String)> = td
         .map(|t| {
             t.event_reasons
                 .iter()
-                .filter(|r| r.active && r.element_type != "CLASS")
+                .filter(|r| r.active && (r.element_type == "CLASS") == class)
                 .map(|r| (r.id, if r.long_name.is_empty() { r.name.clone() } else { r.long_name.clone() }))
                 .collect()
         })
@@ -241,7 +376,8 @@ fn load() {
                             ),
                             None => (Vec::new(), None),
                         };
-                        Ok((td, r, book, exams, wizard))
+                        let prev = c.previous_topics(ids[0]).await.unwrap_or_default();
+                        Ok((td, r, book, exams, wizard, prev))
                     }
                     Err(e) => Err(e),
                 }
@@ -254,7 +390,8 @@ fn load() {
             let mut s = app.get_reg_state();
             s.loading = false;
             match result {
-                Ok((td, reg, book, exams, wizard)) => {
+                Ok((td, reg, book, exams, wizard, prev)) => {
+                    app.set_reg_prev_topics(model(prev.iter().filter(|t| **t != reg.topic).map(ss).collect()));
                     st(|s| {
                         if td.is_some() {
                             s.teacher_data = td;
@@ -327,7 +464,13 @@ pub fn wire(ui: &AppWindow) {
             app.set_reg_title(ss(title.filter(|t| !t.is_empty()).unwrap_or_else(|| d.title.to_string())));
             app.set_reg_subtitle(ss(format!("{} · {}", d.title, d.subtitle)));
             app.set_reg_tab(0);
-            app.set_reg_ev_student(-1);
+            st(|s| {
+                s.ev_targets.clear();
+                s.ev_selected.clear();
+                s.ev_edit = None;
+            });
+            app.set_reg_ev_editing(false);
+            app.set_reg_ev_text(ss(""));
             app.set_reg_ev_reason(0);
             app.set_reg_students(model(vec![]));
             app.set_reg_filter(0);
@@ -366,6 +509,114 @@ pub fn wire(ui: &AppWindow) {
             })
         });
     });
+    app.on_reg_student_clicked(|i| {
+        let Some((_, start, end)) = lesson() else { return };
+        let (reg, td) = st(|s| (s.register.clone(), s.teacher_data.clone()));
+        let Some(reg) = reg else { return };
+        let Some(student) = reg.students.get(i as usize) else { return };
+        let (status, _) = attendance(&reg, td.as_ref(), student.id, end);
+        // Only absences have details to edit.
+        let Some(a) = reg.absences_of(student.id).last().cloned() else { return };
+        if status == Attendance::Present || !reg.can(untis_core::teacher::right::WRITE_ABSENCES) {
+            return;
+        }
+        st(|s| s.abs_student = Some(i as usize));
+        with_ui_now(|ui| {
+            let tr = tr(ui);
+            let app = ui.global::<App>();
+            let late = status == Attendance::Late;
+            app.set_abs_title(ss(format!("{} {}", student.first_name, student.last_name)));
+            app.set_abs_subtitle(ss(match (a.start(), a.end()) {
+                (Some(s), Some(e)) => format!(
+                    "{} · {}–{}",
+                    if late { &tr.reg_late } else { &tr.reg_absent },
+                    views::hm(s.time()),
+                    views::hm(e.time())
+                ),
+                _ => String::new(),
+            }));
+            app.set_abs_late(late);
+            let lesson_min = (end - start).num_minutes();
+            let minutes: Vec<i64> = LATE_MINUTES.iter().copied().filter(|m| *m < lesson_min).collect();
+            app.set_abs_minutes_labels(model(minutes.iter().map(|m| ss(Tr::x(&tr.reg_minutes, &m.to_string()))).collect()));
+            let current = match (a.start(), a.end()) {
+                (Some(s), Some(e)) => (e - s).num_minutes(),
+                _ => 0,
+            };
+            app.set_abs_minutes(minutes.iter().position(|m| *m == current).map_or(-1, |p| p as i32));
+            app.set_abs_until(if a.end().is_some_and(|e| e > end) { 1 } else { 0 });
+            let reasons: Vec<_> = td.as_ref().map(|t| t.absence_reasons.iter().filter(|r| r.active).cloned().collect()).unwrap_or_default();
+            app.set_abs_show_reason(td.as_ref().is_none_or(|t| t.show_absence_reason) && !reasons.is_empty());
+            app.set_abs_reasons(model(
+                reasons
+                    .iter()
+                    .map(|r| ss(if r.long_name.is_empty() { &r.name } else { &r.long_name }))
+                    .collect(),
+            ));
+            app.set_abs_reason(reasons.iter().position(|r| r.id == a.absence_reason_id).map_or(-1, |p| p as i32));
+            app.set_abs_show_text(td.as_ref().is_none_or(|t| t.show_absence_text));
+            app.set_abs_text(ss(&a.text));
+            app.set_screen(Screen::Absence);
+        });
+    });
+    app.on_abs_save(|| {
+        let Some((ids, start, end)) = lesson() else { return };
+        let (reg, td, i) = st(|s| (s.register.clone(), s.teacher_data.clone(), s.abs_student));
+        let (Some(reg), Some(i)) = (reg, i) else { return };
+        let Some(student) = reg.students.get(i) else { return };
+        let Some(a) = reg.absences_of(student.id).last().cloned() else { return };
+        let Some((late, minutes, until, reason, text)) = with_ui_now(|ui| {
+            let app = ui.global::<App>();
+            (app.get_abs_late(), app.get_abs_minutes(), app.get_abs_until(), app.get_abs_reason(), app.get_abs_text().to_string())
+        }) else {
+            return;
+        };
+        let from = a.start().unwrap_or(start);
+        let lesson_min = (end - start).num_minutes();
+        let choices: Vec<i64> = LATE_MINUTES.iter().copied().filter(|m| *m < lesson_min).collect();
+        let to = if late {
+            // Late by the picked minutes; unchanged when none is picked.
+            usize::try_from(minutes)
+                .ok()
+                .and_then(|m| choices.get(m))
+                .map(|m| from + chrono::Duration::minutes(*m))
+                .unwrap_or_else(|| a.end().unwrap_or(end))
+        } else if until == 1 {
+            day_end(start.date(), end)
+        } else {
+            end
+        };
+        let reasons: Vec<i64> = td
+            .as_ref()
+            .map(|t| t.absence_reasons.iter().filter(|r| r.active).map(|r| r.id).collect())
+            .unwrap_or_default();
+        let reason_id = usize::try_from(reason).ok().and_then(|r| reasons.get(r).copied()).unwrap_or(a.absence_reason_id);
+        let edit = AbsenceEdit {
+            id: a.id,
+            period_id: ids[0],
+            start: from,
+            end: to,
+            reason_id,
+            text,
+            excuse_status_id: a.excuse.as_ref().map_or(0, |x| x.excuse_status_id),
+            excuse_text: a.excuse.as_ref().map(|x| x.text.clone()).unwrap_or_default(),
+        };
+        change(move |c| Box::pin(async move { c.edit_absence(&edit).await }));
+    });
+    app.on_abs_remove(|| {
+        let (reg, i) = st(|s| (s.register.clone(), s.abs_student));
+        let (Some(reg), Some(i)) = (reg, i) else { return };
+        let Some(student) = reg.students.get(i).map(|s| s.id) else { return };
+        let ids: Vec<i64> = reg.absences_of(student).map(|a| a.id).collect();
+        change(move |c| {
+            Box::pin(async move {
+                for id in &ids {
+                    c.delete_absence(*id).await?;
+                }
+                Ok(())
+            })
+        });
+    });
     app.on_reg_filter_changed(|i| {
         with_ui_now(|ui| {
             ui.global::<App>().set_reg_filter(i);
@@ -375,7 +626,12 @@ pub fn wire(ui: &AppWindow) {
     app.on_reg_student_entry(|i| {
         with_ui_now(|ui| {
             let app = ui.global::<App>();
-            app.set_reg_ev_student(i);
+            // Just this student (after the "whole class" chips).
+            let (targets, td) = st(|s| (s.ev_targets.clone(), s.teacher_data.clone()));
+            let student = st(|s| s.register.as_ref().and_then(|r| r.students.get(i as usize).map(|x| x.id)));
+            let selected: Vec<bool> = targets.iter().map(|t| !t.0 && Some(t.1) == student).collect();
+            st(|s| s.ev_selected = selected.clone());
+            show_entry_selection(ui, &targets, &selected, td.as_ref());
             app.set_reg_tab(2);
         });
     });
@@ -413,16 +669,92 @@ pub fn wire(ui: &AppWindow) {
         let Some(hw) = st(|s| s.register.as_ref().and_then(|r| r.homework.get(i as usize).cloned())) else { return };
         change(move |c| Box::pin(async move { c.delete_homework(&hw).await }));
     });
-    app.on_reg_add_event(|student, reason, text| {
+    app.on_reg_ev_toggle(|i| {
+        let i = i as usize;
+        with_ui_now(|ui| {
+            let (targets, selected, td) = st(|s| {
+                let Some(t) = s.ev_targets.get(i).copied() else { return (Vec::new(), Vec::new(), None) };
+                if s.ev_edit.is_some() {
+                    // An edited entry keeps its target.
+                    return (s.ev_targets.clone(), s.ev_selected.clone(), s.teacher_data.clone());
+                }
+                let on = !s.ev_selected[i];
+                // The whole class or students, not both.
+                for (j, x) in s.ev_targets.clone().iter().enumerate() {
+                    if on && x.0 != t.0 {
+                        s.ev_selected[j] = false;
+                    }
+                }
+                s.ev_selected[i] = on;
+                (s.ev_targets.clone(), s.ev_selected.clone(), s.teacher_data.clone())
+            });
+            show_entry_selection(ui, &targets, &selected, td.as_ref());
+        });
+    });
+    app.on_reg_ev_cancel(|| with_ui_now(clear_entry_form).unwrap_or_default());
+    app.on_reg_edit_event(|i| {
+        let (reg, td, targets) = st(|s| (s.register.clone(), s.teacher_data.clone(), s.ev_targets.clone()));
+        let Some(e) = reg.and_then(|r| r.events.get(i as usize).cloned()) else { return };
+        if !e.write {
+            return;
+        }
+        let class = e.element_type == "CLASS";
+        let selected: Vec<bool> = targets.iter().map(|t| t.0 == class && t.1 == e.element_id).collect();
+        let reason = event_reasons(td.as_ref(), class).iter().position(|r| r.0 == e.event_reason_id).unwrap_or(0);
+        st(|s| {
+            s.ev_selected = selected.clone();
+            s.ev_edit = Some(e.clone());
+        });
+        with_ui_now(|ui| {
+            let app = ui.global::<App>();
+            show_entry_selection(ui, &targets, &selected, td.as_ref());
+            app.set_reg_ev_reason(reason as i32);
+            app.set_reg_ev_text(ss(&e.text));
+            app.set_reg_ev_editing(true);
+        });
+    });
+    app.on_reg_ev_submit(|| {
         let Some((ids, start, end)) = lesson() else { return };
-        let (reg, td) = st(|s| (s.register.clone(), s.teacher_data.clone()));
-        let Some(student) = reg.and_then(|r| r.students.get(student as usize).map(|s| s.id)) else { return };
-        let reason_id = event_reasons(td.as_ref()).get(reason as usize).map(|r| r.0).unwrap_or(0);
+        let (td, targets, selected, edit) = st(|s| (s.teacher_data.clone(), s.ev_targets.clone(), s.ev_selected.clone(), s.ev_edit.clone()));
+        let Some((reason, text)) = with_ui_now(|ui| {
+            let app = ui.global::<App>();
+            (app.get_reg_ev_reason(), app.get_reg_ev_text().trim().to_string())
+        }) else {
+            return;
+        };
+        let chosen: Vec<(bool, i64)> = targets.iter().zip(&selected).filter(|(_, on)| **on).map(|(t, _)| *t).collect();
+        let class = chosen.first().is_some_and(|t| t.0);
+        let reason_id = event_reasons(td.as_ref(), class).get(reason.max(0) as usize).map(|r| r.0).unwrap_or(0);
         // Now, if the lesson is running; otherwise its start.
         let now = app_now().naive_local();
         let at = if now >= start && now <= end { now } else { start };
-        let draft = EventDraft { id: 0, reason_id, student_id: student, at, text: text.trim().to_string() };
-        change(move |c| Box::pin(async move { c.save_event(ids[0], &draft).await.map(|_| ()) }));
+        let drafts: Vec<EventDraft> = match edit {
+            Some(e) => vec![EventDraft {
+                id: e.id,
+                reason_id,
+                element_id: e.element_id,
+                for_class: e.element_type == "CLASS",
+                at: untis_core::teacher::parse_dt(&e.date_time).unwrap_or(at),
+                text: text.clone(),
+            }],
+            // One entry per student, like the official app.
+            None => chosen
+                .iter()
+                .map(|(for_class, id)| EventDraft { id: 0, reason_id, element_id: *id, for_class: *for_class, at, text: text.clone() })
+                .collect(),
+        };
+        if drafts.is_empty() {
+            return;
+        }
+        with_ui_now(clear_entry_form);
+        change(move |c| {
+            Box::pin(async move {
+                for d in &drafts {
+                    c.save_event(ids[0], d).await?;
+                }
+                Ok(())
+            })
+        });
     });
     app.on_reg_delete_event(|i| {
         let Some((reg, ..)) = lesson().and(st(|s| s.register.clone())).map(|r| (r,)) else { return };
@@ -430,7 +762,8 @@ pub fn wire(ui: &AppWindow) {
         let draft = EventDraft {
             id: e.id,
             reason_id: e.event_reason_id,
-            student_id: e.element_id,
+            element_id: e.element_id,
+            for_class: e.element_type == "CLASS",
             at: untis_core::teacher::parse_dt(&e.date_time).unwrap_or_default(),
             text: e.text.clone(),
         };
@@ -587,7 +920,8 @@ pub fn load_teacher_data() {
     });
 }
 
-const EXCUSE_DAYS: u64 = 28;
+/// Days the class page shows, per range chip (1 week, 4 weeks, 3 months).
+const CLASS_RANGE_DAYS: [u64; 3] = [7, 28, 91];
 
 fn load_excuses() {
     let Some(class) = st(|s| s.teacher_data.as_ref().and_then(|t| t.class_ids.first().copied())) else { return };
@@ -599,7 +933,8 @@ fn load_excuses() {
         app.set_excuses_state(s);
     });
     let end = today();
-    let start = end - chrono::Days::new(EXCUSE_DAYS);
+    let range = with_ui_now(|ui| ui.global::<App>().get_excuses_range()).unwrap_or(1);
+    let start = end - chrono::Days::new(CLASS_RANGE_DAYS[range.clamp(0, 2) as usize]);
     runtime().spawn(async move {
         let handle = client();
         let mut guard = handle.lock().await;
@@ -679,11 +1014,51 @@ fn refresh_excuses(ui: &AppWindow) {
             r
         })
         .collect();
+    // Entries of the class, by day.
+    let reasons = td_reasons();
+    let mut last = String::new();
+    let student = |id: i64| {
+        data.students
+            .iter()
+            .find(|x| x.id == id)
+            .map(|x| format!("{} {}", x.first_name, x.last_name))
+            .unwrap_or_default()
+    };
+    app.set_class_event_rows(model(
+        data.events
+            .iter()
+            .map(|e| {
+                let mut r = features::blank_row();
+                let at = untis_core::teacher::parse_dt(&e.date_time);
+                let day = at.map(|t| tr.date(t.date())).unwrap_or_default();
+                if day != last {
+                    r.section = ss(&day);
+                    last = day;
+                }
+                let reason = reasons.iter().find(|x| x.0 == e.event_reason_id).map(|x| x.1.clone()).unwrap_or_default();
+                let who = if e.element_type == "CLASS" { tr.reg_whole_class.to_string() } else { student(e.element_id) };
+                r.meta = ss([who, at.map(|t| views::hm(t.time())).unwrap_or_default()].iter().filter(|x| !x.is_empty()).cloned().collect::<Vec<_>>().join(" · "));
+                r.title = ss(if reason.is_empty() { e.text.clone() } else { reason.clone() });
+                r.subtitle = ss(if reason.is_empty() || e.text == reason { String::new() } else { e.text.clone() });
+                r
+            })
+            .collect(),
+    ));
     app.set_excuse_filter_labels(model(vec![
         ss(Tr::x(&tr.excuse_filter_open, &open.to_string())),
         ss(Tr::x(&tr.reg_filter_all, &data.absences.len().to_string())),
     ]));
     app.set_excuse_rows(model(rows));
+}
+
+/// All entry categories: (id, name).
+fn td_reasons() -> Vec<(i64, String)> {
+    st(|s| {
+        s.teacher_data
+            .as_ref()
+            .map(|t| t.event_reasons.iter().map(|r| (r.id, if r.long_name.is_empty() { r.name.clone() } else { r.long_name.clone() })).collect())
+            .unwrap_or_default()
+    })
 }
 
 pub fn wire_more(ui: &AppWindow) {
@@ -752,11 +1127,17 @@ pub fn wire_more(ui: &AppWindow) {
             app.set_excuses_title(ss(&tr(ui).class_absences_title));
             app.set_excuse_rows(model(vec![]));
             app.set_excuse_filter(0);
+            app.set_excuses_tab(0);
+            app.set_class_event_rows(model(vec![]));
             app.set_screen(Screen::Excuses);
         });
         load_excuses();
     });
     app.on_excuses_reload(load_excuses);
+    app.on_excuses_range_changed(|i| {
+        with_ui_now(|ui| ui.global::<App>().set_excuses_range(i));
+        load_excuses();
+    });
     app.on_excuse_filter_changed(|i| {
         with_ui_now(|ui| {
             ui.global::<App>().set_excuse_filter(i);

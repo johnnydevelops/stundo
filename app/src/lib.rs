@@ -114,6 +114,12 @@ struct UiState {
     exam_wizard: Option<untis_core::teacher_web::ExamWizard>,
     /// Class teachers: absences of the own class.
     class_absences: Option<untis_core::teacher::ClassAbsences>,
+    /// The student whose absence the absence editor shows (index into the register).
+    abs_student: Option<usize>,
+    /// Entry form: targets (class or student ids), which are on, and the entry being edited.
+    ev_targets: Vec<(bool, i64)>,
+    ev_selected: Vec<bool>,
+    ev_edit: Option<untis_core::teacher::RegisterEvent>,
 }
 
 /// Element whose timetable the week view shows; `None` = own timetable. Read from

@@ -175,17 +175,43 @@ export global App {
     in property <bool> reg-can-events;
     in-out property <string> reg-topic;
     in property <[Row]> reg-homework;
+    // Earlier Lehrstoff of the lesson (tap to reuse) and the class services.
+    in property <[string]> reg-prev-topics;
+    in property <[string]> reg-services;
     // Entries: `checkable` = may be deleted.
     in property <[Row]> reg-events;
-    in property <[string]> reg-student-names;
+    // New / edited entry: targets ("Whole class" chips, then the students; several may be
+    // on), the categories for that target, and the note.
+    in property <[string]> reg-ev-targets;
+    in property <[bool]> reg-ev-selected;
+    in property <bool> reg-ev-whole-class;
+    in property <bool> reg-ev-any;
+    in property <bool> reg-ev-editing;
+    in-out property <string> reg-ev-text;
     in property <[string]> reg-reasons;
     in-out property <int> reg-tab;
     in-out property <int> reg-hw-due: 1;
-    in-out property <int> reg-ev-student: -1;
     in-out property <int> reg-ev-reason: 0;
     callback open-register();
     callback reg-reload();
     callback reg-set-attendance(int, int);
+    // Opens the absence of a student (index into the lesson's students) for editing.
+    callback reg-student-clicked(int);
+
+    // Absence editor (pushed on the class register).
+    in property <string> abs-title;
+    in property <string> abs-subtitle;
+    in property <bool> abs-late;
+    in property <[string]> abs-minutes-labels;
+    in-out property <int> abs-minutes: -1;
+    in-out property <int> abs-until: 0;
+    in property <bool> abs-show-reason;
+    in property <[string]> abs-reasons;
+    in-out property <int> abs-reason: -1;
+    in property <bool> abs-show-text;
+    in-out property <string> abs-text;
+    callback abs-save();
+    callback abs-remove();
     callback reg-filter-changed(int);
     // Opens "Entries" with this student picked.
     callback reg-student-entry(int);
@@ -193,7 +219,10 @@ export global App {
     callback reg-save-topic(string);
     callback reg-add-homework(string, int);
     callback reg-delete-homework(int);
-    callback reg-add-event(int, int, string);
+    callback reg-ev-toggle(int);
+    callback reg-ev-submit();
+    callback reg-ev-cancel();
+    callback reg-edit-event(int);
     callback reg-delete-event(int);
 
     // Grade book of the lesson (register tab "Grades").
@@ -228,6 +257,11 @@ export global App {
     callback open-excuses();
     callback excuses-reload();
     callback excuse-set(int, int);
+    // Tabs (absences, entries) and the time range (1 week, 4 weeks, 3 months).
+    in-out property <int> excuses-tab;
+    in-out property <int> excuses-range: 1;
+    in property <[Row]> class-event-rows;
+    callback excuses-range-changed(int);
     callback excuse-filter-changed(int);
 
     // Home extras

@@ -47,6 +47,17 @@ pub struct TeacherData {
     pub absence_check_required: bool,
     pub default_absence_reason_id: i64,
     pub default_lateness_reason_id: i64,
+    /// Whether teachers pick a reason / write a text for an absence.
+    pub show_absence_reason: bool,
+    pub show_absence_text: bool,
+    /// Where a new absence ends by default: `END_OF_PERIOD`, `END_OF_DAY` or `CUSTOM`.
+    pub default_absence_end: String,
+    /// `HH:mm` for `CUSTOM` (and the school day's end when set).
+    pub custom_absence_end: String,
+    /// Class services (Klassendienste): `masterData.duties`.
+    pub duties: Vec<Reason>,
+    /// The school's classes (`masterData.klassen`): names for class ids.
+    pub classes: Vec<Reason>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -111,6 +122,53 @@ pub struct LessonRegister {
     pub events: Vec<RegisterEvent>,
     /// [`right`] values for this lesson.
     pub can: Vec<String>,
+    /// Students exempt from this subject (Befreiungen).
+    pub exemptions: Vec<Exemption>,
+    /// Class services held by students of the lesson (Klassendienste).
+    pub class_roles: Vec<LessonClassRole>,
+    /// Students away at an activity or exam that takes priority (`prioritizedAttendances`).
+    pub away: Vec<AwayAttendance>,
+}
+
+/// `UMStudentExemption` (the parts the app shows).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Exemption {
+    #[serde(deserialize_with = "de::null_default")]
+    pub id: i64,
+    #[serde(deserialize_with = "de::null_default")]
+    pub student_id: i64,
+    #[serde(deserialize_with = "de::null_default")]
+    pub exemption_reason: String,
+    #[serde(deserialize_with = "de::null_default")]
+    pub text: String,
+}
+
+/// `UMClassRole`: a student's class service. The duty's name is in [`TeacherData::duties`].
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct LessonClassRole {
+    #[serde(deserialize_with = "de::null_default")]
+    pub duty_id: i64,
+    #[serde(deserialize_with = "de::null_default")]
+    pub student_id: i64,
+    #[serde(deserialize_with = "de::null_default")]
+    pub text: String,
+}
+
+/// `UMPrioritizedAttendance`: the student attends an activity or exam instead.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct AwayAttendance {
+    #[serde(deserialize_with = "de::null_default")]
+    pub student_id: i64,
+    /// `ACTIVITY` or `EXAM`.
+    #[serde(deserialize_with = "de::null_default")]
+    pub activity_type: String,
+    #[serde(deserialize_with = "de::null_default")]
+    pub start_date_time: String,
+    #[serde(deserialize_with = "de::null_default")]
+    pub end_date_time: String,
 }
 
 impl LessonRegister {
@@ -173,12 +231,29 @@ pub struct Excuse {
     pub text: String,
 }
 
-/// Absences of a class over some days (class teachers), for excusing them.
+/// Absences and Klassenbuch entries of a class over some days (class teachers).
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ClassAbsences {
     pub students: Vec<RegisterStudent>,
     pub absences: Vec<StudentAbsence>,
+    /// Newest first.
+    pub events: Vec<RegisterEvent>,
+}
+
+/// A changed absence: reason, text and times (`editAbsence2017`).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct AbsenceEdit {
+    pub id: i64,
+    pub period_id: i64,
+    pub start: NaiveDateTime,
+    pub end: NaiveDateTime,
+    /// 0 = no reason.
+    pub reason_id: i64,
+    pub text: String,
+    /// Kept as they are (0 / empty when none).
+    pub excuse_status_id: i64,
+    pub excuse_text: String,
 }
 
 impl StudentAbsence {
@@ -239,14 +314,17 @@ pub struct RegisterEvent {
     pub delete: bool,
 }
 
-/// A new or edited Klassenbuch entry about one student.
+/// A new or edited Klassenbuch entry about one student or the whole class.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct EventDraft {
     /// 0 for a new entry.
     pub id: i64,
     /// 0 = no category.
     pub reason_id: i64,
-    pub student_id: i64,
+    /// The student, or the class when `for_class`.
+    pub element_id: i64,
+    /// An entry about the whole class (visible to the class and its parents).
+    pub for_class: bool,
     pub at: NaiveDateTime,
     pub text: String,
 }
@@ -287,6 +365,22 @@ impl Untis {
                 .unwrap_or(false),
             default_absence_reason_id: int("/settings/defaultAbsenceReasonId"),
             default_lateness_reason_id: int("/settings/defaultLatenessReasonId"),
+            // Shown unless the school turned them off.
+            show_absence_reason: v.pointer("/settings/showAbsenceReason").and_then(Value::as_bool).unwrap_or(true),
+            show_absence_text: v.pointer("/settings/showAbsenceText").and_then(Value::as_bool).unwrap_or(true),
+            default_absence_end: v
+                .pointer("/settings/defaultAbsenceEndTime")
+                .and_then(Value::as_str)
+                .unwrap_or("END_OF_PERIOD")
+                .to_string(),
+            custom_absence_end: v
+                .pointer("/settings/customAbsenceEndTime")
+                .and_then(|x| x.as_str().map(String::from).or_else(|| x.as_i64().map(|n| format!("{:02}:{:02}", n / 100, n % 100))))
+                .unwrap_or_default()
+                .trim_start_matches('T')
+                .to_string(),
+            duties: serde_json::from_value(list("/masterData/duties")).unwrap_or_default(),
+            classes: serde_json::from_value(list("/masterData/klassen")).unwrap_or_default(),
         })
     }
 
@@ -331,6 +425,9 @@ impl Untis {
                 serde_json::from_value::<Vec<RegisterEvent>>(get("classRegEvents"))
                     .unwrap_or_default(),
             );
+            reg.exemptions.extend(serde_json::from_value::<Vec<Exemption>>(get("exemptions")).unwrap_or_default());
+            reg.class_roles.extend(serde_json::from_value::<Vec<LessonClassRole>>(get("classRoles")).unwrap_or_default());
+            reg.away.extend(serde_json::from_value::<Vec<AwayAttendance>>(get("prioritizedAttendances")).unwrap_or_default());
             for h in
                 serde_json::from_value::<Vec<LessonHomework>>(get("homeWorks")).unwrap_or_default()
             {
@@ -363,6 +460,10 @@ impl Untis {
         reg.absences.dedup_by_key(|a| a.id);
         reg.events.sort_by(|a, b| a.id.cmp(&b.id));
         reg.events.dedup_by_key(|e| e.id);
+        reg.exemptions.dedup_by_key(|x| (x.id, x.student_id));
+        reg.class_roles.sort_by_key(|r| (r.duty_id, r.student_id));
+        reg.class_roles.dedup();
+        reg.away.dedup();
         students.retain(|s| ids.contains(&s.id));
         students.sort_by(|a, b| (&a.last_name, &a.first_name).cmp(&(&b.last_name, &b.first_name)));
         reg.students = students;
@@ -404,6 +505,49 @@ impl Untis {
             serde_json::from_value(v.get("absences").cloned().unwrap_or_default())
                 .unwrap_or_default(),
         )
+    }
+
+    /// Changes an absence. On overlapping absences (`conflicts`) it is sent again with
+    /// `COMBINE`, which merges them, like the official app.
+    pub(crate) async fn edit_absence_live(&mut self, a: &AbsenceEdit) -> Result<()> {
+        let dt = |d: NaiveDateTime| d.format("%Y-%m-%dT%H:%MZ").to_string();
+        let mut strategy = "WRITE";
+        for _ in 0..2 {
+            let v: Value = self
+                .intern(
+                    "editAbsence2017",
+                    json!({ "absenceId": a.id, "periodId": a.period_id,
+                            "startDateTime": dt(a.start), "endDateTime": dt(a.end),
+                            "absenceReasonId": a.reason_id, "manualNotificationStatus": "NOT_NOTIFIED",
+                            "text": a.text.trim(), "excuseStatusId": a.excuse_status_id,
+                            "excuseText": a.excuse_text.trim(), "strategy": strategy }),
+                )
+                .await?;
+            let conflicts = v
+                .pointer("/result/conflicts")
+                .and_then(Value::as_array)
+                .is_some_and(|c| !c.is_empty());
+            if !conflicts || strategy == "COMBINE" {
+                return Ok(());
+            }
+            strategy = "COMBINE";
+        }
+        Ok(())
+    }
+
+    /// Earlier Lehrstoff of the same lesson, newest first (suggestions only).
+    pub(crate) async fn previous_topics_live(&mut self, period_id: i64) -> Result<Vec<String>> {
+        let v: Value = self
+            .intern("getLessonTopic2017", json!({ "periodId": period_id }))
+            .await?;
+        let mut out: Vec<String> = Vec::new();
+        for t in v.get("previousTopics").and_then(Value::as_array).into_iter().flatten() {
+            let text = t.get("text").and_then(Value::as_str).unwrap_or_default().trim();
+            if !text.is_empty() && !out.iter().any(|x| x == text) {
+                out.push(text.to_string());
+            }
+        }
+        Ok(out)
     }
 
     pub(crate) async fn delete_absence_live(&mut self, absence_id: i64) -> Result<()> {
@@ -464,7 +608,8 @@ impl Untis {
                 "submitClassRegEvents",
                 json!({ "ttId": tt_id, "event": {
                     "id": e.id, "reasonId": e.reason_id,
-                    "element": { "id": e.student_id, "type": 5 },
+                    // WebUntis element types: 1 = class, 5 = student.
+                    "element": { "id": e.element_id, "type": if e.for_class { 1 } else { 5 } },
                     "date": e.at.date().format("%Y-%m-%d").to_string(),
                     "startTime": hm(e.at.time()),
                     "text": e.text.trim(),
@@ -493,7 +638,10 @@ impl Untis {
         let mut absences: Vec<StudentAbsence> =
             serde_json::from_value(v.get("absences").cloned().unwrap_or_default()).unwrap_or_default();
         absences.sort_by(|a, b| b.start_date_time.cmp(&a.start_date_time));
-        Ok(ClassAbsences { students, absences })
+        let mut events: Vec<RegisterEvent> =
+            serde_json::from_value(v.get("classRegEvents").cloned().unwrap_or_default()).unwrap_or_default();
+        events.sort_by(|a, b| b.date_time.cmp(&a.date_time));
+        Ok(ClassAbsences { students, absences, events })
     }
 
     pub(crate) async fn excuse_absence_live(&mut self, absence_id: i64, status_id: i64, text: &str) -> Result<()> {

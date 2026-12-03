@@ -1706,6 +1706,12 @@ impl Backend for Demo {
     async fn delete_absence(&mut self, absence_id: i64) -> Result<()> {
         self.remove_absence(absence_id)
     }
+    async fn edit_absence(&mut self, absence: &crate::teacher::AbsenceEdit) -> Result<()> {
+        self.absence_edit(absence)
+    }
+    async fn previous_topics(&mut self, period_id: i64) -> Result<Vec<String>> {
+        self.topics_before(period_id)
+    }
     async fn set_absences_checked(&mut self, tt_ids: &[i64]) -> Result<()> {
         self.check(tt_ids)
     }

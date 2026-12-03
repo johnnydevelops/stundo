@@ -1,9 +1,10 @@
-// Class teachers: absences of the own class over the last weeks, each with the school's
-// excuse statuses to pick from. Data: App.excuse-* (app/src/register.rs).
+// Class teachers: the own class's absences (each with the school's excuse statuses to
+// pick from) and Klassenbuch entries over a time range. Data: App.excuse-*, App.excuses-*
+// (app/src/register.rs).
 import { Theme, Tone } from "theme.slint";
 import { Screen } from "types.slint";
 import { App } from "state.slint";
-import { TopBar, PushedPage } from "widgets.slint";
+import { TopBar, PushedPage, ListPage } from "widgets.slint";
 import { Chips } from "pages.slint";
 import { PickList } from "picklist.slint";
 
@@ -20,17 +21,33 @@ export component ExcusesPage inherits PushedPage {
             refresh => { App.excuses-reload(); }
         }
         Chips {
+            items: [@tr("Absences"), @tr("Entries")];
+            selected: App.excuses-tab;
+            chosen(i) => { App.excuses-tab = i; }
+        }
+        Chips {
+            items: [@tr("1 week"), @tr("4 weeks"), @tr("3 months")];
+            selected: App.excuses-range;
+            chosen(i) => { App.excuses-range-changed(i); }
+        }
+        if App.excuses-tab == 0: Chips {
             items: App.excuse-filter-labels;
             selected: App.excuse-filter;
             chosen(i) => { App.excuse-filter-changed(i); }
         }
-        PickList {
+        if App.excuses-tab == 0: PickList {
             vertical-stretch: 1;
             rows: App.excuse-rows;
             state: App.excuses-state;
             empty-icon: @image-url("icons/absence.svg");
             empty-text: App.excuse-filter == 0 ? @tr("No open absences") : @tr("Nothing here yet");
             picked(i, c) => { App.excuse-set(i, c); }
+        }
+        if App.excuses-tab == 1: ListPage {
+            vertical-stretch: 1;
+            rows: App.class-event-rows;
+            state: App.excuses-state;
+            empty-icon: @image-url("icons/classreg.svg");
         }
     }
 }

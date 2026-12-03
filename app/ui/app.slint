@@ -9,6 +9,7 @@ import { WeekView } from "timetable.slint";
 import { SchoolSearchPage, LoginPage, QrLoginPage } from "login.slint";
 import { RegisterPage } from "register.slint";
 import { ExcusesPage } from "excuses.slint";
+import { AbsencePage } from "absence.slint";
 
 export { App, ChartBar, Strings, Theme, Tone, Screen, ListKind, School, Row, ListState, DayHeader, Period, Lesson, LessonState, HomeLesson, DetailKind, DetailItem, LessonDetail }
 
@@ -382,7 +383,7 @@ component HomePage inherits ScrollView {
             // Class teachers: excuse the absences of the own class.
             if App.class-teacher: GroupItem {
                 icon: @image-url("icons/absence.svg");
-                label: @tr("Absences of my class");
+                label: @tr("My class");
                 value: @tr("Beta");
                 clicked => { App.open-excuses(); }
             }
@@ -1082,6 +1083,10 @@ export component AppWindow inherits Window {
             App.close-to(Screen.list);
             return true;
         }
+        if App.screen == Screen.absence {
+            App.close-to(Screen.register);
+            return true;
+        }
         if App.screen == Screen.lessonhw || App.screen == Screen.register {
             App.close-to(Screen.detail);
             return true;
@@ -1235,12 +1240,13 @@ export component AppWindow inherits Window {
                         height: parent.height;
                         kind: App.list;
                     }
-                    if App.screen == Screen.detail || App.screen == Screen.lessonhw || App.screen == Screen.register: DetailPage {
+                    if App.screen == Screen.detail || App.screen == Screen.lessonhw || App.screen == Screen.register || App.screen == Screen.absence: DetailPage {
                         docked: root.wide;
                         width: parent.width;
                         height: parent.height;
                     }
-                    if App.screen == Screen.register: RegisterPage { }
+                    if App.screen == Screen.register || App.screen == Screen.absence: RegisterPage { }
+                    if App.screen == Screen.absence: AbsencePage { }
                     if App.screen == Screen.excuses: ExcusesPage {
                         docked: root.wide;
                     }

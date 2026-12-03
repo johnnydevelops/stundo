@@ -27,4 +27,5 @@
         <item quantity="many">O %d dňa</item>
         <item quantity="other">O %d dní</item>
     </plurals>
+    <string name="beta_version">Beta verzia</string>
 </resources>

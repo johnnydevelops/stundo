@@ -25,4 +25,5 @@
         <item quantity="one">%d nap múlva</item>
         <item quantity="other">%d nap múlva</item>
     </plurals>
+    <string name="beta_version">Bétaverzió</string>
 </resources>

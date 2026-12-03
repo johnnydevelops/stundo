@@ -25,4 +25,5 @@
         <item quantity="one">In %d Tag</item>
         <item quantity="other">In %d Tagen</item>
     </plurals>
+    <string name="beta_version">Betaversion</string>
 </resources>

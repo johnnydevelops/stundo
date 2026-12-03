@@ -12,6 +12,7 @@ export component ExcusesPage inherits PushedPage {
     VerticalLayout {
         TopBar {
             title: App.excuses-title;
+            badge: @tr("Beta");
             show-back: true;
             show-refresh: true;
             refreshing: App.excuses-state.loading;

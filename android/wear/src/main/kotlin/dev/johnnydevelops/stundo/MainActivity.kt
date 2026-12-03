@@ -136,6 +136,7 @@ private fun LessonsPage(data: Snapshot, now: LocalDateTime) {
         if (stale) item { Updated(data) }
         if (agenda == null) {
             item { Empty(stringResource(R.string.no_lessons), null) }
+            item { BetaNote() }
             return@Page
         }
         lessons.forEach { l ->
@@ -149,7 +150,20 @@ private fun LessonsPage(data: Snapshot, now: LocalDateTime) {
                 )
             }
         }
+        item { BetaNote() }
     }
+}
+
+/** The watch app is new and not yet tried on every watch: say so below the lessons. */
+@Composable
+private fun BetaNote() {
+    Text(
+        stringResource(R.string.beta_version),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+    )
 }
 
 @Composable

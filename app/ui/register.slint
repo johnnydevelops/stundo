@@ -64,6 +64,8 @@ export component RegisterPage inherits PushedPage {
         TopBar {
             title: App.reg-title;
             subtitle: App.reg-subtitle;
+            // New in 1.1 and not yet tried with a real teacher account.
+            badge: @tr("Beta");
             show-back: true;
             show-refresh: true;
             refreshing: App.reg-state.loading;

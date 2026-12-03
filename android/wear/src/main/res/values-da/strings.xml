@@ -25,4 +25,5 @@
         <item quantity="one">Om %d dag</item>
         <item quantity="other">Om %d dage</item>
     </plurals>
+    <string name="beta_version">Betaversion</string>
 </resources>

@@ -5,113 +5,118 @@ msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: ko\n"
 msgid "Today | My timetable"
 msgstr "오늘 | 내 시간표"
 
-#: app/ui/app.slint:343 app/ui/app.slint:764 app/ui/app.slint:896
-#: app/ui/app.slint:343 app/ui/app.slint:764 app/ui/app.slint:896 app/ui/strings.slint:165
+#: app/ui/app.slint:351 app/ui/app.slint:779 app/ui/app.slint:911
+#: app/ui/app.slint:351 app/ui/app.slint:779 app/ui/app.slint:911 app/ui/strings.slint:165
 msgid "Homework"
 msgstr "숙제"
 
-#: app/ui/app.slint:349 app/ui/app.slint:766 app/ui/register.slint:197
+#: app/ui/app.slint:357 app/ui/app.slint:781 app/ui/register.slint:201
 msgid "Exams"
 msgstr "시험"
 
-#: app/ui/app.slint:356 app/ui/app.slint:625 app/ui/app.slint:765
+#: app/ui/app.slint:364 app/ui/app.slint:634 app/ui/app.slint:780
 msgid "Class register"
 msgstr "학급일지"
 
-#: app/ui/app.slint:363 app/ui/app.slint:767 app/ui/register.slint:74
+#: app/ui/app.slint:371 app/ui/app.slint:782 app/ui/register.slint:76
 msgid "Grades"
 msgstr "성적"
 
-#: app/ui/app.slint:368 app/ui/app.slint:760
+#: app/ui/app.slint:376 app/ui/app.slint:775
 msgid "Lesson topics"
 msgstr "수업 내용"
 
-#: app/ui/app.slint:377 app/ui/strings.slint:180
+#: app/ui/app.slint:385 app/ui/strings.slint:180
 msgid "Absences of my class"
 msgstr "우리 반 결석"
 
-#: app/ui/app.slint:383 app/ui/app.slint:768
+#: app/ui/app.slint:386 app/ui/app.slint:634 app/ui/excuses.slint:15
+#: app/ui/app.slint:386 app/ui/app.slint:634 app/ui/excuses.slint:15
+msgid "Beta"
+msgstr "베타"
+
+#: app/ui/app.slint:392 app/ui/app.slint:783
 msgid "My absences"
 msgstr "내 결석"
 
-#: app/ui/app.slint:388 app/ui/app.slint:761
+#: app/ui/app.slint:397 app/ui/app.slint:776
 msgid "Office hours"
 msgstr "상담 시간"
 
-#: app/ui/app.slint:394 app/ui/app.slint:769
+#: app/ui/app.slint:403 app/ui/app.slint:784
 msgid "Class services"
 msgstr "학급 당번"
 
-#: app/ui/app.slint:399 app/ui/app.slint:770
+#: app/ui/app.slint:408 app/ui/app.slint:785
 msgid "Messages"
 msgstr "메시지"
 
-#: app/ui/app.slint:404 app/ui/app.slint:771 app/ui/strings.slint:61
+#: app/ui/app.slint:413 app/ui/app.slint:786 app/ui/strings.slint:61
 msgid "Messages of the day"
 msgstr "오늘의 공지"
 
-#: app/ui/app.slint:412 app/ui/app.slint:762
+#: app/ui/app.slint:421 app/ui/app.slint:777
 msgid "School calendar"
 msgstr "학사 일정"
 
-#: app/ui/app.slint:417 app/ui/app.slint:763
+#: app/ui/app.slint:426 app/ui/app.slint:778
 msgid "Free rooms"
 msgstr "빈 교실"
 
-#: app/ui/app.slint:511 app/ui/pages.slint:348
+#: app/ui/app.slint:520 app/ui/pages.slint:348
 msgid "Settings"
 msgstr "설정"
 
-#: app/ui/app.slint:516
+#: app/ui/app.slint:525
 msgid "Add account"
 msgstr "계정 추가"
 
-#: app/ui/app.slint:539 app/ui/strings.slint:111
+#: app/ui/app.slint:548 app/ui/strings.slint:111
 msgid "Version"
 msgstr "버전"
 
-#: app/ui/app.slint:546 app/ui/strings.slint:112
+#: app/ui/app.slint:555 app/ui/strings.slint:112
 msgid "License"
 msgstr "라이선스"
 
-#: app/ui/app.slint:554 app/ui/strings.slint:114
+#: app/ui/app.slint:563 app/ui/strings.slint:114
 msgid "Stundo is not affiliated with Untis GmbH."
 msgstr "Stundo는 Untis GmbH와 관련이 없어요."
 
-#: app/ui/app.slint:563
+#: app/ui/app.slint:572
 msgid "Sign out"
 msgstr "로그아웃"
 
-#: app/ui/app.slint:859 app/ui/pages.slint:125
+#: app/ui/app.slint:874 app/ui/pages.slint:125
 msgid "Grade calculator"
 msgstr "성적 계산기"
 
-#: app/ui/app.slint:901
+#: app/ui/app.slint:916
 msgid "This lesson"
 msgstr "이번 수업"
 
-#: app/ui/app.slint:901
+#: app/ui/app.slint:916
 msgid "Pending"
 msgstr "미완료"
 
-#: app/ui/app.slint:928 app/ui/strings.slint:58
+#: app/ui/app.slint:943 app/ui/strings.slint:58
 msgid "No homework"
 msgstr "숙제 없음"
 
-#: app/ui/app.slint:934
+#: app/ui/app.slint:949
 msgid "There is no homework for this lesson"
 msgstr "이 수업에는 숙제가 없어요"
 
-#: app/ui/app.slint:934
+#: app/ui/app.slint:949
 msgid "There is no open homework for this subject"
 msgstr "이 과목에 남은 숙제가 없어요"
 
-#: app/ui/excuses.slint:31
+#: app/ui/excuses.slint:32
 msgid "No open absences"
 msgstr "처리되지 않은 결석이 없습니다"
 
-#: app/ui/excuses.slint:31 app/ui/picklist.slint:155 app/ui/strings.slint:155
-#: app/ui/excuses.slint:31 app/ui/picklist.slint:155 app/ui/strings.slint:155
+#: app/ui/excuses.slint:32 app/ui/picklist.slint:203 app/ui/strings.slint:155
+#: app/ui/excuses.slint:32 app/ui/picklist.slint:203 app/ui/strings.slint:155
 msgid "Nothing here yet"
 msgstr "아직 아무것도 없어요"
 
@@ -247,95 +252,95 @@ msgstr "반, 교사 또는 교실 검색"
 msgid "Delete"
 msgstr "삭제"
 
-#: app/ui/register.slint:74
+#: app/ui/register.slint:76
 msgid "Attendance"
 msgstr "출결"
 
-#: app/ui/register.slint:74
+#: app/ui/register.slint:76
 msgid "Lesson"
 msgstr "수업"
 
-#: app/ui/register.slint:74
+#: app/ui/register.slint:76
 msgid "Entries"
 msgstr "기록"
 
-#: app/ui/register.slint:100
+#: app/ui/register.slint:102
 msgid "Attendance confirmed"
 msgstr "출결 확정됨"
 
-#: app/ui/register.slint:109
+#: app/ui/register.slint:111
 msgid "Attendance can be taken once the lesson has begun."
 msgstr "수업이 시작되면 출결을 체크할 수 있어요."
 
-#: app/ui/register.slint:130
+#: app/ui/register.slint:134
 msgid "Confirm attendance"
 msgstr "출결 확정"
 
-#: app/ui/register.slint:148 app/ui/strings.slint:46
+#: app/ui/register.slint:152 app/ui/strings.slint:46
 msgid "Lesson topic"
 msgstr "수업 내용"
 
-#: app/ui/register.slint:157
+#: app/ui/register.slint:161
 msgid "Save lesson topic"
 msgstr "수업 내용 저장"
 
-#: app/ui/register.slint:166
+#: app/ui/register.slint:170
 msgid "No homework given in this lesson"
 msgstr "이번 수업에 출제된 숙제가 없어요"
 
-#: app/ui/register.slint:178
+#: app/ui/register.slint:182
 msgid "New homework"
 msgstr "새 숙제"
 
-#: app/ui/register.slint:181 app/ui/strings.slint:29
+#: app/ui/register.slint:185 app/ui/strings.slint:29
 msgid "Tomorrow"
 msgstr "내일"
 
-#: app/ui/register.slint:181
+#: app/ui/register.slint:185
 msgid "In 1 week"
 msgstr "1주 후"
 
-#: app/ui/register.slint:181
+#: app/ui/register.slint:185
 msgid "In 2 weeks"
 msgstr "2주 후"
 
-#: app/ui/register.slint:187
+#: app/ui/register.slint:191
 msgid "Give homework"
 msgstr "숙제 내기"
 
-#: app/ui/register.slint:213
+#: app/ui/register.slint:217
 msgid "Exam name"
 msgstr "시험 이름"
 
-#: app/ui/register.slint:216
+#: app/ui/register.slint:220
 msgid "Topics (optional)"
 msgstr "내용 (선택)"
 
-#: app/ui/register.slint:219
+#: app/ui/register.slint:223
 msgid "Plan exam"
 msgstr "시험 계획"
 
-#: app/ui/register.slint:243
+#: app/ui/register.slint:247
 msgid "No entries for this lesson"
 msgstr "이번 수업 기록이 없어요"
 
-#: app/ui/register.slint:255
+#: app/ui/register.slint:259
 msgid "New entry"
 msgstr "새 기록"
 
-#: app/ui/register.slint:270
+#: app/ui/register.slint:274
 msgid "Note (optional)"
 msgstr "메모(선택)"
 
-#: app/ui/register.slint:273 app/ui/strings.slint:178
+#: app/ui/register.slint:277 app/ui/strings.slint:178
 msgid "Add entry"
 msgstr "기록 추가"
 
-#: app/ui/register.slint:298
+#: app/ui/register.slint:302
 msgid "You can't enter grades for this lesson."
 msgstr "이 수업의 성적은 입력할 수 없어요."
 
-#: app/ui/register.slint:310
+#: app/ui/register.slint:314
 msgid "New column today"
 msgstr "오늘 새 열"
 
@@ -509,7 +514,7 @@ msgstr "12월"
 msgid "W %n"
 msgstr "%n주차"
 
-#: app/ui/strings.slint:28 app/ui/timetable.slint:485
+#: app/ui/strings.slint:28 app/ui/timetable.slint:499
 msgid "Today"
 msgstr "오늘"
 
@@ -953,40 +958,40 @@ msgstr "미처리 (%x)"
 msgid "Remove mark"
 msgstr "점수 삭제"
 
-#: app/ui/timetable.slint:478
+#: app/ui/timetable.slint:492
 msgid "Week view"
 msgstr "주간 보기"
 
-#: app/ui/timetable.slint:478
+#: app/ui/timetable.slint:492
 msgid "Day view"
 msgstr "일간 보기"
 
-#: app/ui/timetable.slint:492
+#: app/ui/timetable.slint:506
 msgid "Previous"
 msgstr "이전"
 
-#: app/ui/timetable.slint:499
+#: app/ui/timetable.slint:513
 msgctxt "next week/day button"
 msgid "Next"
 msgstr "다음"
 
-#: app/ui/widgets.slint:147
+#: app/ui/widgets.slint:149
 msgid "Back"
 msgstr "뒤로"
 
-#: app/ui/widgets.slint:177
+#: app/ui/widgets.slint:190
 msgid "Refresh"
 msgstr "새로고침"
 
-#: app/ui/widgets.slint:244 app/ui/widgets.slint:285
+#: app/ui/widgets.slint:257 app/ui/widgets.slint:298
 msgid "Home"
 msgstr "홈"
 
-#: app/ui/widgets.slint:255 app/ui/widgets.slint:293
+#: app/ui/widgets.slint:268 app/ui/widgets.slint:306
 msgid "Timetable"
 msgstr "시간표"
 
-#: app/ui/widgets.slint:265 app/ui/widgets.slint:300
+#: app/ui/widgets.slint:278 app/ui/widgets.slint:313
 msgid "Profile"
 msgstr "프로필"
 

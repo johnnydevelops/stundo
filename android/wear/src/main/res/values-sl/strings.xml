@@ -27,4 +27,5 @@
         <item quantity="few">Čez %d dni</item>
         <item quantity="other">Čez %d dni</item>
     </plurals>
+    <string name="beta_version">Beta različica</string>
 </resources>

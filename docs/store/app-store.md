@@ -1,6 +1,6 @@
 # App Store listing
 
-Submit build 1.0.0 (2) or later for review: it includes Microsoft 365 sign-in (build 1 is for TestFlight only).
+Submit the latest build for review (1.0.0 builds 2 and 3 were for 1.0.0; 1.1.0 starts at build 4).
 
 Copy these into App Store Connect. Character limits are Apple's.
 
@@ -64,7 +64,14 @@ Your login is stored encrypted on your device and is only ever sent to your scho
 Stundo is an independent app and is not affiliated with Untis GmbH. It can only show what your school makes available to your account in WebUntis.
 ```
 
-**What's New** (version 1.0.0): `First release.`
+**What's New** (version 1.1.0):
+
+```
+• New Apple Watch and Wear OS apps (beta): timetable, homework and exams on your wrist, with complications and a tile
+• For teachers (beta): class register with attendance, entries, lesson topic, homework, grades and exams
+• Stundo now speaks 24 more languages
+• Substitutions without a replacement teacher show the teacher crossed out; layout fixes on tablets and Android
+```
 
 ## German
 
@@ -110,7 +117,14 @@ Deine Anmeldung wird verschlüsselt auf deinem Gerät gespeichert und nur an den
 Stundo ist eine unabhängige App und steht in keiner Verbindung zur Untis GmbH. Sie kann nur anzeigen, was deine Schule deinem Konto in WebUntis freigibt.
 ```
 
-**Neuerungen** (Version 1.0.0): `Erste Version.`
+**Neuerungen** (Version 1.1.0):
+
+```
+• Neue Apps für Apple Watch und Wear OS (Beta): Stundenplan, Hausaufgaben und Prüfungen am Handgelenk, mit Komplikationen und Kachel
+• Für Lehrkräfte (Beta): Klassenbuch mit Anwesenheit, Einträgen, Lehrstoff, Hausaufgaben, Noten und Prüfungen
+• Stundo gibt es jetzt in 24 weiteren Sprachen
+• Vertretungen ohne Ersatzlehrkraft zeigen die Lehrkraft durchgestrichen; Layout-Korrekturen auf Tablets und Android
+```
 
 ## App Review information
 

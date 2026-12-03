@@ -62,6 +62,9 @@ struct EmptyStateView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
+                Text("Beta version")
+                    .font(.footnote)
+                    .foregroundStyle(.tertiary)
             }
             .padding(.top, 4)
         }

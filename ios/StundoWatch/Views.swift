@@ -26,6 +26,7 @@ struct TodayView: View {
                         StaleNote(data: data, now: now)
                             .listRowBackground(Color.clear)
                     }
+                    BetaNote()
                 }
                 .navigationTitle(day.map { Format.dayName($0.date, now: now) } ?? String(localized: "Today"))
                 .onAppear {
@@ -33,6 +34,17 @@ struct TodayView: View {
                 }
             }
         }
+    }
+}
+
+/// The watch app is new and not yet tried on every watch: said below the lessons.
+struct BetaNote: View {
+    var body: some View {
+        Text("Beta version")
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity)
+            .listRowBackground(Color.clear)
     }
 }
 

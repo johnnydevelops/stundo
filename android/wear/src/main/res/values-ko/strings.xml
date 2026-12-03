@@ -24,4 +24,5 @@
     <plurals name="exam_in_days">
         <item quantity="other">%d일 후</item>
     </plurals>
+    <string name="beta_version">베타 버전</string>
 </resources>

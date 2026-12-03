@@ -130,6 +130,8 @@ export component TextField inherits Rectangle {
 export component TopBar inherits Rectangle {
     in property <string> title;
     in property <string> subtitle;
+    // Small label after the title (e.g. "Beta").
+    in property <string> badge;
     in property <bool> show-back: false;
     in property <bool> show-refresh: false;
     in property <bool> refreshing: false;
@@ -149,12 +151,23 @@ export component TopBar inherits Rectangle {
         }
         VerticalLayout {
             alignment: center;
-            Text {
-                text: root.title;
-                color: Theme.text;
-                font-size: Theme.font-large;
-                font-weight: 700;
-                overflow: elide;
+            HorizontalLayout {
+                spacing: 8px;
+                alignment: start;
+                Text {
+                    text: root.title;
+                    color: Theme.text;
+                    font-size: Theme.font-large;
+                    font-weight: 700;
+                    overflow: elide;
+                }
+                if root.badge != "": VerticalLayout {
+                    alignment: center;
+                    Badge {
+                        text: root.badge;
+                        tone: Tone.info;
+                    }
+                }
             }
             if root.subtitle != "": Text {
                 text: root.subtitle;

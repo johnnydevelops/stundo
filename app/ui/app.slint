@@ -383,6 +383,7 @@ component HomePage inherits ScrollView {
             if App.class-teacher: GroupItem {
                 icon: @image-url("icons/absence.svg");
                 label: @tr("Absences of my class");
+                value: @tr("Beta");
                 clicked => { App.open-excuses(); }
             }
             // Students and parents only.
@@ -630,7 +631,7 @@ component DetailBody inherits VerticalLayout {
             if App.teacher: VerticalLayout {
                 padding-bottom: 12px;
                 PrimaryButton {
-                    text: @tr("Class register");
+                    text: @tr("Class register") + " · " + @tr("Beta");
                     clicked => { App.open-register(); }
                 }
             }

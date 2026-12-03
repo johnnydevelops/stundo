@@ -26,4 +26,5 @@
         <item quantity="many">Daqui a %d dias</item>
         <item quantity="other">Daqui a %d dias</item>
     </plurals>
+    <string name="beta_version">Versão beta</string>
 </resources>

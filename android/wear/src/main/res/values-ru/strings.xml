@@ -27,4 +27,5 @@
         <item quantity="many">Через %d дней</item>
         <item quantity="other">Через %d дня</item>
     </plurals>
+    <string name="beta_version">Бета-версия</string>
 </resources>

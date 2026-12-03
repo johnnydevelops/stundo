@@ -5,113 +5,118 @@ msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: zh_Hans\n"
 msgid "Today | My timetable"
 msgstr "今天 | 我的课程表"
 
-#: app/ui/app.slint:343 app/ui/app.slint:764 app/ui/app.slint:896
-#: app/ui/app.slint:343 app/ui/app.slint:764 app/ui/app.slint:896 app/ui/strings.slint:165
+#: app/ui/app.slint:351 app/ui/app.slint:779 app/ui/app.slint:911
+#: app/ui/app.slint:351 app/ui/app.slint:779 app/ui/app.slint:911 app/ui/strings.slint:165
 msgid "Homework"
 msgstr "作业"
 
-#: app/ui/app.slint:349 app/ui/app.slint:766 app/ui/register.slint:197
+#: app/ui/app.slint:357 app/ui/app.slint:781 app/ui/register.slint:201
 msgid "Exams"
 msgstr "考试"
 
-#: app/ui/app.slint:356 app/ui/app.slint:625 app/ui/app.slint:765
+#: app/ui/app.slint:364 app/ui/app.slint:634 app/ui/app.slint:780
 msgid "Class register"
 msgstr "班级日志"
 
-#: app/ui/app.slint:363 app/ui/app.slint:767 app/ui/register.slint:74
+#: app/ui/app.slint:371 app/ui/app.slint:782 app/ui/register.slint:76
 msgid "Grades"
 msgstr "成绩"
 
-#: app/ui/app.slint:368 app/ui/app.slint:760
+#: app/ui/app.slint:376 app/ui/app.slint:775
 msgid "Lesson topics"
 msgstr "教学内容"
 
-#: app/ui/app.slint:377 app/ui/strings.slint:180
+#: app/ui/app.slint:385 app/ui/strings.slint:180
 msgid "Absences of my class"
 msgstr "我班的缺课"
 
-#: app/ui/app.slint:383 app/ui/app.slint:768
+#: app/ui/app.slint:386 app/ui/app.slint:634 app/ui/excuses.slint:15
+#: app/ui/app.slint:386 app/ui/app.slint:634 app/ui/excuses.slint:15
+msgid "Beta"
+msgstr "测试版"
+
+#: app/ui/app.slint:392 app/ui/app.slint:783
 msgid "My absences"
 msgstr "我的缺课"
 
-#: app/ui/app.slint:388 app/ui/app.slint:761
+#: app/ui/app.slint:397 app/ui/app.slint:776
 msgid "Office hours"
 msgstr "教师接待时间"
 
-#: app/ui/app.slint:394 app/ui/app.slint:769
+#: app/ui/app.slint:403 app/ui/app.slint:784
 msgid "Class services"
 msgstr "班级值日"
 
-#: app/ui/app.slint:399 app/ui/app.slint:770
+#: app/ui/app.slint:408 app/ui/app.slint:785
 msgid "Messages"
 msgstr "消息"
 
-#: app/ui/app.slint:404 app/ui/app.slint:771 app/ui/strings.slint:61
+#: app/ui/app.slint:413 app/ui/app.slint:786 app/ui/strings.slint:61
 msgid "Messages of the day"
 msgstr "今日通知"
 
-#: app/ui/app.slint:412 app/ui/app.slint:762
+#: app/ui/app.slint:421 app/ui/app.slint:777
 msgid "School calendar"
 msgstr "校历"
 
-#: app/ui/app.slint:417 app/ui/app.slint:763
+#: app/ui/app.slint:426 app/ui/app.slint:778
 msgid "Free rooms"
 msgstr "空闲教室"
 
-#: app/ui/app.slint:511 app/ui/pages.slint:348
+#: app/ui/app.slint:520 app/ui/pages.slint:348
 msgid "Settings"
 msgstr "设置"
 
-#: app/ui/app.slint:516
+#: app/ui/app.slint:525
 msgid "Add account"
 msgstr "添加账号"
 
-#: app/ui/app.slint:539 app/ui/strings.slint:111
+#: app/ui/app.slint:548 app/ui/strings.slint:111
 msgid "Version"
 msgstr "版本"
 
-#: app/ui/app.slint:546 app/ui/strings.slint:112
+#: app/ui/app.slint:555 app/ui/strings.slint:112
 msgid "License"
 msgstr "许可证"
 
-#: app/ui/app.slint:554 app/ui/strings.slint:114
+#: app/ui/app.slint:563 app/ui/strings.slint:114
 msgid "Stundo is not affiliated with Untis GmbH."
 msgstr "Stundo 与 Untis GmbH 无关联。"
 
-#: app/ui/app.slint:563
+#: app/ui/app.slint:572
 msgid "Sign out"
 msgstr "退出登录"
 
-#: app/ui/app.slint:859 app/ui/pages.slint:125
+#: app/ui/app.slint:874 app/ui/pages.slint:125
 msgid "Grade calculator"
 msgstr "成绩计算器"
 
-#: app/ui/app.slint:901
+#: app/ui/app.slint:916
 msgid "This lesson"
 msgstr "本节课"
 
-#: app/ui/app.slint:901
+#: app/ui/app.slint:916
 msgid "Pending"
 msgstr "未完成"
 
-#: app/ui/app.slint:928 app/ui/strings.slint:58
+#: app/ui/app.slint:943 app/ui/strings.slint:58
 msgid "No homework"
 msgstr "没有作业"
 
-#: app/ui/app.slint:934
+#: app/ui/app.slint:949
 msgid "There is no homework for this lesson"
 msgstr "这节课没有作业"
 
-#: app/ui/app.slint:934
+#: app/ui/app.slint:949
 msgid "There is no open homework for this subject"
 msgstr "这门课没有未完成的作业"
 
-#: app/ui/excuses.slint:31
+#: app/ui/excuses.slint:32
 msgid "No open absences"
 msgstr "没有待处理的缺勤"
 
-#: app/ui/excuses.slint:31 app/ui/picklist.slint:155 app/ui/strings.slint:155
-#: app/ui/excuses.slint:31 app/ui/picklist.slint:155 app/ui/strings.slint:155
+#: app/ui/excuses.slint:32 app/ui/picklist.slint:203 app/ui/strings.slint:155
+#: app/ui/excuses.slint:32 app/ui/picklist.slint:203 app/ui/strings.slint:155
 msgid "Nothing here yet"
 msgstr "这里还没有内容"
 
@@ -247,95 +252,95 @@ msgstr "搜索班级、教师或教室"
 msgid "Delete"
 msgstr "删除"
 
-#: app/ui/register.slint:74
+#: app/ui/register.slint:76
 msgid "Attendance"
 msgstr "考勤"
 
-#: app/ui/register.slint:74
+#: app/ui/register.slint:76
 msgid "Lesson"
 msgstr "课堂"
 
-#: app/ui/register.slint:74
+#: app/ui/register.slint:76
 msgid "Entries"
 msgstr "记录"
 
-#: app/ui/register.slint:100
+#: app/ui/register.slint:102
 msgid "Attendance confirmed"
 msgstr "考勤已确认"
 
-#: app/ui/register.slint:109
+#: app/ui/register.slint:111
 msgid "Attendance can be taken once the lesson has begun."
 msgstr "课程开始后即可考勤。"
 
-#: app/ui/register.slint:130
+#: app/ui/register.slint:134
 msgid "Confirm attendance"
 msgstr "确认考勤"
 
-#: app/ui/register.slint:148 app/ui/strings.slint:46
+#: app/ui/register.slint:152 app/ui/strings.slint:46
 msgid "Lesson topic"
 msgstr "教学内容"
 
-#: app/ui/register.slint:157
+#: app/ui/register.slint:161
 msgid "Save lesson topic"
 msgstr "保存教学内容"
 
-#: app/ui/register.slint:166
+#: app/ui/register.slint:170
 msgid "No homework given in this lesson"
 msgstr "本节课没有布置作业"
 
-#: app/ui/register.slint:178
+#: app/ui/register.slint:182
 msgid "New homework"
 msgstr "新作业"
 
-#: app/ui/register.slint:181 app/ui/strings.slint:29
+#: app/ui/register.slint:185 app/ui/strings.slint:29
 msgid "Tomorrow"
 msgstr "明天"
 
-#: app/ui/register.slint:181
+#: app/ui/register.slint:185
 msgid "In 1 week"
 msgstr "1 周后"
 
-#: app/ui/register.slint:181
+#: app/ui/register.slint:185
 msgid "In 2 weeks"
 msgstr "2 周后"
 
-#: app/ui/register.slint:187
+#: app/ui/register.slint:191
 msgid "Give homework"
 msgstr "布置作业"
 
-#: app/ui/register.slint:213
+#: app/ui/register.slint:217
 msgid "Exam name"
 msgstr "考试名称"
 
-#: app/ui/register.slint:216
+#: app/ui/register.slint:220
 msgid "Topics (optional)"
 msgstr "内容（可选）"
 
-#: app/ui/register.slint:219
+#: app/ui/register.slint:223
 msgid "Plan exam"
 msgstr "安排考试"
 
-#: app/ui/register.slint:243
+#: app/ui/register.slint:247
 msgid "No entries for this lesson"
 msgstr "本节课没有记录"
 
-#: app/ui/register.slint:255
+#: app/ui/register.slint:259
 msgid "New entry"
 msgstr "新记录"
 
-#: app/ui/register.slint:270
+#: app/ui/register.slint:274
 msgid "Note (optional)"
 msgstr "备注（可选）"
 
-#: app/ui/register.slint:273 app/ui/strings.slint:178
+#: app/ui/register.slint:277 app/ui/strings.slint:178
 msgid "Add entry"
 msgstr "添加记录"
 
-#: app/ui/register.slint:298
+#: app/ui/register.slint:302
 msgid "You can't enter grades for this lesson."
 msgstr "你不能为这节课录入成绩。"
 
-#: app/ui/register.slint:310
+#: app/ui/register.slint:314
 msgid "New column today"
 msgstr "今天新建一列"
 
@@ -509,7 +514,7 @@ msgstr "12月"
 msgid "W %n"
 msgstr "第%n周"
 
-#: app/ui/strings.slint:28 app/ui/timetable.slint:485
+#: app/ui/strings.slint:28 app/ui/timetable.slint:499
 msgid "Today"
 msgstr "今天"
 
@@ -953,40 +958,40 @@ msgstr "待处理 (%x)"
 msgid "Remove mark"
 msgstr "删除成绩"
 
-#: app/ui/timetable.slint:478
+#: app/ui/timetable.slint:492
 msgid "Week view"
 msgstr "周视图"
 
-#: app/ui/timetable.slint:478
+#: app/ui/timetable.slint:492
 msgid "Day view"
 msgstr "日视图"
 
-#: app/ui/timetable.slint:492
+#: app/ui/timetable.slint:506
 msgid "Previous"
 msgstr "上一个"
 
-#: app/ui/timetable.slint:499
+#: app/ui/timetable.slint:513
 msgctxt "next week/day button"
 msgid "Next"
 msgstr "下一个"
 
-#: app/ui/widgets.slint:147
+#: app/ui/widgets.slint:149
 msgid "Back"
 msgstr "返回"
 
-#: app/ui/widgets.slint:177
+#: app/ui/widgets.slint:190
 msgid "Refresh"
 msgstr "刷新"
 
-#: app/ui/widgets.slint:244 app/ui/widgets.slint:285
+#: app/ui/widgets.slint:257 app/ui/widgets.slint:298
 msgid "Home"
 msgstr "首页"
 
-#: app/ui/widgets.slint:255 app/ui/widgets.slint:293
+#: app/ui/widgets.slint:268 app/ui/widgets.slint:306
 msgid "Timetable"
 msgstr "课程表"
 
-#: app/ui/widgets.slint:265 app/ui/widgets.slint:300
+#: app/ui/widgets.slint:278 app/ui/widgets.slint:313
 msgid "Profile"
 msgstr "我的"
 

@@ -26,4 +26,5 @@
         <item quantity="many">Tra %d giorni</item>
         <item quantity="other">Tra %d giorni</item>
     </plurals>
+    <string name="beta_version">Versione beta</string>
 </resources>

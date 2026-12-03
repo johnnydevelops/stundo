@@ -25,4 +25,5 @@
         <item quantity="one">%d päivän päästä</item>
         <item quantity="other">%d päivän päästä</item>
     </plurals>
+    <string name="beta_version">Beetaversio</string>
 </resources>

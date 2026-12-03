@@ -25,4 +25,5 @@
         <item quantity="one">%d gün sonra</item>
         <item quantity="other">%d gün sonra</item>
     </plurals>
+    <string name="beta_version">Beta sürümü</string>
 </resources>

@@ -90,14 +90,18 @@ class SsoActivity : Activity() {
             addView(web, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         }
         // Edge to edge (target SDK 35+): keep clear of the status/navigation bars and IME.
+        // WindowInsets.Type exists from API 30 only: touching it on Android 8–10 crashes.
         root.setOnApplyWindowInsetsListener { v, insets ->
-            val types = WindowInsets.Type.systemBars() or WindowInsets.Type.ime()
-            val i = if (android.os.Build.VERSION.SDK_INT >= 30) insets.getInsets(types) else null
-            if (i != null) v.setPadding(i.left, i.top, i.right, i.bottom)
-            else @Suppress("DEPRECATION") v.setPadding(
-                insets.systemWindowInsetLeft, insets.systemWindowInsetTop,
-                insets.systemWindowInsetRight, insets.systemWindowInsetBottom,
-            )
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                val i = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.ime())
+                v.setPadding(i.left, i.top, i.right, i.bottom)
+            } else {
+                @Suppress("DEPRECATION")
+                v.setPadding(
+                    insets.systemWindowInsetLeft, insets.systemWindowInsetTop,
+                    insets.systemWindowInsetRight, insets.systemWindowInsetBottom,
+                )
+            }
             insets
         }
         setContentView(root)
@@ -113,11 +117,6 @@ class SsoActivity : Activity() {
     /** The school's server under /WebUntis/, not the OAuth hand-off. */
     private fun isSchoolPage(url: String): Boolean =
         url.startsWith(prefix) && !url.contains("/oauth2/")
-
-    @Deprecated("Deprecated in Java")
-    override fun onBackPressed() {
-        finish()
-    }
 
     override fun onDestroy() {
         // Cancelled unless the page already answered (also when the system kills us).

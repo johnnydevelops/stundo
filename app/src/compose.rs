@@ -187,8 +187,14 @@ pub fn wire(ui: &AppWindow) {
             {
                 s.compose.people.push(r);
             }
+            // Done with this search: clear it for the next name.
+            s.compose.results.clear();
+            s.compose.search_gen += 1;
         });
-        with_ui_now(show);
+        with_ui_now(|ui| {
+            ui.global::<App>().set_compose_search(ss(""));
+            show(ui);
+        });
     });
     app.on_compose_remove(|i| {
         st(|s| {

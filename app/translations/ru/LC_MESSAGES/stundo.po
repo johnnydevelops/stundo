@@ -1115,8 +1115,8 @@ msgid "Offline: changes are kept on this device and sent once you are online."
 msgstr "Офлайн: изменения сохраняются на этом устройстве и будут отправлены, когда появится сеть."
 
 #: app/ui/strings.slint:193
-msgid "%x recipients"
-msgstr "Получателей: %x"
+msgid "Recipients: %x"
+msgstr "Получатели: %x"
 
 #: app/ui/strings.slint:194
 msgid "Message sent"

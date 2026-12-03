@@ -429,6 +429,12 @@ fn load() {
                         if s.grade_book.as_ref().map(|b| b.lesson_id) != book.as_ref().map(|b| b.lesson_id) {
                             s.grade_col = 0;
                         }
+                        // Newest columns first: the ones teachers work on, and a new
+                        // column (today) shows up at the start of the chips.
+                        let mut book = book;
+                        if let Some(b) = book.as_mut() {
+                            b.columns.sort_by(|x, y| y.date.cmp(&x.date));
+                        }
                         s.grade_book = book;
                         s.lesson_exams = exams;
                         s.exam_wizard = wizard;
@@ -1386,7 +1392,7 @@ pub fn wire_more(ui: &AppWindow) {
             let Some(t) = b.exam_types.get(i.max(0) as usize).cloned() else { return };
             let schema = if t.mark_schema_id > 0 { t.mark_schema_id } else { b.default_mark_schema_id };
             let date: i64 = start.date().format("%Y%m%d").to_string().parse().unwrap_or(0);
-            b.columns.push(untis_core::teacher_web::GradeColumn {
+            b.columns.insert(0, untis_core::teacher_web::GradeColumn {
                 key: format!("0_{}_{}_{}", t.id, schema, b.columns.len()),
                 name: t.name.clone(),
                 exam_id: -1,
@@ -1394,7 +1400,7 @@ pub fn wire_more(ui: &AppWindow) {
                 mark_schema_id: schema,
                 date,
             });
-            s.grade_col = b.columns.len() - 1;
+            s.grade_col = 0;
             s.grade_student = None;
         });
         with_ui_now(refresh_grades);

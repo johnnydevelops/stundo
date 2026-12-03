@@ -10,7 +10,7 @@ use crate::{
     compose::{MessagePermissions, NewMessage, Recipient, RecipientList},
     demo::Demo,
     teacher::{
-        AbsenceEdit, ClassAbsences, EventDraft, LessonHomework, LessonRegister, RegisterEvent, StudentAbsence,
+        AbsenceEdit, ClassAbsences, EventDraft, ParentsDay, LessonHomework, LessonRegister, RegisterEvent, StudentAbsence,
         TeacherData,
     },
     teacher_web::{ExamTypeRef, ExamWizard, GradeBook, GradeDraft, LessonUpdate, RoomOption, TeacherExam},
@@ -244,6 +244,10 @@ pub trait Backend {
     async fn class_absences(&mut self, _class_id: i64, _start: NaiveDate, _end: NaiveDate) -> Result<ClassAbsences> {
         Err(Error::Unsupported)
     }
+    /// The teacher's parents' day appointments.
+    async fn parents_day(&mut self) -> Result<ParentsDay> {
+        Err(Error::Unsupported)
+    }
     /// Sets an absence's excuse status (entschuldigt, nicht entschuldigt, …).
     async fn excuse_absence(&mut self, _absence_id: i64, _status_id: i64, _text: &str) -> Result<()> {
         Err(Error::Unsupported)
@@ -455,6 +459,9 @@ impl Backend for Client {
     }
     async fn class_absences(&mut self, class_id: i64, start: NaiveDate, end: NaiveDate) -> Result<ClassAbsences> {
         dispatch!(self, c => c.class_absences(class_id, start, end).await)
+    }
+    async fn parents_day(&mut self) -> Result<ParentsDay> {
+        dispatch!(self, c => c.parents_day().await)
     }
     async fn excuse_absence(&mut self, absence_id: i64, status_id: i64, text: &str) -> Result<()> {
         dispatch!(self, c => c.excuse_absence(absence_id, status_id, text).await)

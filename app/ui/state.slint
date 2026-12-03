@@ -266,6 +266,10 @@ export global App {
 
     // Class teachers: absences of the own class, to excuse them.
     in property <bool> class-teacher;
+    // Teachers with parents' day access (R_PARENTSDAY).
+    in property <bool> has-parents-day;
+    in property <[Row]> pday-rows;
+    in property <ListState> pday-state;
     in property <string> excuses-title;
     // Choices: the school's excuse statuses. Filter: 0 open, 1 all.
     in property <[PickRow]> excuse-rows;

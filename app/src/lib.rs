@@ -1052,6 +1052,7 @@ pub(crate) fn show_view(name: &'static str, force: bool) {
         "officehours" => features::load_office_hours(),
         "schoolcal" => features::load_schoolcal(),
         "freerooms" => features::load_free_rooms(),
+        "parentsday" => register::load_parents_day(),
         "picker" => features::load_picker(),
         _ => {}
     }
@@ -1073,6 +1074,7 @@ fn current_view(ui: &AppWindow) -> &'static str {
             ListKind::Officehours => "officehours",
             ListKind::Schoolcal => "schoolcal",
             ListKind::Freerooms => "freerooms",
+            ListKind::Parentsday => "parentsday",
             _ => "today",
         };
     }

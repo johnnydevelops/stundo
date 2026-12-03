@@ -1779,6 +1779,12 @@ impl Backend for Demo {
     async fn update_exam(&mut self, exam_id: i64, name: &str, exam_type: Option<&crate::teacher_web::ExamTypeRef>, text: &str) -> Result<()> {
         self.exam_update(exam_id, name, exam_type.map(|t| t.name.as_str()), text)
     }
+    async fn parents_day(&mut self) -> Result<crate::teacher::ParentsDay> {
+        if !self.teacher {
+            return Err(Error::Unsupported);
+        }
+        Ok(teacher::parents_day(self.today))
+    }
     async fn message_permissions(&mut self) -> Result<crate::compose::MessagePermissions> {
         // Teachers write to students, parents and colleagues; students and parents to
         // teachers.

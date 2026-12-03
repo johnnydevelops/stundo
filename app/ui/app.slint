@@ -388,6 +388,11 @@ component HomePage inherits ScrollView {
                 value: @tr("Beta");
                 clicked => { App.open-excuses(); }
             }
+            if App.teacher && App.has-parents-day: GroupItem {
+                icon: @image-url("icons/calendar.svg");
+                label: @tr("Parents' day");
+                clicked => { App.open-list(ListKind.parentsday); }
+            }
             // Students and parents only.
             if !App.teacher: GroupItem {
                 icon: @image-url("icons/absence.svg");
@@ -785,6 +790,7 @@ component ListBody inherits VerticalLayout {
         : kind == ListKind.absences ? @tr("My absences")
         : kind == ListKind.services ? @tr("Class services")
         : kind == ListKind.messages ? @tr("Messages")
+        : kind == ListKind.parentsday ? @tr("Parents' day")
         : @tr("Messages of the day");
     property <ListState> st: kind == ListKind.topics ? App.topics-state
         : kind == ListKind.officehours ? App.officehours-state
@@ -797,6 +803,7 @@ component ListBody inherits VerticalLayout {
         : kind == ListKind.absences ? App.absences-state
         : kind == ListKind.services ? App.services-state
         : kind == ListKind.messages ? App.messages-state
+        : kind == ListKind.parentsday ? App.pday-state
         : App.news-state;
     TopBar {
         title: root.title;
@@ -902,6 +909,7 @@ component ListBody inherits VerticalLayout {
             : root.kind == ListKind.absences ? App.absences-rows
             : root.kind == ListKind.services ? App.services-rows
             : root.kind == ListKind.messages ? App.messages-rows
+            : root.kind == ListKind.parentsday ? App.pday-rows
             : App.news-rows;
         row-clicked(a) => { App.row-clicked(root.kind, a); }
         row-toggled(a, v) => { App.row-toggled(root.kind, a, v); }

@@ -1023,8 +1023,12 @@ fn refresh_exams(ui: &AppWindow) {
 pub fn load_teacher_data() {
     if st(|s| s.teacher_data.is_some()) {
         with_ui_now(|ui| {
-            let ct = st(|s| s.teacher_data.as_ref().is_some_and(|t| !t.class_ids.is_empty()));
+            let (ct, pd) = st(|s| {
+                let t = s.teacher_data.as_ref();
+                (t.is_some_and(|t| !t.class_ids.is_empty()), t.is_some_and(|t| t.rights.iter().any(|r| r == "R_PARENTSDAY")))
+            });
             ui.global::<App>().set_class_teacher(ct);
+            ui.global::<App>().set_has_parents_day(pd);
         });
         return;
     }
@@ -1038,6 +1042,8 @@ pub fn load_teacher_data() {
         drop(guard);
         on_ui(move |ui| {
             let ct = td.as_ref().is_some_and(|t| !t.class_ids.is_empty());
+            let pd = td.as_ref().is_some_and(|t| t.rights.iter().any(|r| r == "R_PARENTSDAY"));
+            ui.global::<App>().set_has_parents_day(pd);
             if let Some(t) = &td {
                 let person = st(|s| {
                     s.app_data.as_ref().and_then(|a| a.user.as_ref()).and_then(|u| u.person.as_ref()).map(|p| p.display_name.clone())
@@ -1052,6 +1058,56 @@ pub fn load_teacher_data() {
             ui.global::<App>().set_class_teacher(ct);
         });
     });
+}
+
+/// The teacher's parents' day appointments, by time.
+pub fn load_parents_day() {
+    load!(
+        untis_core::teacher::ParentsDay,
+        "parentsday".into(),
+        set_pday_state,
+        |c| c.parents_day(),
+        |ui: &AppWindow, d: &untis_core::teacher::ParentsDay| {
+            let tr = tr(ui);
+            let rooms = st(|s| s.teacher_data.as_ref().map(|t| t.rooms.clone())).unwrap_or_default();
+            let head = [
+                d.name.clone(),
+                d.start.map(|s| tr.date(s.date())).unwrap_or_default(),
+                match (d.start, d.end) {
+                    (Some(s), Some(e)) => format!("{}–{}", views::hm(s.time()), views::hm(e.time())),
+                    _ => String::new(),
+                },
+            ]
+            .into_iter()
+            .filter(|x| !x.is_empty())
+            .collect::<Vec<_>>()
+            .join(" · ");
+            let rows: Vec<Row> = d
+                .appointments
+                .iter()
+                .enumerate()
+                .map(|(i, a)| {
+                    let mut r = features::blank_row();
+                    if i == 0 {
+                        r.section = ss(&head);
+                    }
+                    r.meta = ss(match (a.start, a.end) {
+                        (Some(s), Some(e)) => format!("{}–{}", views::hm(s.time()), views::hm(e.time())),
+                        _ => String::new(),
+                    });
+                    r.title = ss(if a.students.is_empty() { "–".to_string() } else { a.students.join(", ") });
+                    r.subtitle = ss(rooms.iter().find(|x| x.id == a.room_id).map(|x| x.name.clone()).unwrap_or_default());
+                    if a.cancelled {
+                        r.muted = true;
+                        r.badge = ss(&tr.cancelled);
+                        r.tone = Tone::Bad;
+                    }
+                    r
+                })
+                .collect();
+            ui.global::<App>().set_pday_rows(model(rows));
+        }
+    );
 }
 
 /// Days the class page shows, per range chip (1 week, 4 weeks, 3 months).

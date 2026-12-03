@@ -742,6 +742,9 @@ impl Backend for Untis {
     async fn update_exam(&mut self, exam_id: i64, name: &str, exam_type: Option<&crate::teacher_web::ExamTypeRef>, text: &str) -> Result<()> {
         self.update_exam_live(exam_id, name, exam_type, text).await
     }
+    async fn parents_day(&mut self) -> Result<crate::teacher::ParentsDay> {
+        self.parents_day_live().await
+    }
     async fn message_permissions(&mut self) -> Result<crate::compose::MessagePermissions> {
         forbidden_as_unsupported(self.message_permissions_live().await)
     }

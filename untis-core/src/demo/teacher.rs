@@ -148,6 +148,39 @@ const DUTIES: [(i64, &str, &str); 3] = [
     (3, "Ordner", "Ordnungsdienst"),
 ];
 
+/// The next parents' day: two Thursdays ahead, 16:00–19:00, ten-minute slots, most of
+/// them booked for students of the teacher's classes.
+pub(super) fn parents_day(today: NaiveDate) -> crate::teacher::ParentsDay {
+    let mut day = today + chrono::Days::new(14);
+    while day.weekday() != chrono::Weekday::Thu {
+        day = day + chrono::Days::new(1);
+    }
+    let start = at(day, 1600);
+    let all: Vec<RegisterStudent> = classes().flat_map(students).collect();
+    let appointments = (0..18)
+        .map(|i| {
+            let s = start + chrono::Duration::minutes(10 * i);
+            let booked = roll(day, 300 + i as u64) < 0.7;
+            let st = pick(&all, day, 320 + i as u64);
+            crate::teacher::ParentsDayAppointment {
+                start: Some(s),
+                end: Some(s + chrono::Duration::minutes(10)),
+                room_id: 304,
+                cancelled: booked && roll(day, 340 + i as u64) < 0.1,
+                student_ids: if booked { vec![st.id] } else { vec![] },
+                students: if booked { vec![format!("{} {}", st.first_name, st.last_name)] } else { vec![] },
+            }
+        })
+        .filter(|a| !a.student_ids.is_empty())
+        .collect();
+    crate::teacher::ParentsDay {
+        name: "Elternsprechtag".into(),
+        start: Some(start),
+        end: Some(at(day, 1900)),
+        appointments,
+    }
+}
+
 /// Message recipients of the teacher's classes: one group per class, and the students.
 pub(super) fn class_recipients() -> crate::compose::RecipientList {
     let mut out = crate::compose::RecipientList::default();
@@ -173,7 +206,7 @@ pub(super) fn teacher_data() -> TeacherData {
         teacher_id: TEACHER_ID,
         display_name: TEACHER_NAME.into(),
         class_ids: vec![KIDS[0].class_id],
-        rights: ["CLASSREGISTER", "R_OFFICEHOURS", "R_EXCUSE", "W_EXCUSE"]
+        rights: ["CLASSREGISTER", "R_OFFICEHOURS", "R_EXCUSE", "W_EXCUSE", "R_PARENTSDAY"]
             .map(String::from)
             .to_vec(),
         absence_reasons: ABSENCE_REASONS
@@ -209,6 +242,7 @@ pub(super) fn teacher_data() -> TeacherData {
         show_absence_text: true,
         default_absence_end: "END_OF_PERIOD".into(),
         custom_absence_end: String::new(),
+        rooms: vec![Reason { id: 304, name: "204".into(), long_name: "Raum 204".into(), active: true }],
         classes: classes()
             .map(|k| Reason { id: k.class_id, name: k.class_name.into(), long_name: k.class_name.into(), active: true })
             .collect(),

@@ -58,6 +58,8 @@ pub struct TeacherData {
     pub duties: Vec<Reason>,
     /// The school's classes (`masterData.klassen`): names for class ids.
     pub classes: Vec<Reason>,
+    /// The school's rooms (`masterData.rooms`): names for room ids.
+    pub rooms: Vec<Reason>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -241,6 +243,86 @@ pub struct ClassAbsences {
     pub events: Vec<RegisterEvent>,
 }
 
+/// The teacher's appointments at the parents' day (`getPDayAppointments`).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct ParentsDay {
+    pub name: String,
+    pub start: Option<NaiveDateTime>,
+    pub end: Option<NaiveDateTime>,
+    pub appointments: Vec<ParentsDayAppointment>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct ParentsDayAppointment {
+    pub start: Option<NaiveDateTime>,
+    pub end: Option<NaiveDateTime>,
+    pub room_id: i64,
+    pub cancelled: bool,
+    pub student_ids: Vec<i64>,
+    /// Names of those students, when the server sends them.
+    pub students: Vec<String>,
+}
+
+/// Reads `getPDayAppointments`. The nesting is not certain, so `pDay` and the
+/// appointments are looked up at the top and inside `result`; student names come from
+/// `referencedStudents` / `students` lists when present.
+pub fn parse_parents_day(v: &Value) -> ParentsDay {
+    let root = if v.get("appointments").is_some() || v.get("pDay").is_some() { v } else { v.get("result").unwrap_or(v) };
+    let dt = |x: Option<&Value>| x.and_then(Value::as_str).and_then(parse_dt);
+    let mut names: Vec<(i64, String)> = Vec::new();
+    for key in ["referencedStudents", "students"] {
+        for s in root.get(key).and_then(Value::as_array).into_iter().flatten() {
+            let id = s.get("id").and_then(Value::as_i64).unwrap_or(0);
+            let name = s
+                .get("displayName")
+                .and_then(Value::as_str)
+                .map(String::from)
+                .unwrap_or_else(|| {
+                    let f = s.get("firstName").and_then(Value::as_str).unwrap_or_default();
+                    let l = s.get("lastName").and_then(Value::as_str).unwrap_or_default();
+                    format!("{f} {l}").trim().to_string()
+                });
+            if id > 0 && !name.is_empty() {
+                names.push((id, name));
+            }
+        }
+    }
+    let p = root.get("pDay");
+    let mut appointments: Vec<ParentsDayAppointment> = root
+        .get("appointments")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .map(|a| {
+            let student_ids: Vec<i64> = a
+                .get("studentSubjects")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .filter_map(|x| x.get("studentId").and_then(Value::as_i64))
+                .collect();
+            ParentsDayAppointment {
+                start: dt(a.get("startDateTime")),
+                end: dt(a.get("endDateTime")),
+                room_id: a.get("roomId").and_then(Value::as_i64).unwrap_or(0),
+                cancelled: a.get("cancelled").and_then(Value::as_bool).unwrap_or(false),
+                students: student_ids
+                    .iter()
+                    .filter_map(|id| names.iter().find(|n| n.0 == *id).map(|n| n.1.clone()))
+                    .collect(),
+                student_ids,
+            }
+        })
+        .collect();
+    appointments.sort_by_key(|a| a.start);
+    ParentsDay {
+        name: p.and_then(|p| p.get("name")).and_then(Value::as_str).unwrap_or_default().to_string(),
+        start: dt(p.and_then(|p| p.get("startDateTime"))),
+        end: dt(p.and_then(|p| p.get("endDateTime"))),
+        appointments,
+    }
+}
+
 /// A changed absence: reason, text and times (`editAbsence2017`).
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct AbsenceEdit {
@@ -381,6 +463,7 @@ impl Untis {
                 .to_string(),
             duties: serde_json::from_value(list("/masterData/duties")).unwrap_or_default(),
             classes: serde_json::from_value(list("/masterData/klassen")).unwrap_or_default(),
+            rooms: serde_json::from_value(list("/masterData/rooms")).unwrap_or_default(),
         })
     }
 
@@ -644,6 +727,11 @@ impl Untis {
         Ok(ClassAbsences { students, absences, events })
     }
 
+    pub(crate) async fn parents_day_live(&mut self) -> Result<ParentsDay> {
+        let v: Value = self.intern("getPDayAppointments", json!({})).await?;
+        Ok(parse_parents_day(&v))
+    }
+
     pub(crate) async fn excuse_absence_live(&mut self, absence_id: i64, status_id: i64, text: &str) -> Result<()> {
         let _: Value = self
             .intern(
@@ -663,6 +751,22 @@ pub fn ymd(d: NaiveDate) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn parses_parents_day() {
+        let p = parse_parents_day(&json!({
+            "pDay": {"id": 1, "name": "Elternsprechtag", "startDateTime": "2026-12-14T16:00", "endDateTime": "2026-12-14T19:00"},
+            "appointments": [
+                {"id": 2, "startDateTime": "2026-12-14T16:10", "endDateTime": "2026-12-14T16:20", "teacherId": 101, "roomId": 304,
+                 "cancelled": false, "studentSubjects": [{"studentId": 7, "subjectIds": [12]}]},
+                {"id": 1, "startDateTime": "2026-12-14T16:00", "endDateTime": "2026-12-14T16:10", "roomId": 304, "cancelled": true, "studentSubjects": []}
+            ],
+            "referencedStudents": [{"id": 7, "firstName": "Anna", "lastName": "Berg"}]
+        }));
+        assert_eq!(p.name, "Elternsprechtag");
+        assert!(p.appointments[0].cancelled, "sorted by time");
+        assert_eq!(p.appointments[1].students, ["Anna Berg"]);
+    }
 
     #[test]
     fn parses_register_shapes() {

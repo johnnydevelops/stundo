@@ -40,7 +40,8 @@ command -v cargo-ndk >/dev/null || {
 
 gradle_args=(--console=plain)
 [[ -n "${RUST_ABIS:-}" ]] && gradle_args+=("-PrustAbis=$RUST_ABIS")
-task="assemble${variant^}"
+task=assembleDebug
+[[ "$variant" == release ]] && task=assembleRelease
 (cd android && ./gradlew "${gradle_args[@]}" "$task")
 echo "Built $APK"
 [[ "$action" == build ]] && exit 0

@@ -1163,19 +1163,28 @@ export component AppWindow inherits Window {
                         clicked => { root.go-back(); }
                     }
                 }
+                // The panel slides in from the right edge as a whole (background and
+                // shadow included) and back out when closing to the main screen.
                 panel := Rectangle {
-                    x: root.wide ? parent.width - root.panel-w : 0;
+                    property <bool> open: App.screen != Screen.main && !(App.closing && App.close-target == Screen.main);
+                    property <length> offset: self.open ? 0px : root.panel-w;
+                    // Must finish within the close timer (200ms) in AppWindow.
+                    animate offset { duration: 200ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
+                    x: root.wide ? parent.width - root.panel-w + self.offset : 0;
                     width: root.wide ? root.panel-w : parent.width;
                     height: parent.height;
+                    clip: root.wide;
                     background: root.wide && App.screen != Screen.main ? Theme.bg : transparent;
                     drop-shadow-blur: root.wide && App.screen != Screen.main ? 24px : 0;
                     drop-shadow-color: #00000080;
                     if App.screen == Screen.list || App.screen == Screen.doc || App.screen == Screen.calc: ListScreen {
+                        docked: root.wide;
                         width: parent.width;
                         height: parent.height;
                         kind: App.list;
                     }
                     if App.screen == Screen.detail || App.screen == Screen.lessonhw: DetailPage {
+                        docked: root.wide;
                         width: parent.width;
                         height: parent.height;
                     }
@@ -1184,10 +1193,12 @@ export component AppWindow inherits Window {
                         height: parent.height;
                     }
                     if App.screen == Screen.settings: SettingsPage {
+                        docked: root.wide;
                         width: parent.width;
                         height: parent.height;
                     }
                     if App.screen == Screen.picker: PickerPage {
+                        docked: root.wide;
                         width: parent.width;
                         height: parent.height;
                     }

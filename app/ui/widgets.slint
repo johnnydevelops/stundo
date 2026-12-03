@@ -507,6 +507,9 @@ export component PushedPage inherits Rectangle {
     in property <Screen> page;
     // Colour behind the status bar: the page's top bar extends up to the screen edge.
     in property <brush> top-color: Theme.bg;
+    // The first page of the wide-layout side panel: the panel slides as a whole, so
+    // the page itself stays put (nested pages on top of it still slide in the panel).
+    in property <bool> docked;
     background: Theme.bg;
     // Swallow touches so the page underneath doesn't react.
     TouchArea { }
@@ -527,16 +530,16 @@ export component PushedPage inherits Rectangle {
             self.fade = 0;
         }
     }
-    opacity: fade;
+    opacity: root.docked ? 1 : root.fade;
     Rectangle {
-        x: root.enter;
+        x: root.docked ? 0 : root.enter;
         y: 0;
         width: root.width;
         height: App.inset-top;
         background: root.top-color;
     }
     Rectangle {
-        x: root.enter;
+        x: root.docked ? 0 : root.enter;
         y: App.inset-top;
         width: root.width;
         height: root.height - App.inset-top;

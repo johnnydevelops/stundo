@@ -8,7 +8,7 @@ use std::path::PathBuf;
 use jni::{
     JNIEnv,
     objects::{JClass, JString},
-    sys::{jlong, jstring},
+    sys::{jint, jlong, jstring},
 };
 
 use super::platform::{finish_scan, finish_sso};
@@ -50,6 +50,23 @@ pub extern "system" fn Java_dev_johnnydevelops_stundo_Bridge_nativeInit(
     guarded("nativeInit", (), || {
         super::init_from_java(&mut env, &class);
         log::info!("Android bridge initialised");
+    })
+}
+
+/// `Bridge.nativeInsets(top, bottom, left, right)`: the system bars and display cutout
+/// in physical pixels, as the views see them. Slint's own safe area can be smaller (see
+/// `StundoApp.reportInsets`); the UI uses the larger of both.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_dev_johnnydevelops_stundo_Bridge_nativeInsets(
+    _env: JNIEnv,
+    _class: JClass,
+    top: jint,
+    bottom: jint,
+    left: jint,
+    right: jint,
+) {
+    guarded("nativeInsets", (), || {
+        super::set_system_insets([top, bottom, left, right]);
     })
 }
 

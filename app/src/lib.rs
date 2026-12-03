@@ -1233,6 +1233,12 @@ pub fn run(data_dir: PathBuf, lang: &str) {
     let _ = STORE.set(Store::new(data_dir));
     let ui = AppWindow::new().expect("create window");
     let _ = UI.set(ui.as_weak());
+    // Insets reported before the window existed; again once the scale factor is final.
+    #[cfg(target_os = "android")]
+    {
+        android::apply_system_insets();
+        slint::Timer::single_shot(std::time::Duration::from_millis(800), android::apply_system_insets);
+    }
     select_language(lang);
     let app = ui.global::<App>();
 

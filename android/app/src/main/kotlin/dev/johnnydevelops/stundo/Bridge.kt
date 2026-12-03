@@ -65,6 +65,9 @@ object Bridge {
     /** Completes `ssoLogin(request)`: `ok:<link>`, `err:<code>`, or null if closed. */
     @JvmStatic external fun nativeSsoResult(request: Long, result: String?)
 
+    /** System bars + display cutout in pixels (see `StundoApp.reportInsets`). */
+    @JvmStatic external fun nativeInsets(top: Int, bottom: Int, left: Int, right: Int)
+
     /** Debug hook: exercises the Rust -> Kotlin direction (see natives.rs). */
     @JvmStatic external fun nativeSelfTest(action: String): String
 

@@ -46,8 +46,6 @@ export component Chips inherits Flickable {
 export component DocPage inherits PushedPage {
     page: Screen.doc;
     VerticalLayout {
-        width: parent.width;
-        height: parent.height;
         TopBar {
             title: App.doc-title;
             show-back: true;
@@ -57,6 +55,7 @@ export component DocPage inherits PushedPage {
             VerticalLayout {
                 padding: Theme.pad;
                 padding-top: 4px;
+                padding-bottom: Theme.pad + App.inset-bottom;
                 spacing: 12px;
                 alignment: start;
                 if App.doc-meta != "": Text {
@@ -120,8 +119,6 @@ component MarkButton inherits Rectangle {
 export component CalcPage inherits PushedPage {
     page: Screen.calc;
     VerticalLayout {
-        width: parent.width;
-        height: parent.height;
         TopBar {
             title: @tr("Grade calculator");
             show-back: true;
@@ -135,6 +132,7 @@ export component CalcPage inherits PushedPage {
         ScrollView {
             VerticalLayout {
                 padding: Theme.pad;
+                padding-bottom: Theme.pad + App.inset-bottom;
                 spacing: 12px;
                 alignment: start;
                 // Current average
@@ -329,8 +327,6 @@ component DayChips inherits HorizontalLayout {
 export component SettingsPage inherits PushedPage {
     page: Screen.settings;
     VerticalLayout {
-        width: parent.width;
-        height: parent.height;
         TopBar {
             title: @tr("Settings");
             show-back: true;
@@ -339,6 +335,7 @@ export component SettingsPage inherits PushedPage {
         ScrollView {
             VerticalLayout {
                 padding: Theme.pad;
+                padding-bottom: Theme.pad + App.inset-bottom;
                 spacing: 16px;
                 alignment: start;
                 if App.can-notify-changes: Rectangle {
@@ -466,8 +463,6 @@ export component SettingsPage inherits PushedPage {
 export component PickerPage inherits PushedPage {
     page: Screen.picker;
     VerticalLayout {
-        width: parent.width;
-        height: parent.height;
         TopBar {
             title: @tr("Show timetable of");
             show-back: true;
@@ -502,8 +497,9 @@ export component PickerPage inherits PushedPage {
         }
         ListView {
             vertical-stretch: 1;
-            for r in App.picker-rows: RowItem {
+            for r[i] in App.picker-rows: RowItem {
                 item: r;
+                extra-bottom: i == App.picker-rows.length - 1 ? App.inset-bottom : 0px;
                 clicked(a) => { App.row-clicked(ListKind.picker, a); }
             }
         }

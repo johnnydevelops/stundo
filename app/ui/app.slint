@@ -281,6 +281,8 @@ component TodayCard inherits Rectangle {
 }
 
 component HomePage inherits ScrollView {
+    // Room for the home indicator when nothing else (the bottom bar) keeps clear of it.
+    in property <length> pad-bottom;
     property <float> fade: 0;
     animate fade { duration: 180ms; }
     init => { self.fade = 1; }
@@ -289,6 +291,7 @@ component HomePage inherits ScrollView {
         alignment: start;
         padding: Theme.pad;
         padding-top: 8px;
+        padding-bottom: Theme.pad + root.pad-bottom;
         spacing: 16px;
         HorizontalLayout {
             Text {
@@ -411,6 +414,7 @@ component HomePage inherits ScrollView {
 // ---------------------------------------------------------------------------
 
 component ProfilePage inherits ScrollView {
+    in property <length> pad-bottom;
     property <float> fade: 0;
     animate fade { duration: 180ms; }
     init => { self.fade = 1; }
@@ -419,6 +423,7 @@ component ProfilePage inherits ScrollView {
         alignment: start;
         padding: Theme.pad;
         padding-top: 8px;
+        padding-bottom: Theme.pad + root.pad-bottom;
         spacing: 16px;
         Text {
             text: App.account-name;
@@ -597,6 +602,7 @@ component DetailBody inherits VerticalLayout {
     ScrollView {
         VerticalLayout {
             padding: Theme.pad;
+            padding-bottom: Theme.pad + App.inset-bottom;
             spacing: 2px;
             alignment: start;
             if App.detail.heading != "": Text {
@@ -858,8 +864,6 @@ component DetailPage inherits PushedPage {
     page: Screen.detail;
     top-color: Theme.surface;
     DetailBody {
-        width: parent.width;
-        height: parent.height;
     }
 }
 
@@ -926,8 +930,6 @@ component ListScreen inherits PushedPage {
     in property <ListKind> kind;
     page: Screen.list;
     ListBody {
-        width: parent.width;
-        height: parent.height;
         kind: root.kind;
     }
 }
@@ -946,13 +948,16 @@ component MainScreen inherits HorizontalLayout {
     Rectangle {
         vertical-stretch: 1;
         if App.tab == 0: HomePage {
+            pad-bottom: root.wide ? App.inset-bottom : 0px;
             x: root.wide ? max(0px, (parent.width - root.column) / 2) : 0;
             width: root.wide ? min(parent.width, root.column) : parent.width;
             height: parent.height;
         }
         if App.tab == 1: WeekView {
             width: parent.width;
-            height: parent.height;
+            // The grid doesn't scroll: keep it above the home indicator (wide layout;
+            // on phones the bottom bar does that).
+            height: parent.height - (root.wide ? App.inset-bottom : 0px);
             title: App.tt-element-name != "" ? App.tt-element-name : App.account-user;
             foreign: App.tt-element-name != "";
             pick => { App.open-picker(); }
@@ -988,6 +993,7 @@ component MainScreen inherits HorizontalLayout {
             hit-lesson(d, m, x) => { return App.hit-lesson(d, m, x); }
         }
         if App.tab == 2: ProfilePage {
+            pad-bottom: root.wide ? App.inset-bottom : 0px;
             x: root.wide ? max(0px, (parent.width - root.column) / 2) : 0;
             width: root.wide ? min(parent.width, root.column) : parent.width;
             height: parent.height;
@@ -1009,18 +1015,27 @@ export component AppWindow inherits Window {
     default-font-size: Theme.font-body;
 
     // Android: system bars overlap the window; the keyboard covers the bottom.
-    property <length> inset-top: self.safe-area-insets.top;
+    property <length> inset-top: max(self.safe-area-insets.top, App.system-inset-top);
+    property <length> safe-bottom: max(self.safe-area-insets.bottom, App.system-inset-bottom);
     // Landscape iPhones: keep content clear of the notch / rounded corners.
-    property <length> inset-left: self.safe-area-insets.left;
-    property <length> inset-right: self.safe-area-insets.right;
-    init => { App.inset-top = self.inset-top; }
+    property <length> inset-left: max(self.safe-area-insets.left, App.system-inset-left);
+    property <length> inset-right: max(self.safe-area-insets.right, App.system-inset-right);
+    // Sign-in pages are padded at the bottom by the window (they don't scroll behind
+    // the home indicator); everything else extends behind it.
+    property <length> inset-bottom-content: root.auth ? 0px : root.safe-bottom;
+    init => {
+        App.inset-top = self.inset-top;
+        App.inset-bottom = self.inset-bottom-content;
+    }
     changed inset-top => { App.inset-top = self.inset-top; }
+    changed inset-bottom-content => { App.inset-bottom = self.inset-bottom-content; }
     // Make room for the on-screen keyboard only where there are text fields: on iOS the
     // reported keyboard height can stay set after the keyboard closed.
     property <bool> has-text-fields: App.screen == Screen.search || App.screen == Screen.login
         || App.screen == Screen.qr || App.screen == Screen.picker || App.screen == Screen.calc;
-    property <length> inset-bottom: max(self.safe-area-insets.bottom,
-        root.has-text-fields ? self.virtual-keyboard-size.height : 0px);
+    property <length> keyboard: root.has-text-fields ? self.virtual-keyboard-size.height : 0px;
+    property <length> inset-bottom: root.auth ? max(root.safe-bottom, root.keyboard)
+        : root.keyboard;
 
     // Handles Android's back gesture. Returns true when we navigated in-app.
     public function go-back() -> bool {

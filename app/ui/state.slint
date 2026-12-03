@@ -9,6 +9,15 @@ export global App {
     // Safe-area inset at the top (status bar / notch). Pages draw their background
     // behind it and pad their content, like native iOS apps.
     in-out property <length> inset-top;
+    // Safe-area inset at the bottom (home indicator / gesture bar). Content extends
+    // behind it: the bottom bar and the ends of scrolling pages make room for it.
+    in-out property <length> inset-bottom;
+    // Android: system bars + display cutout as the views report them (Slint's own safe
+    // area misses the cutout on some devices). The window uses the larger value.
+    in property <length> system-inset-top;
+    in property <length> system-inset-bottom;
+    in property <length> system-inset-left;
+    in property <length> system-inset-right;
     in-out property <Screen> close-target;
     public function close-to(target: Screen) {
         if App.closing {

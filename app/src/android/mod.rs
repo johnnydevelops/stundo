@@ -163,3 +163,36 @@ pub fn language() -> Option<String> {
         Ok(env.get_string((&s).into())?.into())
     })
 }
+
+/// Last system-bar/cutout insets from `Bridge.nativeInsets` (physical pixels: top,
+/// bottom, left, right). Kept because the first report can arrive before the UI exists.
+static SYSTEM_INSETS: std::sync::Mutex<Option<[i32; 4]>> = std::sync::Mutex::new(None);
+
+pub(crate) fn set_system_insets(edges: [i32; 4]) {
+    if let Ok(mut s) = SYSTEM_INSETS.lock() {
+        *s = Some(edges);
+    }
+    let _ = slint::invoke_from_event_loop(apply_system_insets);
+}
+
+/// Hands the saved insets to the UI (in logical pixels). Call on the UI thread; a no-op
+/// until both the UI and a report exist, so it is safe to call again at start-up.
+pub(crate) fn apply_system_insets() {
+    let Some([top, bottom, left, right]) = SYSTEM_INSETS.lock().ok().and_then(|s| *s) else {
+        return;
+    };
+    crate::with_ui_now(|ui| {
+        use slint::ComponentHandle as _;
+        let s = ui.window().scale_factor().max(0.1);
+        let app = ui.global::<crate::App>();
+        app.set_system_inset_top(top as f32 / s);
+        app.set_system_inset_bottom(bottom as f32 / s);
+        app.set_system_inset_left(left as f32 / s);
+        app.set_system_inset_right(right as f32 / s);
+        log::info!(
+            "system insets {top}/{bottom}/{left}/{right} px at scale {s}: inset-top {} inset-bottom {}",
+            app.get_inset_top(),
+            app.get_inset_bottom()
+        );
+    });
+}

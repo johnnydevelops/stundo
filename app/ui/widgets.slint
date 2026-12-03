@@ -231,10 +231,14 @@ export component BottomNav inherits Rectangle {
     in property <string> day-of-month;
     callback selected(int);
     background: Theme.bg;
-    height: 64px;
+    // The bar's background reaches the screen edge; its items stay above the home
+    // indicator / gesture bar.
+    height: 64px + App.inset-bottom;
     property <length> item-w: self.width / 3;
     NavItem {
         x: 0;
+        y: 0;
+        height: 64px;
         width: root.item-w;
         icon: @image-url("icons/school.svg");
         label: @tr("Home");
@@ -243,6 +247,8 @@ export component BottomNav inherits Rectangle {
     }
     NavItem {
         x: root.item-w;
+        y: 0;
+        height: 64px;
         width: root.item-w;
         icon: @image-url("icons/calendar-blank.svg");
         overlay: root.day-of-month;
@@ -252,6 +258,8 @@ export component BottomNav inherits Rectangle {
     }
     NavItem {
         x: root.item-w * 2;
+        y: 0;
+        height: 64px;
         width: root.item-w;
         icon: @image-url("icons/profile.svg");
         label: @tr("Profile");
@@ -304,13 +312,15 @@ export component NavRail inherits Rectangle {
 // One row of a generic list, including its optional section header.
 export component RowItem inherits VerticalLayout {
     in property <Row> item;
+    // Extra space below the row (the last row of a list: room for the home indicator).
+    in property <length> extra-bottom;
     accessible-role: list-item;
     accessible-label: root.item.meta + " " + root.item.title + " " + root.item.subtitle + " " + root.item.badge + " " + root.item.body;
     callback clicked(int);
     callback toggled(int, bool);
     padding-left: Theme.pad;
     padding-right: Theme.pad;
-    padding-bottom: 8px;
+    padding-bottom: 8px + root.extra-bottom;
     if root.item.section != "": VerticalLayout {
         padding-top: 16px;
         padding-bottom: 8px;
@@ -461,6 +471,8 @@ export component ListPage inherits VerticalLayout {
     in property <[Row]> rows;
     in property <ListState> state;
     in property <image> empty-icon: @image-url("icons/info.svg");
+    // Space after the last row, so it can scroll clear of the home indicator.
+    in property <length> pad-bottom: App.inset-bottom;
     callback row-clicked(int);
     callback row-toggled(int, bool);
     if root.state.note != "": Banner {
@@ -493,8 +505,9 @@ export component ListPage inherits VerticalLayout {
         icon: root.empty-icon;
     }
     if root.rows.length > 0: ListView {
-        for r in root.rows: RowItem {
+        for r[i] in root.rows: RowItem {
             item: r;
+            extra-bottom: i == root.rows.length - 1 ? root.pad-bottom : 0px;
             clicked(a) => { root.row-clicked(a); }
             toggled(a, v) => { root.row-toggled(a, v); }
         }
@@ -538,6 +551,9 @@ export component PushedPage inherits Rectangle {
         height: App.inset-top;
         background: root.top-color;
     }
+    // The page's content fills this area. Content elements must not set their own size
+    // from `parent`: for `@children`, `parent` is the whole page, not this area, and a
+    // too-tall child is centred (half the inset too high and too low).
     Rectangle {
         x: root.docked ? 0 : root.enter;
         y: App.inset-top;

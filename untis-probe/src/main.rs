@@ -42,7 +42,7 @@ async fn main() -> Result<()> {
     dotenvy::dotenv().ok();
     let args: Vec<String> = std::env::args().skip(1).collect();
     let Some(cmd) = args.first() else {
-        bail!("usage: untis-probe <schools|login|rpc|get|bearer> ...");
+        bail!("usage: untis-probe <schools|login|rpc|intern|get|bearer> ...");
     };
     let out: Value = match cmd.as_str() {
         "schools" => serde_json::to_value(untis_core::search_schools(&args[1..].join(" ")).await?)?,
@@ -61,6 +61,21 @@ async fn main() -> Result<()> {
                 None => serde_json::json!({}),
             };
             client().await?.rpc(&args[1], params).await?
+        }
+        "intern" => {
+            // untis-probe intern <method> ['{"json": "params"}'] [--write]
+            // Mobile JSON-RPC (jsonrpc_intern.do) with the OTP auth object. Only read
+            // methods (get…) unless --write is given: writes change the real class register.
+            let method = args.get(1).context("method")?;
+            let write = args.iter().any(|a| a == "--write");
+            if !method.starts_with("get") && !write {
+                bail!("{method} may write data; pass --write if that is intended (test schools only)");
+            }
+            let params = match args.get(2).filter(|a| *a != "--write") {
+                Some(p) => serde_json::from_str(p)?,
+                None => serde_json::json!({}),
+            };
+            client().await?.intern(method, params).await?
         }
         "get" => {
             client()

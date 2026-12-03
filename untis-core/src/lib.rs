@@ -7,6 +7,7 @@
 //!   JWT obtained from `/WebUntis/api/token/new`.
 
 mod api;
+mod intern;
 mod backend;
 pub mod de;
 pub mod demo;
@@ -26,6 +27,7 @@ use serde::{Serialize, de::DeserializeOwned};
 use serde_json::{Value, json};
 
 pub use backend::{Backend, Client};
+pub use intern::RPC_TWO_FACTOR_REQUIRED;
 pub use demo::Demo;
 pub use models::*;
 pub use qr::QrLogin;
@@ -158,6 +160,10 @@ pub struct Untis {
     /// Parent accounts: the children (filled by `app_data`) and the one being shown.
     pub(crate) children: Vec<StudentRef>,
     pub(crate) active_student: Option<i64>,
+    /// Mobile JSON-RPC ([`intern`]): the server's clock minus ours, in ms.
+    pub(crate) clock_offset_ms: i64,
+    /// Mobile JSON-RPC: the app secret fetched for a password login.
+    pub(crate) app_secret: Option<String>,
 }
 
 impl Untis {
@@ -187,6 +193,8 @@ impl Untis {
             credentials: None,
             children: Vec::new(),
             active_student: None,
+            clock_offset_ms: 0,
+            app_secret: None,
         })
     }
 
